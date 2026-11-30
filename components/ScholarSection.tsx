@@ -8,7 +8,9 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  Globe,
   Headphones,
+  Instagram,
   Play,
   Video,
 } from 'lucide-react';
@@ -48,7 +50,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   const isScholarSaved = savedScholarIds.includes(scholar.id);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-6 pb-28 sm:px-6 lg:py-10">
+    <section className="mx-auto max-w-6xl px-4 py-6 pb-32 sm:px-6 lg:py-10">
       <div className="mb-6 flex items-center justify-between gap-4">
         <button
           type="button"
@@ -73,10 +75,10 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         </button>
       </div>
 
-      {/* Scholar Profile Header */}
+      {/* Scholar Profile Header with Photo, Personal Website & Official Instagram */}
       <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
         <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
-          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-8">
             <div>
               <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                 {scholar.specialty} · {scholar.city} · {scholar.eraLabel}
@@ -92,7 +94,56 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-5 dark:border-stone-800">
+            {/* Official Personal Website & Instagram Info */}
+            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-stone-200 pt-5 text-sm dark:border-stone-800 sm:grid-cols-2">
+              <div className="flex items-start gap-3">
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                <div className="min-w-0">
+                  <dt className="text-xs text-stone-500 dark:text-stone-400">
+                    الموقع الشخصي / الرسمي
+                  </dt>
+                  <dd className="mt-0.5 truncate font-medium text-stone-900 dark:text-stone-100">
+                    <a
+                      href={scholar.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
+                    >
+                      <span dir="ltr">{scholar.websiteLabel}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    </a>
+                  </dd>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Instagram className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                <div className="min-w-0">
+                  <dt className="text-xs text-stone-500 dark:text-stone-400">
+                    الحساب الرسمي في إنستغرام
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-stone-900 dark:text-stone-100">
+                    {scholar.instagramUrl ? (
+                      <a
+                        href={scholar.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
+                      >
+                        <span dir="ltr">{scholar.instagramLabel}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    ) : (
+                      <span className="text-xs text-stone-600 dark:text-stone-300">
+                        {scholar.instagramLabel}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              </div>
+            </dl>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-5 dark:border-stone-800">
               <a
                 href={scholar.youtubeChannelSearch}
                 target="_blank"
@@ -100,7 +151,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
               >
                 <Video className="h-4 w-4" />
-                <span>أرشيف يوتيوب الكامل</span>
+                <span>قناة وأرشيف يوتيوب</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-80" />
               </a>
               <a
@@ -116,16 +167,17 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             </div>
           </div>
 
-          <div className="relative min-h-[220px] lg:col-span-5">
+          <div className="relative min-h-[260px] bg-stone-900 lg:col-span-4">
             <ResilientImage
-              src="/images/courtyard-arch.jpg"
+              src={scholar.photo}
               alt={scholar.name}
               fallbackTitle={scholar.name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-stone-200">
+              <p className="font-display text-lg font-bold">{scholar.name}</p>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-200">
                 <span className="tabular-nums">{scholar.audioCountLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">{scholar.videoCountLabel}</span>
@@ -196,7 +248,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         </div>
 
         <p className="text-xs text-stone-500 dark:text-stone-400">
-          جميع المحاضرات مرتبة مع المحاور وروابط الأرشيف المباشرة
+          اضغط «استماع» أو «تشغيل» لتشغيل المحاضرة مباشرة داخل الموقع
         </p>
       </div>
 
@@ -245,7 +297,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                       }`}
                     >
                       <Play className="h-4 w-4" />
-                      <span>{isPlayingThis ? 'قيد الاستماع' : 'استماع صوتي'}</span>
+                      <span>{isPlayingThis ? 'قيد التشغيل' : 'تشغيل واستماع'}</span>
                     </button>
 
                     <button
@@ -291,7 +343,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
                       >
-                        <span>الاستماع للأرشيف الكامل عبر يوتيوب</span>
+                        <span>فتح المحاضرة على يوتيوب</span>
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
@@ -320,6 +372,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
           {scholar.videoLectures.map((lecture) => {
             const isSaved = savedLectureIds.includes(lecture.id);
+            const thumbUrl = `https://i.ytimg.com/vi/${lecture.youtubeId}/hqdefault.jpg`;
             return (
               <article
                 key={lecture.id}
@@ -327,12 +380,12 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-stone-900">
                   <ResilientImage
-                    src="/images/lecture-hall.jpg"
+                    src={thumbUrl}
                     alt={lecture.title}
                     fallbackTitle={lecture.title}
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                     <span className="text-xs text-stone-200">
                       {lecture.series} ·{' '}
@@ -369,8 +422,8 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                         onClick={() => onOpenVideo(lecture, scholar.name)}
                         className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
                       >
-                        <Video className="h-4 w-4" />
-                        <span>فتح العرض المرئي</span>
+                        <Play className="h-4 w-4" />
+                        <span>تشغيل المحاضرة المرئية</span>
                       </button>
                       <a
                         href={lecture.youtubeSearchUrl}

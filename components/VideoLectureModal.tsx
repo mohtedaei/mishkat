@@ -5,12 +5,10 @@ import {
   Bookmark,
   CheckCircle2,
   ExternalLink,
-  Play,
   Video,
   X,
 } from 'lucide-react';
 import type { ScholarLecture } from '@/data/scholars';
-import { ResilientImage } from './ResilientImage';
 
 interface VideoLectureModalProps {
   lecture: ScholarLecture | null;
@@ -31,9 +29,11 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
 
   if (!lecture) return null;
 
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${lecture.youtubeId}?autoplay=1&rel=0`;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm md:items-center md:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm md:items-center md:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="video-lecture-title"
@@ -45,75 +45,46 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
       >
         <div className="mx-auto my-2.5 h-1.5 w-10 rounded-full bg-stone-300 dark:bg-stone-700 md:hidden" />
 
-        <div className="relative aspect-video w-full overflow-hidden bg-stone-900">
-          <ResilientImage
-            src="/images/lecture-hall.jpg"
-            alt={lecture.title}
-            fallbackTitle={lecture.title}
-            className="h-full w-full object-cover opacity-75"
+        {/* Real Embedded Video Player */}
+        <div className="relative aspect-video w-full bg-black">
+          <iframe
+            src={embedUrl}
+            title={lecture.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            className="h-full w-full border-0"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25" />
-
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق نافذة المحاضرة المرئية"
-            className="absolute left-4 top-4 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+            className="absolute left-3 top-3 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black"
           >
             <X className="h-5 w-5" />
           </button>
-
-          <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-200">
-              <span>{scholarName}</span>
-              <span aria-hidden="true">·</span>
-              <span>{lecture.series}</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{lecture.duration}</span>
-            </div>
-            <h3
-              id="video-lecture-title"
-              className="mt-1.5 font-display text-2xl font-bold text-white md:text-3xl"
-            >
-              {lecture.title}
-            </h3>
-
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <a
-                href={lecture.youtubeSearchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
-              >
-                <Play className="h-4 w-4" />
-                <span>مشاهدة الفيديو الكامل على يوتيوب</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
-              </a>
-              <a
-                href={lecture.archiveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-black/40 px-4 py-2.5 text-sm font-medium text-stone-100 backdrop-blur-sm transition-colors hover:bg-black/60 whitespace-nowrap"
-              >
-                <Video className="h-4 w-4" />
-                <span>الأرشيف الرسمي</span>
-              </a>
-            </div>
-          </div>
         </div>
 
         <div className="space-y-6 p-5 md:p-7">
-          <div className="flex items-start justify-between gap-4 border-b border-stone-200 pb-4 dark:border-stone-800">
+          <div className="flex flex-col gap-4 border-b border-stone-200 pb-5 dark:border-stone-800 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-                <span>التصنيف: {lecture.topic}</span>
+                <span>{scholarName}</span>
                 <span aria-hidden="true">·</span>
-                <span>{lecture.era}</span>
+                <span>{lecture.series}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{lecture.duration}</span>
               </div>
-              <p className="max-w-prose text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+              <h3
+                id="video-lecture-title"
+                className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100"
+              >
+                {lecture.title}
+              </h3>
+              <p className="max-w-prose pt-1 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
                 {lecture.summary}
               </p>
             </div>
+
             <button
               type="button"
               onClick={() => onToggleSave(lecture.id)}
@@ -126,6 +97,28 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
             >
               <Bookmark className="h-4 w-4" />
             </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={lecture.youtubeSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+            >
+              <Video className="h-4 w-4" />
+              <span>فتح المحاضرة مباشرة على يوتيوب</span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+            </a>
+            <a
+              href={lecture.archiveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800 whitespace-nowrap"
+            >
+              <span>الموقع الرسمي والأرشيف</span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+            </a>
           </div>
 
           <div>

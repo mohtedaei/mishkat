@@ -9,6 +9,7 @@ import {
   Globe,
   Headphones,
   Home,
+  Instagram,
   Library,
   Moon,
   Search,
@@ -501,18 +502,62 @@ export const MishkatApp: React.FC = () => {
                     className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
                   >
                     <div>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {scholar.specialty} · {scholar.city}
-                      </p>
-                      <h3 className="mt-2 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
-                        {scholar.name}
-                      </h3>
-                      <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                        {scholar.honorific}
-                      </p>
+                      <div className="flex items-start gap-3.5">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+                          <ResilientImage
+                            src={scholar.photo}
+                            alt={scholar.name}
+                            fallbackTitle={scholar.name}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                            {scholar.specialty} · {scholar.city}
+                          </p>
+                          <h3 className="mt-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                            {scholar.name}
+                          </h3>
+                          <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                            {scholar.honorific}
+                          </p>
+                        </div>
+                      </div>
+
                       <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                         {scholar.shortBio}
                       </p>
+
+                      <div className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-xs text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                        <div className="flex items-center gap-2">
+                          <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                          <a
+                            href={scholar.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            dir="ltr"
+                            className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                          >
+                            {scholar.websiteLabel}
+                          </a>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                          {scholar.instagramUrl ? (
+                            <a
+                              href={scholar.instagramUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              dir="ltr"
+                              className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                            >
+                              {scholar.instagramLabel}
+                            </a>
+                          ) : (
+                            <span className="truncate">{scholar.instagramLabel}</span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     <div className="mt-5 space-y-3 border-t border-stone-200 pt-4 dark:border-stone-800">
@@ -780,15 +825,33 @@ export const MishkatApp: React.FC = () => {
                       className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs text-stone-500 dark:text-stone-400">
-                            {scholar.specialty} · {scholar.city}
-                          </p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex min-w-0 items-start gap-3.5">
+                            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+                              <ResilientImage
+                                src={scholar.photo}
+                                alt={scholar.name}
+                                fallbackTitle={scholar.name}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                                {scholar.specialty} · {scholar.city}
+                              </p>
+                              <h2 className="mt-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                                {scholar.name}
+                              </h2>
+                              <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                                {scholar.honorific} · {scholar.eraLabel}
+                              </p>
+                            </div>
+                          </div>
                           <button
                             type="button"
                             onClick={() => toggleScholar(scholar.id)}
                             aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضر'}
-                            className={`flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border transition-colors ${
+                            className={`flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
                               isSaved
                                 ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
                                 : 'border-stone-200 text-stone-500 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-400 dark:hover:bg-stone-800'
@@ -798,15 +861,40 @@ export const MishkatApp: React.FC = () => {
                           </button>
                         </div>
 
-                        <h2 className="mt-2 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
-                          {scholar.name}
-                        </h2>
-                        <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                          {scholar.honorific} · {scholar.eraLabel}
-                        </p>
                         <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                           {scholar.shortBio}
                         </p>
+
+                        <div className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-xs text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                          <div className="flex items-center gap-2">
+                            <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                            <a
+                              href={scholar.websiteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              dir="ltr"
+                              className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                            >
+                              {scholar.websiteLabel}
+                            </a>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                            {scholar.instagramUrl ? (
+                              <a
+                                href={scholar.instagramUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                dir="ltr"
+                                className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                              >
+                                {scholar.instagramLabel}
+                              </a>
+                            ) : (
+                              <span className="truncate">{scholar.instagramLabel}</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
 
                       <div className="mt-5 space-y-3 border-t border-stone-200 pt-4 dark:border-stone-800">
@@ -944,13 +1032,23 @@ export const MishkatApp: React.FC = () => {
                           key={scholar.id}
                           className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
                         >
-                          <div className="min-w-0">
-                            <p className="text-xs text-stone-500 dark:text-stone-400">
-                              {scholar.specialty}
-                            </p>
-                            <h3 className="truncate font-display text-xl font-bold text-stone-900 dark:text-stone-100">
-                              {scholar.name}
-                            </h3>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700">
+                              <ResilientImage
+                                src={scholar.photo}
+                                alt={scholar.name}
+                                fallbackTitle={scholar.name}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs text-stone-500 dark:text-stone-400">
+                                {scholar.specialty}
+                              </p>
+                              <h3 className="truncate font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                                {scholar.name}
+                              </h3>
+                            </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <button

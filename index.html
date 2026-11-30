@@ -216,7 +216,7 @@
     }
 
     /* Main layout */
-    main { padding-top: 28px; padding-bottom: 108px; }
+    main { padding-top: 28px; padding-bottom: 180px; }
 
     .card {
       background: var(--surface);
@@ -270,8 +270,8 @@
     }
 
     .hero-actions {
-      margin-top: 28px;
-      padding-top: 22px;
+      margin-top: 24px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -301,6 +301,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top center;
       display: block;
     }
 
@@ -309,6 +310,103 @@
       border-top: 1px solid var(--border);
       font-size: 0.75rem;
       color: var(--text-subtle);
+    }
+
+    /* Scholar Avatar & Official Meta */
+    .scholar-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .scholar-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      flex-shrink: 0;
+    }
+
+    .scholar-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .scholar-social-mini {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .scholar-social-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .scholar-social-link {
+      color: var(--accent-text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .scholar-social-link:hover { text-decoration: underline; }
+
+    .scholar-meta-grid {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .scholar-meta-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .scholar-meta-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .scholar-meta-label {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    .scholar-meta-val {
+      margin-top: 2px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .portrait-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.2), transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      color: #FFFFFF;
     }
 
     /* 4-column Strip */
@@ -418,7 +516,7 @@
 
     .item-title {
       margin-top: 6px;
-      font-size: 1.45rem;
+      font-size: 1.35rem;
       font-weight: 700;
       line-height: 1.3;
     }
@@ -561,15 +659,22 @@
       color: var(--text-muted);
     }
 
-    /* Video Card */
+    /* Video Card & Embed */
     .video-thumb {
       position: relative;
       aspect-ratio: 16 / 9;
-      background: #1c1917;
+      background: #000000;
       overflow: hidden;
     }
 
     .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .video-thumb iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
 
     .video-scrim {
       position: absolute;
@@ -582,7 +687,7 @@
       color: #FFFFFF;
     }
 
-    /* Audio Player Bar */
+    /* Audio Player Bar with Real Embed */
     .audio-bar {
       position: fixed;
       left: 0;
@@ -593,23 +698,52 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 12px 16px;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
     }
 
     @media (min-width: 768px) {
       .audio-bar { bottom: 0; }
     }
 
-    .audio-inner {
+    .audio-wrap {
       max-width: 1152px;
       margin: 0 auto;
+    }
+
+    .audio-inner {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
     @media (min-width: 768px) {
-      .audio-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+      .audio-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
+    }
+
+    .audio-embed-box {
+      margin-top: 10px;
+      height: 150px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000000;
+    }
+
+    @media (min-width: 640px) {
+      .audio-embed-box { height: 176px; }
+    }
+
+    .audio-embed-box.minimized {
+      height: 0;
+      margin-top: 0;
+      border: 0;
+    }
+
+    .audio-embed-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     /* Modals */
@@ -617,7 +751,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
@@ -631,13 +765,13 @@
 
     .modal-panel {
       width: 100%;
-      max-width: 720px;
-      max-height: 90vh;
+      max-width: 760px;
+      max-height: 92vh;
       overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 22px 22px 0 0;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.32);
     }
 
     @media (min-width: 768px) {
@@ -749,7 +883,11 @@
       const STORAGE_KEY = 'mishkat-turath-saved-v1';
       const THEME_KEY = 'mishkat-theme';
 
-      function yt(q) {
+      function ytWatch(id) {
+        return 'https://www.youtube.com/watch?v=' + id;
+      }
+
+      function ytSearch(q) {
         return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
       }
 
@@ -839,7 +977,7 @@
           name: 'مكتبة شبكة السراج في الطريق إلى الله',
           institution: 'مؤسسة السراج الثقافية',
           category: 'كتب PDF مصورة',
-          url: 'https://www.alseraj.net',
+          url: 'https://alseraj.net',
           description: 'بوابة معرفية تعنى بالتربية الروحية والأخلاق والسلوك العرفاني وتدبر القرآن الكريم، وتضم مؤلفات وبرامج العلماء والمربين.',
           highlights: ['كتب الأخلاق والسلوك', 'شروح الأدعية والزيارات', 'التدبر القرآني'],
           bookCount: '+1,800 مؤلف',
@@ -924,11 +1062,16 @@
           city: 'النجف الأشرف · العراق',
           specialty: 'المنبر الحسيني والسيرة',
           eraLabel: '1928 – 2003م',
+          photo: './public/images/scholars/ahmed-alwaeli.jpg',
+          websiteLabel: 'al-waely.net',
+          websiteUrl: 'https://al-waely.net',
+          instagramLabel: 'أرشيف تراث الوائلي (توفي 2003م — لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'مرجع أساسي في الخطابة الحسينية الواعية التي تجمع بين الأدب والتاريخ والتفسير والتحليل العلمي الرصين.',
           fullBio: 'وُلد في النجف الأشرف ونشأ في حوزتها العلمية، وحصل على الدكتوراه من جامعة القاهرة. يُلقّب بعميد المنبر الحسيني لما أحدثه من نقلة نوعية في الخطاب الديني القائم على الاستدلال القرآني، والتحليل الاجتماعي، والأدب العربي الرفيع.',
-          youtubeChannelSearch: yt('محاضرات الشيخ أحمد الوائلي كاملة'),
-          officialArchiveUrl: 'https://shiaonlinelibrary.com',
-          officialArchiveName: 'أرشيف التراث الوائلي والمكتبة الشيعية',
+          youtubeChannelSearch: ytSearch('محاضرات الشيخ أحمد الوائلي كاملة'),
+          officialArchiveUrl: 'https://al-waely.net',
+          officialArchiveName: 'الموقع الرسمي لتراث الشيخ الوائلي',
           audioCountLabel: '+420 محاضرة صوتية',
           videoCountLabel: '+260 محاضرة مرئية',
           books: [
@@ -938,24 +1081,30 @@
           ],
           audioLectures: [
             {
-              id: 'waeli-a1', title: 'فلسفة العبادة وبناء الشخصية الرسالية', series: 'أرشيف المحاضرات الرمضانية', type: 'audio', duration: '46:15', durationSec: 2775, topic: 'الفكر الإسلامي', era: '1989م · دمشق',
-              summary: 'تحليل قرآني معمّق لمعنى العبودية الاختيارية وأثرها في تحرير الإنسان من التبعية والهوى، مع شواهد من نهج البلاغة.',
-              keyPoints: [{ time: '00:00', label: 'التمهيد القرآني ومفهوم العبودية' }, { time: '14:20', label: 'أثر الصلاة في توازن الفرد والمجتمع' }, { time: '31:05', label: 'شواهد من خطبة المتقين' }],
-              youtubeSearchUrl: yt('الشيخ احمد الوائلي فلسفة العبادة'), archiveUrl: 'https://shiaonlinelibrary.com'
+              id: 'waeli-a1', title: 'إرادة التغيير وبناء الشخصية الرسالية', series: 'أرشيف المحاضرات الرمضانية', type: 'audio', duration: '51:19', durationSec: 3079, topic: 'الفكر الإسلامي', era: 'أرشيف منبري موثق',
+              summary: 'تحليل قرآني معمّق لمعنى الإرادة الإيجابية وأثرها في نهضة الفرد والمجتمع وتغيير الواقع نحو الأفضل.',
+              keyPoints: [{ time: '00:00', label: 'التمهيد القرآني ومفهوم التغيير' }, { time: '16:20', label: 'السنن النفسية والاجتماعية للتغيير' }, { time: '34:05', label: 'شواهد من نهج البلاغة' }],
+              youtubeId: 'Z_9GE8CJu_g', youtubeSearchUrl: ytWatch('Z_9GE8CJu_g'), archiveUrl: 'https://al-waely.net'
             },
             {
-              id: 'waeli-a2', title: 'منهج الإمام الصادق (ع) في ترسيخ المدارس العلمية', series: 'سيرة المعصومين عليهم السلام', type: 'audio', duration: '51:40', durationSec: 3100, topic: 'التاريخ والعقائد', era: '1992م · لندن',
-              summary: 'قراءة تاريخية في الظروف السياسية والفكرية لعصر الإمام الصادق عليه السلام وكيف أسس لنهضة علمية استقطبت آلاف الفقهاء.',
-              keyPoints: [{ time: '00:00', label: 'التحولات الفكرية في القرن الثاني' }, { time: '18:50', label: 'دور التلامذة والرواة في حفظ التراث' }, { time: '37:10', label: 'المناظرات العلمية الكلامية' }],
-              youtubeSearchUrl: yt('الشيخ احمد الوائلي الامام الصادق'), archiveUrl: 'https://alfeker.net'
+              id: 'waeli-a2', title: 'لماذا لم تنقلك صلاتك من الضيق إلى الفرج؟', series: 'التوجيه الروحي والعبادي', type: 'audio', duration: '50:35', durationSec: 3035, topic: 'الأخلاق والعبادات', era: 'أرشيف منبري موثق',
+              summary: 'قراءة تربوية عميقة في أثر الصلاة الحقيقية في طمأنينة القلب وتهذيب السلوك ومواجهة ضغوط الحياة.',
+              keyPoints: [{ time: '00:00', label: 'الفرق بين الصلاة الصورية والحقيقية' }, { time: '18:50', label: 'أركان الخشوع وحضور القلب' }, { time: '37:10', label: 'نتائج الصلاة في الواقع العملي' }],
+              youtubeId: 'VTL09R666mA', youtubeSearchUrl: ytWatch('VTL09R666mA'), archiveUrl: 'https://al-waely.net'
             }
           ],
           videoLectures: [
             {
-              id: 'waeli-v1', title: 'تأملات في قوله تعالى: إنما يريد الله ليذهب عنكم الرجس', series: 'سلسلة التفسير الموضوعي', type: 'video', duration: '54:20', durationSec: 3260, topic: 'التفسير والعقائد', era: 'أرشيف مرئي موثق',
-              summary: 'محاضرة مرئية متكاملة تتناول دلالات آية التطهير من الناحيتين اللغوية والتفسيرية واستعراض أقوال المفسرين.',
-              keyPoints: [{ time: '00:00', label: 'السياق اللغوي لآية التطهير' }, { time: '19:00', label: 'روايات حديث الكساء في المصادر' }, { time: '40:15', label: 'العصمة ودورها في حفظ الرسالة' }],
-              youtubeSearchUrl: yt('الشيخ احمد الوائلي اية التطهير'), archiveUrl: 'https://www.aqaed.com'
+              id: 'waeli-v1', title: 'الذين يحملون العرش ومن حوله يسبحون بحمد ربهم', series: 'سلسلة التفسير الموضوعي', type: 'video', duration: '51:29', durationSec: 3089, topic: 'التفسير والعقائد', era: 'أرشيف مرئي موثق',
+              summary: 'محاضرة مرئية تتناول دلالات آيات سورة غافر حول علاقة الملائكة بالمؤمنين وحقيقة التوبة والرحمة الإلهية.',
+              keyPoints: [{ time: '00:00', label: 'السياق القرآني في سورة غافر' }, { time: '19:00', label: 'استغفار حملة العرش للمؤمنين' }, { time: '40:15', label: 'آثار الإيمان والتوبة الصادقة' }],
+              youtubeId: '1VWun6uzhBs', youtubeSearchUrl: ytWatch('1VWun6uzhBs'), archiveUrl: 'https://al-waely.net'
+            },
+            {
+              id: 'waeli-v2', title: 'مختارات من بحوث الشيخ الوائلي في الصلاة والأرزاق والأسرة', series: 'الموسوعة المنبرية الكاملة', type: 'video', duration: '5:43:44', durationSec: 20624, topic: 'التفسير والاجتماع', era: 'أرشيف مرئي موسع',
+              summary: 'تجميع متواصل لأبرز المجالس الفكرية والاجتماعية للشيخ الوائلي حول بناء الأسرة وقوانين الرزق والعبادة.',
+              keyPoints: [{ time: '00:00', label: 'أحكام الرزق والبركة في القرآن' }, { time: '01:45:00', label: 'التوازن الأسري وتربية الأبناء' }, { time: '03:30:00', label: 'التربية الروحية بالصلاة' }],
+              youtubeId: 'lREHkSla10E', youtubeSearchUrl: ytWatch('lREHkSla10E'), archiveUrl: 'https://shiaonlinelibrary.com'
             }
           ]
         },
@@ -966,31 +1115,49 @@
           city: 'كربلاء · قم المقدسة',
           specialty: 'العقائد والفكر',
           eraLabel: 'معاصر (مواليد 1956م)',
+          photo: './public/images/scholars/kamal-alhaydari.jpg',
+          websiteLabel: 'alhaydari.com',
+          websiteUrl: 'https://alhaydari.com',
+          instagramLabel: '@kamalalhaidari',
+          instagramUrl: 'https://www.instagram.com/kamalalhaidari',
           shortBio: 'عالم دين ومفكر معاصر اشتهر بدروسه الحوزوية في الفلسفة والعرفان وبرامجه الحوارية في العقيدة وتجديد الفكر.',
           fullBio: 'وُلد في كربلاء المقدسة ودرس في حوزتي النجف الأشرف وقم المقدسة على يد كبار الأعلام كالسيد محمد باقر الصدر والسيد الخوئي. قدّم مئات السلاسل في التفسير الموضوعي، الفلسفة الإسلامية، علم الكلام الجديد، ومراجعات في التراث الحديثي.',
-          youtubeChannelSearch: yt('دروس ومحاضرات السيد كمال الحيدري'),
-          officialArchiveUrl: 'https://lib.eshia.ir',
-          officialArchiveName: 'مكتبة مدرسة الفقاهة وموقع الأبحاث',
+          youtubeChannelSearch: ytSearch('دروس ومحاضرات السيد كمال الحيدري'),
+          officialArchiveUrl: 'https://alhaydari.com',
+          officialArchiveName: 'الموقع الرسمي للسيد كمال الحيدري',
           audioCountLabel: '+1,200 درس صوتي',
           videoCountLabel: '+950 حلقة مرئية',
           books: [
             { title: 'أصول التفسير والتأويل', category: 'علوم القرآن', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' },
-            { title: 'دروس في الحكمة المتعالية', category: 'الفلسفة والعرفان', platformName: 'مكتبة نور الرقمية', platformUrl: 'https://www.noorlib.ir' }
+            { title: 'دروس في الحكمة المتعالية', category: 'الفلسفة والعرفان', platformName: 'مكتبة نور الرقمية', platformUrl: 'https://www.noorlib.ir' },
+            { title: 'منطق فهم القرآن', category: 'مناهج التفسير', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }
           ],
           audioLectures: [
             {
-              id: 'haydari-a1', title: 'مناهج التفسير عند مدرسة أهل البيت (ع)', series: 'دروس في أصول التفسير', type: 'audio', duration: '52:30', durationSec: 3150, topic: 'علوم القرآن', era: 'دروس البحث الحوزوي',
-              summary: 'تأصيل منهجي لضوابط فهم النص القرآني بالقرآن نفسه، ومعايير عرض الروايات على كتاب الله.',
-              keyPoints: [{ time: '00:00', label: 'أولوية المنهج القرآني في الاستدلال' }, { time: '20:15', label: 'قاعدة العرض على الكتاب والسنة' }, { time: '38:40', label: 'تطبيقات عملية في آيات العقيدة' }],
-              youtubeSearchUrl: yt('السيد كمال الحيدري مناهج التفسير'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'haydari-a1', title: 'مطارحات في تجديد الفكر الديني (1)', series: 'برنامج تجديد الفكر', type: 'audio', duration: '44:16', durationSec: 2656, topic: 'العقائد والفكر', era: 'محاضرات فكرية',
+              summary: 'تأصيل منهجي لضوابط التجديد في فهم التراث الديني والتمييز بين الثوابت القرآنية والمتغيرات التاريخية.',
+              keyPoints: [{ time: '00:00', label: 'مفهوم التجديد وضوابطه المنهجية' }, { time: '16:15', label: 'مركزية القرآن الكريم في المنظومة المعرفية' }, { time: '32:40', label: 'تحديات الفكر الإسلامي المعاصر' }],
+              youtubeId: 'vgrlAMyQZ24', youtubeSearchUrl: ytWatch('vgrlAMyQZ24'), archiveUrl: 'https://alhaydari.com'
+            },
+            {
+              id: 'haydari-a2', title: 'مطارحات في العقيدة — حقيقة الموت والبرزخ', series: 'مطارحات في العقيدة', type: 'audio', duration: '53:46', durationSec: 3226, topic: 'الفلسفة والعقائد', era: 'حلقات حوارية',
+              summary: 'بحث فلسفي وقرآني حول معنى الموت باعتباره انتقالاً ونشأة روحية جديدة لا عدماً محضاً.',
+              keyPoints: [{ time: '00:00', label: 'تعريف الموت في القرآن والفلسفة' }, { time: '18:50', label: 'تجرد النفس وبقاؤها بعد الموت' }, { time: '38:10', label: 'تطبيقات قرآنية حول البرزخ' }],
+              youtubeId: '9gAE6-TLlxE', youtubeSearchUrl: ytWatch('9gAE6-TLlxE'), archiveUrl: 'https://alhaydari.com'
             }
           ],
           videoLectures: [
             {
-              id: 'haydari-v1', title: 'التوحيد في القرآن ونهج البلاغة', series: 'برنامج مطارحات في العقيدة', type: 'video', duration: '58:40', durationSec: 3520, topic: 'العقائد', era: 'حلقات تلفزيونية',
-              summary: 'دراسة مقارنة لمراتب التوحيد في الخطبة الأولى من نهج البلاغة وأساليب التنزيه القرآنية.',
-              keyPoints: [{ time: '00:00', label: 'أول الدين معرفته وكمال معرفته التصديق به' }, { time: '24:00', label: 'نفي الصفات الزائدة على الذات' }, { time: '45:30', label: 'الخلاصة في التوحيد النظري والعملي' }],
-              youtubeSearchUrl: yt('السيد كمال الحيدري مطارحات في العقيدة التوحيد'), archiveUrl: 'https://www.aqaed.com'
+              id: 'haydari-v1', title: 'من هو أول ما خلق الله؟ — دراسة حديثية وكلامية', series: 'برنامج مطارحات في العقيدة', type: 'video', duration: '55:18', durationSec: 3318, topic: 'العقائد والحديث', era: 'حلقات تلفزيونية',
+              summary: 'عرض ومناقشة لأقوال الفلاسفة والمتكلمين والمحدثين حول حقيقة الصادر الأول والنور المحمدي في الروايات.',
+              keyPoints: [{ time: '00:00', label: 'الروايات الواردة في أول المخلوقات' }, { time: '22:00', label: 'التحليل الفلسفي لقاعدة الواحد' }, { time: '41:30', label: 'الجمع بين النصوص الروائية' }],
+              youtubeId: 'y0Zw7uuJHs8', youtubeSearchUrl: ytWatch('y0Zw7uuJHs8'), archiveUrl: 'https://alhaydari.com'
+            },
+            {
+              id: 'haydari-v2', title: 'مقتطف حواري من برنامج مطارحات في العقيدة', series: 'مطارحات في العقيدة', type: 'video', duration: '01:24', durationSec: 84, topic: 'العقائد', era: 'حلقات تلفزيونية',
+              summary: 'مقطع حواري مباشر يوضح أهمية إتاحة الوقت الكافي للبحث العلمي وتفصيل الأدلة في الحوارات العقدية.',
+              keyPoints: [{ time: '00:00', label: 'المداخلة الحوارية' }, { time: '00:45', label: 'توجيه الحوار العلمي' }],
+              youtubeId: 'hkFkLcA-OXk', youtubeSearchUrl: ytWatch('hkFkLcA-OXk'), archiveUrl: 'https://alhaydari.com'
             }
           ]
         },
@@ -1001,31 +1168,49 @@
           city: 'الكويت · النجف الأشرف وقم',
           specialty: 'الأخلاق والسلوك',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/habib-alkadhimi.jpg',
+          websiteLabel: 'alseraj.net',
+          websiteUrl: 'https://alseraj.net',
+          instagramLabel: 'ينشر عبر موقع شبكة السراج وقناة المعارف (لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'أحد أبرز المربين الروحيين في العالم الإسلامي، اشتهر بمحاضراته في تهذيب النفس وأسرار الصلاة والتدبر القرآني.',
-          fullBio: 'تلقى علومه الحوزوية في النجف الأشرف وقم المقدسة وتتلمذ على يد كبار العرفاء والفقهاء كالشيخ محمد تقي بهجت والشيخ الوحيد الخراساني. تميز بأسلوبه التربوي الهادئ المؤثر الذي يربط بين السلوك العملي والآيات القرآنية.',
-          youtubeChannelSearch: yt('الشيخ حبيب الكاظمي محاضرات كاملة'),
-          officialArchiveUrl: 'https://www.alseraj.net',
+          fullBio: 'تلقى علومه الحوزوية في النجف الأشرف وقم المقدسة وتتلمذ على يد كبار العرفاء والفقهاء كالشيخ محمد تقي بهجت والشيخ الوحيد الخراساني. تميز بأسلوبه التربوي الهادئ المؤثر الذي يربط بين السلوك العملي والآيات القرآنية والأدعية المأثورة.',
+          youtubeChannelSearch: 'https://www.youtube.com/@habibalkazemi',
+          officialArchiveUrl: 'https://alseraj.net',
           officialArchiveName: 'شبكة السراج في الطريق إلى الله',
           audioCountLabel: '+890 محاضرة صوتية',
           videoCountLabel: '+640 حلقة مرئية',
           books: [
-            { title: 'الوصايا الأربعون', category: 'الأخلاق والسلوك', platformName: 'شبكة السراج', platformUrl: 'https://www.alseraj.net' },
-            { title: 'أسرار الصلاة وحضور القلب', category: 'العبادات والعرفان', platformName: 'مكتبة الروضة الحيدرية', platformUrl: 'https://www.haydarya.com' }
+            { title: 'الوصايا الأربعون', category: 'الأخلاق والسلوك', platformName: 'شبكة السراج', platformUrl: 'https://alseraj.net' },
+            { title: 'أسرار الصلاة وحضور القلب', category: 'العبادات والعرفان', platformName: 'مكتبة الروضة الحيدرية', platformUrl: 'https://www.haydarya.com' },
+            { title: 'وقفات مع سورة الفجر', category: 'التدبر القرآني', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }
           ],
           audioLectures: [
             {
-              id: 'kadhimi-a1', title: 'مقامات القلب في صلاة الليل والمناجاة', series: 'سلسلة أسرار العبادات', type: 'audio', duration: '36:40', durationSec: 2200, topic: 'الأخلاق والعرفان', era: 'توجيهات تربوية',
-              summary: 'إرشادات عملية للوصول إلى الخشوع وحضور القلب في الصلاة، وطرق معالجة الشرود الذهني أثناء العبادة.',
-              keyPoints: [{ time: '00:00', label: 'تهيئة القلب قبل التكبير' }, { time: '14:15', label: 'معاني السكينة في السجود' }, { time: '27:30', label: 'أثر الاستغفار في جلاء البصيرة' }],
-              youtubeSearchUrl: yt('الشيخ حبيب الكاظمي اسرار الصلاة'), archiveUrl: 'https://www.alseraj.net'
+              id: 'kadhimi-a1', title: 'ثقافة التعامل مع النفس والآخرين', series: 'سلسلة التوجيه التربوي', type: 'audio', duration: '20:53', durationSec: 1253, topic: 'الأخلاق والسلوك', era: 'محاضرات السراج',
+              summary: 'إرشادات عملية للاتزان النفسي وحسن المعاشرة مع الأهل والمجتمع وضبط الانفعالات اليومية.',
+              keyPoints: [{ time: '00:00', label: 'معرفة النفس ومواطن الضعف' }, { time: '08:15', label: 'الرفق والمداراة في التعامل' }, { time: '15:30', label: 'ثمرات الصفاء الباطني' }],
+              youtubeId: 'oF_BYiODnpU', youtubeSearchUrl: ytWatch('oF_BYiODnpU'), archiveUrl: 'https://alseraj.net'
+            },
+            {
+              id: 'kadhimi-a2', title: 'رحلة في تهذيب النفس وتزكيتها', series: 'برنامج تزكية النفوس', type: 'audio', duration: '39:19', durationSec: 2359, topic: 'الأخلاق والعرفان', era: 'محاضرات تربوية',
+              summary: 'خطوات عملية لمراقبة القلب وتصفية النية والارتقاء الروحي عبر الذكر والمحاسبة اليومية.',
+              keyPoints: [{ time: '00:00', label: 'أولوية التزكية في البعثة النبوية' }, { time: '16:40', label: 'مراحل المجاهدة والمراقبة' }, { time: '30:00', label: 'الحفاظ على المكتسبات الروحية' }],
+              youtubeId: 'I_pAKWCJMLw', youtubeSearchUrl: ytWatch('I_pAKWCJMLw'), archiveUrl: 'https://alseraj.net'
             }
           ],
           videoLectures: [
             {
-              id: 'kadhimi-v1', title: 'أربعون خطوة في تهذيب النفس وإصلاح الباطن', series: 'سلسلة الوصايا الأربعون', type: 'video', duration: '43:15', durationSec: 2595, topic: 'الأخلاق', era: 'برامج قناة المعارف والسراج',
-              summary: 'عرض تربوي متسلسل لأهم مداخل الشيطان على النفس البشرية وكيفية تحصين القلب بالذكر والمحاسبة اليومية.',
-              keyPoints: [{ time: '00:00', label: 'مبدأ المراقبة والمحاسبة' }, { time: '17:20', label: 'ضبط اللسان والنظرة' }, { time: '33:50', label: 'الرفقة الصالحة وأثرها في الثبات' }],
-              youtubeSearchUrl: yt('الشيخ حبيب الكاظمي تهذيب النفس'), archiveUrl: 'https://www.alseraj.net'
+              id: 'kadhimi-v1', title: 'كيف نواجه الشهوات في هذا العصر؟', series: 'سلسلة الحصانة الإيمانية', type: 'video', duration: '49:51', durationSec: 2991, topic: 'الأخلاق والشباب', era: 'قناة المعارف والسراج',
+              summary: 'معالجة واقعية وتربوية لسبل صيانة القلب والعين والفكر في عصر الانفتاح الرقمي والفتن.',
+              keyPoints: [{ time: '00:00', label: 'تشخيص التحديات المعاصرة' }, { time: '17:20', label: 'سلاح الاستعانة بالله والحياء' }, { time: '35:50', label: 'توجيهات عملية للشباب' }],
+              youtubeId: '_oAGB0dmYzs', youtubeSearchUrl: ytWatch('_oAGB0dmYzs'), archiveUrl: 'https://alseraj.net'
+            },
+            {
+              id: 'kadhimi-v2', title: 'هل القرب من الله سبحانه يختص بالعرفاء؟', series: 'تأملات في السلوك إلى الله', type: 'video', duration: '55:18', durationSec: 3318, topic: 'السلوك والروحانيات', era: 'لقاءات مرئية',
+              summary: 'بيان ميسّر يفتح باب الأمل لكل مؤمن في نيل القرب الإلهي عبر أداء الفرائض والصدق في النية.',
+              keyPoints: [{ time: '00:00', label: 'باب القرب مفتوح للجميع' }, { time: '20:10', label: 'أهمية الإخلاص في الأعمال اليومية' }, { time: '40:40', label: 'أثر الدعاء والمناجاة' }],
+              youtubeId: 'Fa75m6QJVQ4', youtubeSearchUrl: ytWatch('Fa75m6QJVQ4'), archiveUrl: 'https://alseraj.net'
             }
           ]
         },
@@ -1036,11 +1221,16 @@
           city: 'القطيف · النجف الأشرف',
           specialty: 'العقائد والفكر',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/muneer-alkhabbaz.jpg',
+          websiteLabel: 'alkhabaaz.com',
+          websiteUrl: 'https://alkhabaaz.com',
+          instagramLabel: '@almoneerorg',
+          instagramUrl: 'https://www.instagram.com/almoneerorg',
           shortBio: 'عالم دين ومحاضر فكري بارز يتميز بعمق الطرح الفلسفي والعقائدي ومعالجة قضايا الأسرة وفلسفة التاريخ.',
           fullBio: 'تدرج في الدراسات الحوزوية العليا في النجف الأشرف وقم، ويُعد من أبرز الأساتذة والمفكرين المعاصرين في الساحة الخليجية والعراقية. تتسم محاضراته بالجمع بين الدقة العلمية الحوزوية ومخاطبة تساؤلات الشباب والجامعة.',
-          youtubeChannelSearch: yt('السيد منير الخباز محاضرات كاملة'),
-          officialArchiveUrl: 'https://alfeker.net',
-          officialArchiveName: 'مكتبة شبكة الفكر وأرشيف المحاضرات',
+          youtubeChannelSearch: ytSearch('السيد منير الخباز محاضرات كاملة'),
+          officialArchiveUrl: 'https://alkhabaaz.com',
+          officialArchiveName: 'شبكة المنير — الموقع الرسمي',
           audioCountLabel: '+760 محاضرة صوتية',
           videoCountLabel: '+580 محاضرة مرئية',
           books: [
@@ -1049,18 +1239,30 @@
           ],
           audioLectures: [
             {
-              id: 'khabbaz-a1', title: 'إشكالية الإلحاد المعاصر وبراهين إثبات الصانع', series: 'سلسلة العقيدة العقلانية', type: 'audio', duration: '55:10', durationSec: 3310, topic: 'الفلسفة والعقائد', era: 'موسم محرم الحرام',
-              summary: 'مناقشة علمية وفلسفية لأدلة وجود الله من خلال قانون العلية والنظم الدقيق، والرد على شبهات المادية الحديثة.',
-              keyPoints: [{ time: '00:00', label: 'طبيعة الجدل الفكري المعاصر' }, { time: '22:00', label: 'برهان الإمكان والوجوب بلغة ميسرة' }, { time: '41:30', label: 'الغاية والمعنى في الوجود الإنساني' }],
-              youtubeSearchUrl: yt('السيد منير الخباز الالحاد وبراهين الصانع'), archiveUrl: 'https://www.aqaed.com'
+              id: 'khabbaz-a1', title: 'أين عدالة الله تعالى في الأرض؟', series: 'سلسلة العقيدة العقلانية', type: 'audio', duration: '39:41', durationSec: 2381, topic: 'الفلسفة والعقائد', era: 'محاضرات فكرية',
+              summary: 'معالجة كلامية وفلسفية لمسألة الشرور والابتلاءات في الكون والرد على الشبهات حول العدل الإلهي.',
+              keyPoints: [{ time: '00:00', label: 'طبيعة الابتلاء في النظام الكوني' }, { time: '15:00', label: 'التمييز بين الشر الذاتي والنسبي' }, { time: '29:30', label: 'الحكمة من تنوع الأقدار' }],
+              youtubeId: 'nS3Ld4F2Tsk', youtubeSearchUrl: ytWatch('nS3Ld4F2Tsk'), archiveUrl: 'https://alkhabaaz.com'
+            },
+            {
+              id: 'khabbaz-a2', title: 'حاجتنا لعلاج الجفاف الروحي', series: 'مجالس شهر صفر 1446هـ', type: 'audio', duration: '1:05:15', durationSec: 3915, topic: 'التربية والروحانيات', era: 'محاضرات القطيف',
+              summary: 'تحليل لأسباب القسوة والفتور الروحي في الحياة المعاصرة، وبيان سبل إحياء القلب بالقرآن والذكر.',
+              keyPoints: [{ time: '00:00', label: 'مظاهر الجفاف الروحي المعاصر' }, { time: '24:25', label: 'أثر المادية في ضمور الوجدان' }, { time: '48:00', label: 'روشتة العلاج الإيماني' }],
+              youtubeId: 'r4_yaF6DlTc', youtubeSearchUrl: ytWatch('r4_yaF6DlTc'), archiveUrl: 'https://alkhabaaz.com'
             }
           ],
           videoLectures: [
             {
-              id: 'khabbaz-v1', title: 'تفسير سورة الحجرات ومنظومة الأخلاق الاجتماعية', series: 'مجالس التفسير القرآني', type: 'video', duration: '50:45', durationSec: 3045, topic: 'التفسير', era: 'محاضرات رمضانية',
-              summary: 'قراءة تحليلية لآداب التواصل الاجتماعي في سورة الحجرات، وحرمة السخرية والتجسس وسوء الظن.',
-              keyPoints: [{ time: '00:00', label: 'ضابط التثبت من الأخبار والشائعات' }, { time: '21:10', label: 'معيار التفاضل في القرآن' }, { time: '38:20', label: 'حصانة المجتمع المؤمن' }],
-              youtubeSearchUrl: yt('السيد منير الخباز سورة الحجرات'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'khabbaz-v1', title: 'كيف نشأ الكون؟ — حوار الفلسفة والعلم', series: 'بحوث في الخلق والتوحيد', type: 'video', duration: '52:07', durationSec: 3127, topic: 'الفلسفة والعقائد', era: 'محاضرات مرئية',
+              summary: 'دراسة مقارنة بين نظريات الفيزياء الكونية الحديثة والبرهان الفلسفي على حاجة الكون إلى مبدأ واجب الوجود.',
+              keyPoints: [{ time: '00:00', label: 'الكون بين الفيزياء والميتافيزيقا' }, { time: '21:10', label: 'قانون العلية واستحالة التسلسل' }, { time: '38:20', label: 'النظام الدقيق والغائية' }],
+              youtubeId: 'Vz1_7LyY8RM', youtubeSearchUrl: ytWatch('Vz1_7LyY8RM'), archiveUrl: 'https://alkhabaaz.com'
+            },
+            {
+              id: 'khabbaz-v2', title: 'فلسفة آية الكرسي وأسرارها العقدية', series: 'التفسير الموضوعي للقرآن', type: 'video', duration: '46:52', durationSec: 2812, topic: 'التفسير', era: 'مجالس قرآنية',
+              summary: 'قراءة معمّقة في مفردات القيومية والعلم المحيط والكرسي في أعظم آية في كتاب الله.',
+              keyPoints: [{ time: '00:00', label: 'معنى الحي القيوم' }, { time: '20:40', label: 'دلالة الكرسي وسعة العلم الإلهي' }, { time: '37:10', label: 'لا إكراه في الدين' }],
+              youtubeId: '1OegmzgVhjg', youtubeSearchUrl: ytWatch('1OegmzgVhjg'), archiveUrl: 'https://alkhabaaz.com'
             }
           ]
         },
@@ -1071,30 +1273,48 @@
           city: 'الكويت',
           specialty: 'الفقه والأصول',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/sabah-shabbar.jpg',
+          websiteLabel: 'shiavoice.com',
+          websiteUrl: 'https://shiavoice.com',
+          instagramLabel: 'مجالس الكويت (لا يوجد حساب شخصي مستقل)',
+          instagramUrl: null,
           shortBio: 'فقيه ومحاضر بارز يُعنى بتدريس الأبحاث الفقهية العالية وشرح العروة الوثقى وتقديم البرامج الشرعية الميسرة.',
-          fullBio: 'نشأ في بيت علمي عريق بالكويت ودرس المقدمات والسطوح والبحث الخارج على أيدي كبار مراجع الحوزة. يُعرف بدروسه اليومية المنتظمة في الفقه والأصول وتفسير القرآن والإجابة عن المسائل الفقهية المعاصرة.',
-          youtubeChannelSearch: yt('السيد صباح شبر محاضرات ودروس'),
-          officialArchiveUrl: 'https://lib.eshia.ir',
-          officialArchiveName: 'الأرشيف الفقهي ومحاضرات المعارف',
+          fullBio: 'نشأ في بيت علمي عريق بالكويت ودرس المقدمات والسطوح والبحث الخارج على أيدي كبار مراجع الحوزة. يُعرف بدروسه اليومية المنتظمة في الفقه والأصول وتفسير القرآن والإجابة عن المسائل الفقهية المعاصرة بأسلوب واضح رصين.',
+          youtubeChannelSearch: ytSearch('السيد صباح شبر محاضرات ودروس'),
+          officialArchiveUrl: 'https://shiavoice.com',
+          officialArchiveName: 'أرشيف صوت الشيعة والمرجع الإلكتروني',
           audioCountLabel: '+980 درس ومحاضرة',
           videoCountLabel: '+720 حلقة مرئية',
           books: [
-            { title: 'دروس في شرح العروة الوثقى', category: 'الفقه الاستدلالي', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }
+            { title: 'دروس في شرح العروة الوثقى', category: 'الفقه الاستدلالي', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' },
+            { title: 'فقه المعاملات المصرفية والمعاصرة', category: 'الفقه المعاصر', platformName: 'مكتبة نور الرقمية', platformUrl: 'https://www.noorlib.ir' }
           ],
           audioLectures: [
             {
-              id: 'shabbar-a1', title: 'فقه المعاملات المالية المعاصرة وضوابطها الشرعية', series: 'الدروس الفقهية الميسرة', type: 'audio', duration: '44:50', durationSec: 2690, topic: 'الفقه والأصول', era: 'دروس الكويت',
-              summary: 'توضيح شرعي مفصّل لأحكام البيع والشراء، المعاملات البنكية، المضاربة، والالتزامات المالية الحديثة.',
-              keyPoints: [{ time: '00:00', label: 'القاعدة الفقهية: أوفوا بالعقود' }, { time: '16:30', label: 'التمييز بين القرض الربوي والتمويل المشروع' }, { time: '33:15', label: 'أسئلة الجمهور الفقهية' }],
-              youtubeSearchUrl: yt('السيد صباح شبر فقه المعاملات'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'shabbar-a1', title: 'تعليق العمل على المشيئة الإلهية — الحكم المستوحاة من قصة ذي القرنين', series: 'التفسير والفقه التربوي', type: 'audio', duration: '24:00', durationSec: 1440, topic: 'التفسير والفقه', era: 'دروس الكويت',
+              summary: 'استنباط الدروس العملية والفقهية في التواضع والاعتراف بالفضل الإلهي من قصة ذي القرنين في سورة الكهف.',
+              keyPoints: [{ time: '00:00', label: 'تأمل في قوله: هذا رحمة من ربي' }, { time: '09:30', label: 'الأخذ بالأسباب مع التوكل' }, { time: '18:15', label: 'العبرة في العمل الصالح' }],
+              youtubeId: 'zxELSvqCi_Y', youtubeSearchUrl: ytWatch('zxELSvqCi_Y'), archiveUrl: 'https://shiavoice.com'
+            },
+            {
+              id: 'shabbar-a2', title: 'مسائل فقهية حول القرآن — أحكام وآداب التعامل مع المصحف', series: 'مسائل فقهية ميسرة', type: 'audio', duration: '19:48', durationSec: 1188, topic: 'الفقه العباداتي', era: 'حلقات فقهية',
+              summary: 'بيان شرعي دقيق لأحكام مسّ كتابة القرآن الكريم، الطهارة، واحترام المصحف الشريف في التطبيقات الرقمية والورقية.',
+              keyPoints: [{ time: '00:00', label: 'حرمة مس الخط القرآني دون طهارة' }, { time: '08:40', label: 'حكم القراءة من الهاتف المحمول' }, { time: '14:50', label: 'آداب التلاوة والحفظ' }],
+              youtubeId: 'KRyyyiMfo5Y', youtubeSearchUrl: ytWatch('KRyyyiMfo5Y'), archiveUrl: 'https://lib.eshia.ir'
             }
           ],
           videoLectures: [
             {
-              id: 'shabbar-v1', title: 'قواعد الاستنباط الفقهي من الكتاب والسنة', series: 'دروس الحوزة العلمية', type: 'video', duration: '47:15', durationSec: 2835, topic: 'أصول الفقه', era: 'دروس مرئية',
-              summary: 'مدخل تعليمي لعلم أصول الفقه يوضح كيفية الجمع بين الأدلة وتطبيق الأصول العملية في المستجدات.',
-              keyPoints: [{ time: '00:00', label: 'تعريف علم الأصول وموضوعه' }, { time: '19:45', label: 'حجية الظواهر القرآنية وخبر الثقة' }, { time: '36:10', label: 'الاستصحاب والبراءة' }],
-              youtubeSearchUrl: yt('السيد صباح شبر اصول الفقه'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'shabbar-v1', title: 'ليتفقهوا في الدين — حكم شرعي مستفاد من قصة روائية', series: 'برنامج ليتفقهوا في الدين', type: 'video', duration: '26:30', durationSec: 1590, topic: 'الفقه والاستنباط', era: 'دروس مرئية',
+              summary: 'شرح تعليمي لطريقة استخراج الحكم الشرعي من النصوص الروائية مع تطبيق عملي واضح وميسر.',
+              keyPoints: [{ time: '00:00', label: 'عرض الرواية وسندها' }, { time: '10:45', label: 'دلالة الألفاظ الفقهية' }, { time: '20:10', label: 'التطبيق الشرعي المعاصر' }],
+              youtubeId: 'EadizasB6-Y', youtubeSearchUrl: ytWatch('EadizasB6-Y'), archiveUrl: 'https://lib.eshia.ir'
+            },
+            {
+              id: 'shabbar-v2', title: 'عشرة أجوبة فقهية قصيرة ومفيدة', series: 'الاستفتاءات الشرعية', type: 'video', duration: '13:50', durationSec: 830, topic: 'الفقه اليومي', era: 'لقاءات أسبوعية',
+              summary: 'إجابات مركزة ومباشرة عن أبرز المسائل الشرعية المتكررة في الطهارة والصلاة والمعاملات.',
+              keyPoints: [{ time: '00:00', label: 'مسائل الوضوء والصلاة' }, { time: '06:00', label: 'أحكام الخمس والزكاة' }, { time: '10:30', label: 'توضيحات في المعاملات' }],
+              youtubeId: 'vvOO3bR58b4', youtubeSearchUrl: ytWatch('vvOO3bR58b4'), archiveUrl: 'https://shiavoice.com'
             }
           ]
         },
@@ -1105,28 +1325,39 @@
           city: 'النجف وكربلاء · العراق',
           specialty: 'المنبر الحسيني والسيرة',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/jafar-alibrahimi.jpg',
+          websiteLabel: 'youtube.com/@Jaafar.AlIbrahimi',
+          websiteUrl: 'https://www.youtube.com/@Jaafar.AlIbrahimi',
+          instagramLabel: 'ينشر عبر القناة الرسمية وشبكات المنبر الحسيني',
+          instagramUrl: null,
           shortBio: 'خطيب حسيني جماهيري بارز تتميز مجالسه بملامسة الهموم الاجتماعية واستخلاص العِبر التاريخية والأخلاقية.',
-          fullBio: 'يُعد من أشهر خطباء المنبر الحسيني في العراق والعالم العربي، عُرف بصوته المؤثر وقدرته على مزج القصيدة الحسينية بالعظة الاجتماعية والتاريخية في العتبات المقدسة.',
-          youtubeChannelSearch: yt('الشيخ جعفر الابراهيمي محاضرات كاملة'),
-          officialArchiveUrl: 'https://imamhussain.org',
-          officialArchiveName: 'أرشيف العتبة الحسينية والمنبر',
+          fullBio: 'يُعد من أشهر خطباء المنبر الحسيني في العراق والعالم العربي، عُرف بصوته المؤثر وقدرته على مزج القصيدة الحسينية بالعظة الاجتماعية والتاريخية، وله مشاركات واسعة في العتبات المقدسة والمحافل الكبرى.',
+          youtubeChannelSearch: 'https://www.youtube.com/@Jaafar.AlIbrahimi',
+          officialArchiveUrl: 'https://www.youtube.com/@Jaafar.AlIbrahimi',
+          officialArchiveName: 'القناة الرسمية للشيخ جعفر الإبراهيمي',
           audioCountLabel: '+610 مجلساً صوتياً',
           videoCountLabel: '+520 مجلساً مرئياً',
           books: [{ title: 'ملامح الخطاب الحسيني المعاصر', category: 'السيرة والخطابة', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
           audioLectures: [
             {
-              id: 'ibrahimi-a1', title: 'بر الوالدين وآثاره في الدنيا والآخرة', series: 'مجالس التوجيه الاجتماعي', type: 'audio', duration: '45:30', durationSec: 2730, topic: 'الأخلاق والاجتماع', era: 'مجالس العراق',
-              summary: 'مجلس مؤثر يتناول عظمة حق الوالدين في القرآن والسيرة النبوية مع شواهد واقعية وحسينية.',
-              keyPoints: [{ time: '00:00', label: 'اقتران التوحيد بالإحسان للوالدين' }, { time: '18:00', label: 'خطورة العقوق وآثاره' }, { time: '33:20', label: 'موقف علي الأكبر في كربلاء' }],
-              youtubeSearchUrl: yt('الشيخ جعفر الابراهيمي بر الوالدين'), archiveUrl: 'https://imamhussain.org'
+              id: 'ibrahimi-a1', title: 'محاضرة توجيهية وأخلاقية — الشيخ جعفر الإبراهيمي', series: 'مجالس التوجيه الاجتماعي', type: 'audio', duration: '53:33', durationSec: 3213, topic: 'الأخلاق والاجتماع', era: 'مجالس العراق',
+              summary: 'مجلس حسيني مؤثر يتناول إصلاح العلاقات الاجتماعية والالتزام بالورع وتقوى الله في السر والعلن.',
+              keyPoints: [{ time: '00:00', label: 'القيم الأخلاقية في الأسرة' }, { time: '22:00', label: 'مراقبة النفس في المعاملات' }, { time: '40:20', label: 'المصيبة الحسينية والدروس المستفادة' }],
+              youtubeId: 'zvDW8gT2kss', youtubeSearchUrl: ytWatch('zvDW8gT2kss'), archiveUrl: 'https://www.youtube.com/@Jaafar.AlIbrahimi'
+            },
+            {
+              id: 'ibrahimi-a2', title: 'الوعد الإلهي للمؤمنين والصابرين', series: 'ليالي محرم الحرام', type: 'audio', duration: '56:33', durationSec: 3393, topic: 'السيرة الحسينية', era: 'المجالس الحسينية',
+              summary: 'تأمل في سنة الله في نصرة الحق وثبات المؤمنين أمام البلاء مستلهماً مواقف أصحاب الحسين عليه السلام.',
+              keyPoints: [{ time: '00:00', label: 'صدق الوعد الإلهي في القرآن' }, { time: '23:45', label: 'عاقبة الصبر واليقين' }, { time: '42:00', label: 'النعي والمقتل' }],
+              youtubeId: 'tyLy39afhNU', youtubeSearchUrl: ytWatch('tyLy39afhNU'), archiveUrl: 'https://www.youtube.com/@Jaafar.AlIbrahimi'
             }
           ],
           videoLectures: [
             {
-              id: 'ibrahimi-v1', title: 'المسؤولية الأخلاقية تجاه الفقراء والأيتام', series: 'محاضرات الصحن الحسيني', type: 'video', duration: '48:40', durationSec: 2920, topic: 'التكافل الاجتماعي', era: 'كربلاء المقدسة',
-              summary: 'دعوة منبرية لتعزيز التكافل الاجتماعي ورعاية الأيتام اقتداءً بسيرة أمير المؤمنين عليه السلام.',
-              keyPoints: [{ time: '00:00', label: 'قضاء حوائج الناس في الروايات' }, { time: '22:10', label: 'مواقف الإمام علي (ع) مع اليتامى' }, { time: '37:00', label: 'دور الشباب في العمل الخيري' }],
-              youtubeSearchUrl: yt('الشيخ جعفر الابراهيمي التكافل واليتامى'), archiveUrl: 'https://imamhussain.org'
+              id: 'ibrahimi-v1', title: 'من السنن الكونية: لكل موسى فرعون', series: 'محاضرات الصحن الحسيني', type: 'video', duration: '1:00:34', durationSec: 3634, topic: 'التاريخ والقرآن', era: 'مجلس مرئي كامل',
+              summary: 'قراءة تاريخية وقرآنية في صراع الحق والباطل عبر العصور، وكيف ينصر الله المستضعفين بالبصيرة.',
+              keyPoints: [{ time: '00:00', label: 'قوانين الصراع في القرآن الكريم' }, { time: '25:10', label: 'دور الوعي الشعبي في مقاومة الطغيان' }, { time: '45:00', label: 'ثورة كربلاء امتداد لخط الأنبياء' }],
+              youtubeId: 'SxUZIwPOSo8', youtubeSearchUrl: ytWatch('SxUZIwPOSo8'), archiveUrl: 'https://www.youtube.com/@Jaafar.AlIbrahimi'
             }
           ]
         },
@@ -1137,28 +1368,39 @@
           city: 'كربلاء المقدسة · العراق',
           specialty: 'المنبر الحسيني والسيرة',
           eraLabel: '1957 – 2023م',
+          photo: './public/images/scholars/baqer-alfali.jpg',
+          websiteLabel: 'shiavoice.com',
+          websiteUrl: 'https://shiavoice.com',
+          instagramLabel: 'أرشيف المنبر الحسيني (توفي 2023م — لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'أحد أبرز أعمدة المنبر الحسيني في العقود الأخيرة، عُرف بنبرته الحماسية وجولاته التبليغية والدفاع عن الشعائر.',
-          fullBio: 'وُلد في كربلاء المقدسة ودرس في حوزتي النجف وقم وحصل على شهادة جامعية في العلوم السياسية. امتاز خطابه بالحيوية والجمع بين التاريخ والأدب وإحياء الشعائر الحسينية عالمياً.',
-          youtubeChannelSearch: yt('السيد محمد باقر الفالي محاضرات كاملة'),
-          officialArchiveUrl: 'https://imamhussain.org',
-          officialArchiveName: 'أرشيف المنبر الحسيني',
+          fullBio: 'وُلد في كربلاء المقدسة ودرس في حوزتي النجف وقم وحصل على شهادة جامعية في العلوم السياسية. امتاز خطابه بالحيوية والجمع بين التاريخ والأدب وإحياء الشعائر الحسينية في العراق والخليج وأوروبا وأمريكا.',
+          youtubeChannelSearch: ytSearch('السيد محمد باقر الفالي محاضرات كاملة'),
+          officialArchiveUrl: 'https://shiavoice.com',
+          officialArchiveName: 'أرشيف صوت الشيعة والمنبر الحسيني',
           audioCountLabel: '+780 محاضرة صوتية',
           videoCountLabel: '+690 محاضرة مرئية',
           books: [{ title: 'النهضة الحسينية في الضمير الإنساني', category: 'الشعائر والتاريخ', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
           audioLectures: [
             {
-              id: 'fali-a1', title: 'الشعائر الحسينية ودورها في حفظ الهوية الإيمانية', series: 'مجالس كربلاء المقدسة', type: 'audio', duration: '52:00', durationSec: 3120, topic: 'الشعائر والعقائد', era: 'محرم الحرام',
-              summary: 'تأصيل شرعي وتاريخي لشعائر الحزن والإحياء الحسيني باعتبارها مدرسة متجددة للوعي والولاء.',
-              keyPoints: [{ time: '00:00', label: 'تعظيم شعائر الله من تقوى القلوب' }, { time: '21:15', label: 'اهتمام الأئمة بإقامة المآتم' }, { time: '39:40', label: 'الارتباط الوجداني بكربلاء' }],
-              youtubeSearchUrl: yt('السيد محمد باقر الفالي الشعائر الحسينية'), archiveUrl: 'https://imamhussain.org'
+              id: 'fali-a1', title: 'حسن الخلق وأثره في تقريب القلوب', series: 'سلسلة المحاضرات الأخلاقية', type: 'audio', duration: '57:02', durationSec: 3422, topic: 'الأخلاق والاجتماع', era: 'محرم 1437هـ',
+              summary: 'مجلس تربوي يسلط الضوء على مكانة الأخلاق الحسنة في ثقل الميزان يوم القيامة وسيرة النبي وآله.',
+              keyPoints: [{ time: '00:00', label: 'الخلق الحسن يبلغ درجة الصائم القائم' }, { time: '22:15', label: 'مواقف من حلم الأئمة المعصومين' }, { time: '42:40', label: 'الخاتمة الحسينية' }],
+              youtubeId: 'Cd90-LjSZjw', youtubeSearchUrl: ytWatch('Cd90-LjSZjw'), archiveUrl: 'https://shiavoice.com'
+            },
+            {
+              id: 'fali-a2', title: 'آثار العمل الصالح في الدنيا والآخرة', series: 'مجالس 1441هـ', type: 'audio', duration: '56:49', durationSec: 3409, topic: 'العقيدة والسلوك', era: 'محاضرات منبرية',
+              summary: 'استعراض لثمرات الطاعات والصدقات وصلة الرحم في تيسير أمور الدنيا ونور البرزخ والآخرة.',
+              keyPoints: [{ time: '00:00', label: 'تأثير النية في مضاعفة الأجر' }, { time: '21:15', label: 'حفظ الأعمال من المحبطات' }, { time: '41:00', label: 'الدرس الحسيني' }],
+              youtubeId: 'A4RTAwftfxo', youtubeSearchUrl: ytWatch('A4RTAwftfxo'), archiveUrl: 'https://shiavoice.com'
             }
           ],
           videoLectures: [
             {
-              id: 'fali-v1', title: 'مقام السيدة فاطمة الزهراء (ع) في الكتاب والسنة', series: 'الليالي الفاطمية', type: 'video', duration: '56:10', durationSec: 3370, topic: 'السيرة والعقائد', era: 'أرشيف مرئي',
-              summary: 'استعراض لمكانة الصديقة الطاهرة عليها السلام في آية المباهلة وسورة الإنسان وحديث الكساء.',
-              keyPoints: [{ time: '00:00', label: 'أبعاد الخطبة الفدكية العقدية' }, { time: '24:30', label: 'روايات فضائلها في المصادر' }, { time: '44:00', label: 'الأسوة الفاطمية في المجتمع' }],
-              youtubeSearchUrl: yt('السيد محمد باقر الفالي فاطمة الزهراء'), archiveUrl: 'https://www.haydarya.com'
+              id: 'fali-v1', title: 'معادلة الدنيا والآخرة في ميزان القرآن', series: 'المحاضرات الكبرى', type: 'video', duration: '1:34:37', durationSec: 5677, topic: 'السيرة والعقائد', era: 'أرشيف مرئي كامل',
+              summary: 'محاضرة شاملة توازن بين السعي المشروع في عمارة الدنيا وجعلها مزرعة للآخرة دون غفلة.',
+              keyPoints: [{ time: '00:00', label: 'ذم الدنيا لمن يركن إليها' }, { time: '34:30', label: 'استثمار العمر في الباقيات الصالحات' }, { time: '1:10:00', label: 'المجلس الحسيني' }],
+              youtubeId: 'XX1gWMlATV0', youtubeSearchUrl: ytWatch('XX1gWMlATV0'), archiveUrl: 'https://imamhussain.org'
             }
           ]
         },
@@ -1169,28 +1411,39 @@
           city: 'كربلاء المقدسة · العراق',
           specialty: 'المنبر الحسيني والسيرة',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/abdulhamid-almuhajer.jpg',
+          websiteLabel: 'al-mohajir.com',
+          websiteUrl: 'http://al-mohajir.com',
+          instagramLabel: 'القناة الرسمية على يوتيوب والموقع الرسمي',
+          instagramUrl: null,
           shortBio: 'من أشهر خطباء المنبر الحسيني، أسس كلية الإمام الحسين للخطابة وقدم مئات السلاسل الفضائية التاريخية والعقدية.',
           fullBio: 'وُلد في كربلاء المقدسة وارتقى المنبر منذ شبابه المبكر. عُرف بأسلوبه الهادئ المتزن، وغزارة مادته التاريخية والروائية، وانتشار مجالسه الواسع عبر الفضائيات في العالم الإسلامي.',
-          youtubeChannelSearch: yt('الشيخ عبد الحميد المهاجر محاضرات'),
-          officialArchiveUrl: 'https://imamhussain.org',
-          officialArchiveName: 'مكتبة الخطباء والعتبة الحسينية',
+          youtubeChannelSearch: 'https://www.youtube.com/@Al-muhajir',
+          officialArchiveUrl: 'http://al-mohajir.com',
+          officialArchiveName: 'الموقع الرسمي للشيخ عبد الحميد المهاجر',
           audioCountLabel: '+850 مجلساً صوتياً',
           videoCountLabel: '+740 حلقة مرئية',
           books: [{ title: 'دروس في فن الخطابة الحسينية', category: 'أدب المنبر', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }],
           audioLectures: [
             {
-              id: 'muhajer-a1', title: 'تاريخ أهل البيت (ع) في مواجهة التحريف الإعلامي', series: 'المجالس الرمضانية', type: 'audio', duration: '49:35', durationSec: 2975, topic: 'التاريخ الإسلامي', era: 'حلقات فضائية',
-              summary: 'تتبع تاريخي لنشأة التدوين والرواية، وكيفية التحقق من الروايات التاريخية بعرضها على السيرة الصحيحة.',
-              keyPoints: [{ time: '00:00', label: 'أهمية التوثيق التاريخي' }, { time: '19:40', label: 'مواقف السيدة زينب (ع) في الشام' }, { time: '37:15', label: 'دروس الصبر والثبات' }],
-              youtubeSearchUrl: yt('الشيخ عبد الحميد المهاجر السيرة والتاريخ'), archiveUrl: 'https://imamhussain.org'
+              id: 'muhajer-a1', title: 'ماذا يفعل الاستغفار في حياة المؤمن؟', series: 'المجالس التربوية', type: 'audio', duration: '13:22', durationSec: 802, topic: 'التربية والأخلاق', era: 'محاضرات مختارة',
+              summary: 'تأمل في وعود القرآن الكريم للمستغفرين في تفريج الكروب وزيادة الرزق ونزول الرحمات.',
+              keyPoints: [{ time: '00:00', label: 'فقلت استغفروا ربكم إنه كان غفارا' }, { time: '05:40', label: 'شروط الاستغفار الصادق' }, { time: '10:15', label: 'ثمار التوبة في الأسرة' }],
+              youtubeId: 'c-0xNGDAkGg', youtubeSearchUrl: ytWatch('c-0xNGDAkGg'), archiveUrl: 'http://al-mohajir.com'
+            },
+            {
+              id: 'muhajer-a2', title: 'دعاء الصباح بصوت الشيخ عبد الحميد المهاجر', series: 'الأدعية المأثورة', type: 'audio', duration: '11:21', durationSec: 681, topic: 'الأدعية والروحانيات', era: 'أرشيف صوتي',
+              summary: 'قراءة خاشعة لدعاء الصباح المروي عن أمير المؤمنين علي بن أبي طالب عليه السلام.',
+              keyPoints: [{ time: '00:00', label: 'مطلع الدعاء يا من دلع لسان الصباح' }, { time: '06:00', label: 'الابتهال وطلب المغفرة' }],
+              youtubeId: 'W2dDckptbVs', youtubeSearchUrl: ytWatch('W2dDckptbVs'), archiveUrl: 'http://al-mohajir.com'
             }
           ],
           videoLectures: [
             {
-              id: 'muhajer-v1', title: 'رحلة الإنسان نحو الآخرة والبركات الإلهية', series: 'محاضرات الأخلاق والعقيدة', type: 'video', duration: '51:20', durationSec: 3080, topic: 'العقيدة والسلوك', era: 'أرشيف مرئي',
-              summary: 'بيان لمنازل الآخرة، الشفاعة المحمدية، وأثر الأعمال الصالحة في مرافقة الإنسان في البرزخ والقيامة.',
-              keyPoints: [{ time: '00:00', label: 'العمل الصالح هو الزاد الحقيقي' }, { time: '22:00', label: 'شفاعة أهل البيت وضوابطها' }, { time: '40:10', label: 'الرجاء والعمل في بناء المؤمن' }],
-              youtubeSearchUrl: yt('الشيخ عبد الحميد المهاجر الشفاعة والاخرة'), archiveUrl: 'https://www.aqaed.com'
+              id: 'muhajer-v1', title: 'الإنسان في عوالم البرزخ وما بعد الموت', series: 'محاضرات العقيدة والآخرة', type: 'video', duration: '58:28', durationSec: 3508, topic: 'العقيدة والسلوك', era: 'أرشيف مرئي',
+              summary: 'بيان روائي وتفسيري لمراحل البرزخ، مرافقة الأعمال الصالحة، والرجاء برحمة الله وشفاعة أهل البيت.',
+              keyPoints: [{ time: '00:00', label: 'العمل الصالح هو الزاد الحقيقي' }, { time: '24:00', label: 'عالم البرزخ في القرآن والحديث' }, { time: '44:10', label: 'الاستعداد للقاء الله' }],
+              youtubeId: 'qbb-pgplfMk', youtubeSearchUrl: ytWatch('qbb-pgplfMk'), archiveUrl: 'http://al-mohajir.com'
             }
           ]
         },
@@ -1201,28 +1454,42 @@
           city: 'الدراز · البحرين',
           specialty: 'الفقه والأصول',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/mohammad-sanqoor.jpg',
+          websiteLabel: 'alhodacenter.com',
+          websiteUrl: 'https://www.alhodacenter.com',
+          instagramLabel: 'ينشر عبر موقع مركز الهدى للدراسات (لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'عالم دين بحريني بارز ورئيس حوزة الهدى، له شروح معمّقة في البحث الخارج والفقه والأصول والتفسير.',
-          fullBio: 'من الشخصيات العلمية البارزة في البحرين، يرأس حوزة الهدى للدراسات الإسلامية ويؤم المصلين في جامع الإمام الصادق عليه السلام بالدراز. قدّم عشرات المؤلفات والبحوث العلمية في الفقه والأصول والمنطق وتفسير القرآن.',
-          youtubeChannelSearch: yt('الشيخ محمد صنقور دروس ومحاضرات'),
-          officialArchiveUrl: 'https://lib.eshia.ir',
-          officialArchiveName: 'مكتبة مدرسة الفقاهة والأبحاث الحوزوية',
+          fullBio: 'من الشخصيات العلمية البارزة في البحرين، يرأس حوزة الهدى للدراسات الإسلامية ويؤم المصلين في جامع الإمام الصادق عليه السلام بالدراز. قدّم عشرات المؤلفات والبحوث العلمية في الفقه الاستدلالي وأصول الفقه والمنطق وتفسير القرآن الكريم.',
+          youtubeChannelSearch: ytSearch('الشيخ محمد صنقور دروس ومحاضرات'),
+          officialArchiveUrl: 'https://www.alhodacenter.com',
+          officialArchiveName: 'مركز الهدى للدراسات الإسلامية',
           audioCountLabel: '+1,400 درس حوزوي',
           videoCountLabel: '+480 محاضرة مرئية',
-          books: [{ title: 'المعجم الأصولي', category: 'أصول الفقه', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }],
+          books: [
+            { title: 'المعجم الأصولي', category: 'أصول الفقه', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' },
+            { title: 'تأملات في العقيدة والقرآن', category: 'التفسير والعقائد', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }
+          ],
           audioLectures: [
             {
-              id: 'sanqoor-a1', title: 'دروس البحث الخارج في كتاب الصلاة والمكاسب', series: 'الدروس الحوزوية العليا', type: 'audio', duration: '45:00', durationSec: 2700, topic: 'الفقه الاستدلالي', era: 'حوزة الهدى — البحرين',
-              summary: 'تحرير استدلالي لأقوال الفقهاء في المسائل الفقهية، ومناقشة الأسانيد الروائية والدلالات الأصولية.',
-              keyPoints: [{ time: '00:00', label: 'تحرير محل النزاع الفقهي' }, { time: '16:50', label: 'تحقيق أسانيد الروايات' }, { time: '34:00', label: 'المختار الفقهي وتطبيقاته' }],
-              youtubeSearchUrl: yt('الشيخ محمد صنقور بحث الخارج'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'sanqoor-a1', title: 'حديث حول التوفيق الإلهي وأسبابه', series: 'التوجيه الإيماني', type: 'audio', duration: '27:29', durationSec: 1649, topic: 'الأخلاق والفقه', era: 'جامع الإمام الصادق — البحرين',
+              summary: 'تحليل علمي لمفهوم التوفيق الإلهي وعلاقته بإرادة العبد وبذل الجهد في الطاعات وطلب العلم.',
+              keyPoints: [{ time: '00:00', label: 'معنى التوفيق في الروايات' }, { time: '11:50', label: 'موانع التوفيق الروحي' }, { time: '21:00', label: 'الدعاء وطلب العون الإلهي' }],
+              youtubeId: 'GKT4KubMhvI', youtubeSearchUrl: ytWatch('GKT4KubMhvI'), archiveUrl: 'https://www.alhodacenter.com'
+            },
+            {
+              id: 'sanqoor-a2', title: 'آداب المجالس الحسينية وضوابطها الشرعية', series: 'محاضرات محرم', type: 'audio', duration: '1:18:44', durationSec: 4724, topic: 'الفقه والشعائر', era: 'البحرين',
+              summary: 'تأصيل فقهي وتربوي لأدب الحضور في المجالس الحسينية والارتقاء بمستوى الوعي والخشوع فيها.',
+              keyPoints: [{ time: '00:00', label: 'الغاية التربوية من المجلس الحسيني' }, { time: '28:00', label: 'ضوابط النقد والالتزام الشرعي' }, { time: '55:10', label: 'أثر المجالس في إصلاح المجتمع' }],
+              youtubeId: 'pj7Fxs-TY34', youtubeSearchUrl: ytWatch('pj7Fxs-TY34'), archiveUrl: 'https://www.alhodacenter.com'
             }
           ],
           videoLectures: [
             {
-              id: 'sanqoor-v1', title: 'دور العلماء في حفظ الشريعة وبناء الوعي المجتمعي', series: 'خطب جامع الإمام الصادق (ع)', type: 'video', duration: '39:30', durationSec: 2370, topic: 'الفكر والإرشاد', era: 'البحرين',
-              summary: 'محاضرة توجيهية تؤكد على ضرورة التفقه في الدين والتمسك بالمرجعية العلمية الرصينة.',
-              keyPoints: [{ time: '00:00', label: 'وظيفة الفقيه في الأمة' }, { time: '15:20', label: 'أهمية التعليم الديني الممنهج' }, { time: '29:15', label: 'الوحدة الإيمانية والتكافل' }],
-              youtubeSearchUrl: yt('الشيخ محمد صنقور جامع الامام الصادق'), archiveUrl: 'https://alfeker.net'
+              id: 'sanqoor-v1', title: 'السيدة فاطمة (ع) وآية التطهير — دراسة استدلالية', series: 'الليالي الفاطمية', type: 'video', duration: '1:20:18', durationSec: 4818, topic: 'العقائد والتفسير', era: 'البحرين',
+              summary: 'بحث علمي مستفيض في تفسير آية التطهير ومقام الصديقة الزهراء عليها السلام في النصوص المعتبرة.',
+              keyPoints: [{ time: '00:00', label: 'تحليل سياق آية التطهير' }, { time: '31:20', label: 'مناقشة الأقوال التفسيرية' }, { time: '59:15', label: 'دلالات العصمة والطهارة' }],
+              youtubeId: 'ShZWmtWPMns', youtubeSearchUrl: ytWatch('ShZWmtWPMns'), archiveUrl: 'https://www.alhodacenter.com'
             }
           ]
         },
@@ -1233,28 +1500,39 @@
           city: 'كربلاء المقدسة · العراق',
           specialty: 'التفسير والقرآن',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/murtadha-alqazwini.jpg',
+          websiteLabel: 'alqazwini.org',
+          websiteUrl: 'http://www.alqazwini.org',
+          instagramLabel: 'ينشر عبر مجموعة الإمام الحسين الإعلامية والموقع الرسمي',
+          instagramUrl: null,
           shortBio: 'خطيب ومفسر للقرآن الكريم، اشتهر بدروسه اليومية في التفسير من الصحن الحسيني الشريف عبر الفضائيات.',
-          fullBio: 'ينتمي إلى أسرة آل القزويني العلمية العريقة في كربلاء المقدسة. قضى عقوداً في التبليغ، ويقدم تفسيراً يومياً متواصلاً للقرآن الكريم يجمع بين الرواية والموعظة الأخلاقية المباشرة.',
-          youtubeChannelSearch: yt('السيد مرتضى القزويني تفسير القران'),
-          officialArchiveUrl: 'https://imamhussain.org',
-          officialArchiveName: 'العتبة الحسينية المقدسة',
+          fullBio: 'ينتمي إلى أسرة آل القزويني العلمية العريقة في كربلاء المقدسة. قضى عقوداً في التبليغ داخل العراق والولايات المتحدة، ويقدم تفسيراً يومياً متواصلاً للقرآن الكريم يجمع بين الرواية والموعظة الأخلاقية المباشرة.',
+          youtubeChannelSearch: ytSearch('السيد مرتضى القزويني تفسير القران'),
+          officialArchiveUrl: 'http://www.alqazwini.org',
+          officialArchiveName: 'الموقع الرسمي للسيد مرتضى القزويني',
           audioCountLabel: '+1,100 درس تفسير',
           videoCountLabel: '+900 حلقة مرئية',
           books: [{ title: 'نداء القرآن في تربية الإنسان', category: 'التفسير والتربية', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
           audioLectures: [
             {
-              id: 'qazwini-a1', title: 'دروس التفسير اليومي من الصحن الحسيني الشريف', series: 'تفسير القرآن الكريم', type: 'audio', duration: '34:45', durationSec: 2085, topic: 'التفسير', era: 'كربلاء المقدسة',
-              summary: 'تفسير ميسّر لآيات الذكر الحكيم يربط بين أسباب النزول وروايات أهل البيت عليهم السلام والواقع اليومي.',
-              keyPoints: [{ time: '00:00', label: 'تلاوة الآيات وبيان المفردات' }, { time: '12:30', label: 'الأحاديث الواردة في التفسير' }, { time: '25:10', label: 'العبرة التربوية للمجتمع' }],
-              youtubeSearchUrl: yt('السيد مرتضى القزويني الصحن الحسيني'), archiveUrl: 'https://imamhussain.org'
+              id: 'qazwini-a1', title: 'من وحي القرآن: تفسير سورة ق', series: 'دروس الصحن الحسيني الشريف', type: 'audio', duration: '41:39', durationSec: 2499, topic: 'التفسير', era: 'كربلاء المقدسة',
+              summary: 'تفسير ميسّر لآيات سورة ق يركز على مشاهد البعث والحساب ورقابة الملائكة لأعمال الإنسان.',
+              keyPoints: [{ time: '00:00', label: 'تلاوة الآيات وبيان المفردات' }, { time: '16:30', label: 'ما يلفظ من قول إلا لديه رقيب عتيد' }, { time: '31:10', label: 'العبرة التربوية للمجتمع' }],
+              youtubeId: 'UA6mWbAcpcQ', youtubeSearchUrl: ytWatch('UA6mWbAcpcQ'), archiveUrl: 'http://www.alqazwini.org'
+            },
+            {
+              id: 'qazwini-a2', title: 'من وحي القرآن: تفسير سورة النصر', series: 'دروس الصحن الحسيني الشريف', type: 'audio', duration: '53:27', durationSec: 3207, topic: 'التفسير', era: 'كربلاء المقدسة',
+              summary: 'تأملات في أسباب نزول سورة النصر ودلالات التسبيح والاستغفار عند تحقق الفتح الإلهي.',
+              keyPoints: [{ time: '00:00', label: 'بشارة الفتح والنصر' }, { time: '22:00', label: 'روايات أهل البيت في السورة' }, { time: '40:00', label: 'الدرس الأخلاقي في التواضع' }],
+              youtubeId: '6G6ZzBfZvrg', youtubeSearchUrl: ytWatch('6G6ZzBfZvrg'), archiveUrl: 'http://www.alqazwini.org'
             }
           ],
           videoLectures: [
             {
-              id: 'qazwini-v1', title: 'معالم الصدق والإخلاص في سورة البقرة', series: 'مجالس التفسير الرمضانية', type: 'video', duration: '40:20', durationSec: 2420, topic: 'التفسير والقرآن', era: 'أرشيف مرئي',
-              summary: 'وقفة تفسيرية مع آيات التقوى والإنفاق في سورة البقرة وأثر الإخلاص في قبول الأعمال.',
-              keyPoints: [{ time: '00:00', label: 'صفات المتقين في مطلع السورة' }, { time: '17:00', label: 'دور اليقين بالغيب في السلوك' }, { time: '31:45', label: 'موعظة وختام المجلس' }],
-              youtubeSearchUrl: yt('السيد مرتضى القزويني سورة البقرة'), archiveUrl: 'https://imamhussain.org'
+              id: 'qazwini-v1', title: 'من وحي القرآن: تفسير سورة الواقعة', series: 'مجالس التفسير في الصحن الحسيني', type: 'video', duration: '41:52', durationSec: 2512, topic: 'التفسير والقرآن', era: 'كربلاء المقدسة',
+              summary: 'وقفة تفسيرية مع آيات سورة الواقعة حول أصناف الناس يوم القيامة ومقام السابقين المقربين.',
+              keyPoints: [{ time: '00:00', label: 'مراتب أهل الجنة في السورة' }, { time: '17:00', label: 'الأعمال الموجبة للقرب الإلهي' }, { time: '31:45', label: 'موعظة وختام المجلس' }],
+              youtubeId: '0bQEz4_MX3Q', youtubeSearchUrl: ytWatch('0bQEz4_MX3Q'), archiveUrl: 'http://www.alqazwini.org'
             }
           ]
         },
@@ -1265,28 +1543,39 @@
           city: 'تونس · النجف الأشرف',
           specialty: 'العقائد والفكر',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/ahmed-salman.jpg',
+          websiteLabel: 'linktr.ee/sh_ahmad_salman',
+          websiteUrl: 'https://linktr.ee/sh_ahmad_salman',
+          instagramLabel: 'متاح عبر البوابة الرسمية (sh_ahmad_salman)',
+          instagramUrl: 'https://linktr.ee/sh_ahmad_salman',
           shortBio: 'باحث إسلامي ومؤسس مركز أهل البيت في تونس، تلقى علومه في النجف الأشرف واشتهر بالحوارات العقائدية الموثقة.',
-          fullBio: 'وُلد في تونس لأب سعودي وأم تونسية، ودرس في حوزة النجف الأشرف. عُرف بقدرته الفائقة على استحضار المصادر والمخطوطات في المناظرات والحوارات المذهبية العلمية الهادئة عبر المنصات الرقمية.',
-          youtubeChannelSearch: yt('الشيخ احمد سلمان محاضرات ومناظرات'),
-          officialArchiveUrl: 'https://www.aqaed.com',
-          officialArchiveName: 'مركز الأبحاث العقائدية وأرشيف الحوارات',
+          fullBio: 'وُلد في تونس لأب سعودي وأم تونسية، ودرس في حوزة النجف الأشرف. عُرف بقدرته الفائقة على استحضار المصادر والمخطوطات في المناظرات والحوارات المذهبية العلمية الهادئة عبر المنصات الرقمية والقنوات الفضائية.',
+          youtubeChannelSearch: 'https://www.youtube.com/@Ahmdi_media',
+          officialArchiveUrl: 'https://linktr.ee/sh_ahmad_salman',
+          officialArchiveName: 'بوابة الحسابات الرسمية للشيخ أحمد سلمان',
           audioCountLabel: '+340 محاضرة صوتية',
           videoCountLabel: '+410 حلقة مرئية',
           books: [{ title: 'أبحاث في علم الرجال والحديث المقارن', category: 'علم الحديث والرجال', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }],
           audioLectures: [
             {
-              id: 'salman-a1', title: 'ضوابط التوثيق التاريخي وحديث الثقلين في المصادر', series: 'سلسلة الدراسات الحديثية المقارنة', type: 'audio', duration: '46:20', durationSec: 2780, topic: 'الحديث والعقائد', era: 'ندوات علمية',
-              summary: 'تحقيق علمي مفصل لطرق وأسانيد حديث الثقلين في كتب الفريقين ومناقشة دلالاته على المرجعية العلمية.',
-              keyPoints: [{ time: '00:00', label: 'طرق الحديث في الصحاح والمسانيد' }, { time: '18:30', label: 'المقارنة بين لفظتي عترتي وسنتي' }, { time: '35:15', label: 'الدلالة العقلية والنقلية' }],
-              youtubeSearchUrl: yt('الشيخ احمد سلمان حديث الثقلين'), archiveUrl: 'https://www.aqaed.com'
+              id: 'salman-a1', title: 'دور الإمام الهادي (ع) في إنقاذ العقل المسلم', series: 'السيرة التاريخية والفكرية', type: 'audio', duration: '43:24', durationSec: 2604, topic: 'التاريخ والعقائد', era: 'محاضرات علمية',
+              summary: 'قراءة في التحديات الكلامية والسياسية في عصر الإمام علي الهادي عليه السلام ودوره في تحصين العقيدة.',
+              keyPoints: [{ time: '00:00', label: 'الظروف الفكرية في القرن الثالث الهجري' }, { time: '18:30', label: 'الزيارة الجامعة الكبيرة كوثيقة عقدية' }, { time: '33:15', label: 'تأصيل منهج الوكالة والمرجعية' }],
+              youtubeId: 'eGWuUi9u-JQ', youtubeSearchUrl: ytWatch('eGWuUi9u-JQ'), archiveUrl: 'https://linktr.ee/sh_ahmad_salman'
+            },
+            {
+              id: 'salman-a2', title: 'المناظرة العلمية من الفكرة إلى التوثيق', series: 'حوارات فكرية', type: 'audio', duration: '1:36:37', durationSec: 5797, topic: 'المناظرات', era: 'لقاءات موثقة',
+              summary: 'استعراض لمنهجية التوثيق العلمي في المناظرات المذهبية وأهمية الرجوع إلى الأصول والطبعات المعتمدة.',
+              keyPoints: [{ time: '00:00', label: 'آداب الحوار العلمي الهادئ' }, { time: '35:00', label: 'قواعد التحقق من النصوص' }, { time: '1:10:00', label: 'نماذج وتجارب عملية' }],
+              youtubeId: 'skIch0HXCTg', youtubeSearchUrl: ytWatch('skIch0HXCTg'), archiveUrl: 'https://linktr.ee/sh_ahmad_salman'
             }
           ],
           videoLectures: [
             {
-              id: 'salman-v1', title: 'منهجية البحث العلمي في القضايا الخلافية', series: 'حوارات فكرية معاصرة', type: 'video', duration: '52:10', durationSec: 3130, topic: 'المناظرات والحوار', era: 'حلقات مرئية',
+              id: 'salman-v1', title: 'حوار شيعة وسنة — المنهج الموضوعي في قراءة التراث', series: 'حوارات فكرية معاصرة', type: 'video', duration: '1:24:09', durationSec: 5049, topic: 'المناظرات والحوار', era: 'لقاء مرئي كامل',
               summary: 'وضع قواعد موضوعية للحوار الإسلامي القائم على احترام النصوص، والالتزام بالإنصاف، والبعد عن التعصب.',
-              keyPoints: [{ time: '00:00', label: 'شروط الباحث المنصف' }, { time: '21:00', label: 'قراءة النص في سياقه التاريخي' }, { time: '40:00', label: 'أمثلة تطبيقية من التراث' }],
-              youtubeSearchUrl: yt('الشيخ احمد سلمان منهجية البحث العلمي'), archiveUrl: 'https://www.aqaed.com'
+              keyPoints: [{ time: '00:00', label: 'شروط الباحث المنصف' }, { time: '28:00', label: 'قراءة النص في سياقه التاريخي' }, { time: '55:00', label: 'أمثلة تطبيقية من كتب التراث' }],
+              youtubeId: 'V196TI6nJa8', youtubeSearchUrl: ytWatch('V196TI6nJa8'), archiveUrl: 'https://linktr.ee/sh_ahmad_salman'
             }
           ]
         },
@@ -1297,11 +1586,16 @@
           city: 'كربلاء · قم المقدسة',
           specialty: 'الأخلاق والسلوك',
           eraLabel: '1959 – 2008م',
+          photo: './public/images/scholars/mohammad-reza-alshirazi.jpg',
+          websiteLabel: 'alshirazi.org',
+          websiteUrl: 'https://alshirazi.org',
+          instagramLabel: 'أرشيف التراث عبر alshirazi.org (توفي 2008م — لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'فقيه وعالم رباني عُرف بغزارة العلم والزهد والأخلاق الرفيعة وله شروح عميقة في التفسير والأصول والتربية.',
-          fullBio: 'النجل الأكبر للمرجع السيد محمد الشيرازي، وُلد في كربلاء وقضى حياته في التدريس الحوزوي والبحث الخارج في قم المقدسة. ترك أثراً بالغاً عبر محاضراته الهادئة في السلوك والتواضع والتهذيب.',
-          youtubeChannelSearch: yt('السيد محمد رضا الشيرازي محاضرات'),
-          officialArchiveUrl: 'https://alfeker.net',
-          officialArchiveName: 'شبكة الفكر ومكتبة التراث',
+          fullBio: 'النجل الأكبر للمرجع السيد محمد الشيرازي، وُلد في كربلاء وقضى حياته في التدريس الحوزوي والبحث الخارج في قم المقدسة. ترك أثراً بالغاً في قلوب المستمعين عبر محاضراته الهادئة في السلوك والتواضع والتهذيب.',
+          youtubeChannelSearch: ytSearch('السيد محمد رضا الشيرازي محاضرات'),
+          officialArchiveUrl: 'https://alshirazi.org',
+          officialArchiveName: 'بوابة تراث آل الشيرازي الرسمية',
           audioCountLabel: '+540 درس ومحاضرة',
           videoCountLabel: '+310 محاضرة مرئية',
           books: [
@@ -1310,18 +1604,24 @@
           ],
           audioLectures: [
             {
-              id: 'shirazi-a1', title: 'التواضع والأدب الإلهي في سيرة الأنبياء', series: 'سلسلة التوجيهات التربوية', type: 'audio', duration: '37:15', durationSec: 2235, topic: 'الأخلاق والسلوك', era: 'قم المقدسة',
-              summary: 'تأملات عميقة في خلق التواضع باعتباره مفتاح الفلاح والقبول، وعلاج آفات الكبر والعجب.',
-              keyPoints: [{ time: '00:00', label: 'معنى الانكسار بين يدي الله' }, { time: '14:20', label: 'شواهد من تواضع النبي (ص)' }, { time: '28:00', label: 'تطبيقات التواضع في المحيط الأسري' }],
-              youtubeSearchUrl: yt('السيد محمد رضا الشيرازي التواضع'), archiveUrl: 'https://alfeker.net'
+              id: 'shirazi-a1', title: 'تربية النفس طريق حسن الخاتمة', series: 'سلسلة التوجيهات التربوية', type: 'audio', duration: '06:21', durationSec: 381, topic: 'الأخلاق والسلوك', era: 'قم المقدسة',
+              summary: 'كلمة روحانية موجزة ومؤثرة حول أهمية الاستعداد للآخرة عبر تقويم السلوك اليومي وتنقية السريرة.',
+              keyPoints: [{ time: '00:00', label: 'العلاقة بين الاستقامة وحسن العاقبة' }, { time: '03:10', label: 'المداومة على محاسبة النفس' }],
+              youtubeId: 'e9Wad8KF4tA', youtubeSearchUrl: ytWatch('e9Wad8KF4tA'), archiveUrl: 'https://alshirazi.org'
+            },
+            {
+              id: 'shirazi-a2', title: 'ومضات — التعامل الصحيح مع الدنيا', series: 'سلسلة ومضات', type: 'audio', duration: '31:08', durationSec: 1868, topic: 'الأخلاق والزهد', era: 'قم المقدسة',
+              summary: 'نظرة متوازنة للعمل في الدنيا باعتبارها وسيلة للخير والبناء مع حفظ القلب من التعلق المذموم.',
+              keyPoints: [{ time: '00:00', label: 'الدنيا مزرعة الآخرة' }, { time: '14:20', label: 'حقيقة الزهد في مدرسة أهل البيت' }, { time: '24:00', label: 'الإنفاق وحب الخير للناس' }],
+              youtubeId: 'hz8KZa_Sikc', youtubeSearchUrl: ytWatch('hz8KZa_Sikc'), archiveUrl: 'https://alshirazi.org'
             }
           ],
           videoLectures: [
             {
-              id: 'shirazi-v1', title: 'الإخلاص في العمل وطلب العلم الحوزوي', series: 'وصايا لطلبة العلم', type: 'video', duration: '41:40', durationSec: 2500, topic: 'التربية والأخلاق', era: 'أرشيف مرئي موثق',
-              summary: 'توجيهات روحانية وعلمية لطالب العلم والباحث حول نقاء النية وتوظيف المعرفة لخدمة المجتمع.',
-              keyPoints: [{ time: '00:00', label: 'لماذا نطلب العلم؟' }, { time: '17:50', label: 'الجمع بين العلم والعمل الصالح' }, { time: '32:10', label: 'الورع عن المحارم' }],
-              youtubeSearchUrl: yt('السيد محمد رضا الشيرازي الاخلاص'), archiveUrl: 'https://rafed.net'
+              id: 'shirazi-v1', title: 'ومضات — كيف نكون من الموفقين؟', series: 'سلسلة ومضات التربوية', type: 'video', duration: '1:01:50', durationSec: 3710, topic: 'التربية والأخلاق', era: 'أرشيف مرئي موثق',
+              summary: 'محاضرة تربوية شاملة تبين أسباب التوفيق في العلم والعمل والعبادة، بدءاً من بر الوالدين وحسن الظن بالله.',
+              keyPoints: [{ time: '00:00', label: 'مفتاح التوفيق: النية الخالصة' }, { time: '24:50', label: 'أثر الدعاء ورضا الوالدين' }, { time: '45:10', label: 'تنظيم الوقت والعمل الصالح' }],
+              youtubeId: 'tXOXoBXvLCQ', youtubeSearchUrl: ytWatch('tXOXoBXvLCQ'), archiveUrl: 'https://alshirazi.org'
             }
           ]
         },
@@ -1332,28 +1632,39 @@
           city: 'طويريج · النجف الأشرف',
           specialty: 'الفقه والأصول',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/fadhel-almalki.jpg',
+          websiteLabel: 'lib.eshia.ir',
+          websiteUrl: 'https://lib.eshia.ir',
+          instagramLabel: '@fadhil_al_maliki',
+          instagramUrl: 'https://www.instagram.com/fadhil_al_maliki',
           shortBio: 'عالم دين وخطيب يجمع بين الدقة الحوزوية والأسلوب الأكاديمي، تتلمذ على يد السيد الخوئي والسيد الصدر.',
-          fullBio: 'وُلد في قضاء الهندية بالعراق ودرس في حوزة النجف الأشرف على يد كبار أساطين الفقه والأصول. يشتهر بمحاضراته التحليلية التي تعالج قضايا العقيدة، الاقتصاد الإسلامي، والفقه الحضاري.',
-          youtubeChannelSearch: yt('الشيخ فاضل المالكي محاضرات'),
-          officialArchiveUrl: 'https://lib.eshia.ir',
-          officialArchiveName: 'مكتبة مدرسة الفقاهة',
+          fullBio: 'وُلد في قضاء الهندية بالعراق ودرس في حوزة النجف الأشرف على يد كبار أساطين الفقه والأصول. يشتهر بمحاضراته التحليلية التي تعالج قضايا العقيدة، الاقتصاد الإسلامي، والفقه السياسي والحضاري.',
+          youtubeChannelSearch: ytSearch('الشيخ فاضل المالكي محاضرات'),
+          officialArchiveUrl: 'https://www.instagram.com/fadhil_al_maliki',
+          officialArchiveName: 'المكتب الرسمي للشيخ فاضل المالكي',
           audioCountLabel: '+620 محاضرة صوتية',
           videoCountLabel: '+390 محاضرة مرئية',
           books: [{ title: 'القواعد الفقهية وتطبيقاتها', category: 'الفقه والأصول', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }],
           audioLectures: [
             {
-              id: 'malki-a1', title: 'المنظومة القيمية والحضارية في الإسلام', series: 'سلسلة الفكر الحضاري', type: 'audio', duration: '48:10', durationSec: 2890, topic: 'الفقه والفكر', era: 'محاضرات منبرية',
-              summary: 'قراءة شاملة لمرتكزات الحضارة الإسلامية من عدالة وتشريع ومؤسسات علمية.',
-              keyPoints: [{ time: '00:00', label: 'مقومات البناء الحضاري' }, { time: '19:00', label: 'دور التشريع في استقرار المجتمع' }, { time: '36:40', label: 'التحديات الفكرية الراهنة' }],
-              youtubeSearchUrl: yt('الشيخ فاضل المالكي محاضرات الفكر'), archiveUrl: 'https://lib.eshia.ir'
+              id: 'malki-a1', title: 'أزمات الشباب وحلولها في المنظور الإسلامي', series: 'سلسلة قضايا الشباب', type: 'audio', duration: '59:44', durationSec: 3584, topic: 'الفقه والفكر', era: 'محاضرات منبرية',
+              summary: 'تحليل علمي واجتماعي لأبرز التحديات التي يواجهها الشباب المعاصر، مع حلول فقهية وتربوية واقعية.',
+              keyPoints: [{ time: '00:00', label: 'تشخيص الأزمات النفسية والفكرية' }, { time: '22:00', label: 'الحصانة بالمعرفة والعمل' }, { time: '44:40', label: 'دور الأسرة والمجتمع' }],
+              youtubeId: 'JTiAjueTrWo', youtubeSearchUrl: ytWatch('JTiAjueTrWo'), archiveUrl: 'https://lib.eshia.ir'
+            },
+            {
+              id: 'malki-a2', title: 'دعاء الصباح بصوت الشيخ فاضل المالكي', series: 'الأدعية والزيارات', type: 'audio', duration: '10:21', durationSec: 621, topic: 'الأدعية', era: 'أرشيف صوتي',
+              summary: 'تلاوة روحانية مؤثرة لدعاء الصباح المأثور عن أمير المؤمنين عليه السلام.',
+              keyPoints: [{ time: '00:00', label: 'استفتاح الدعاء' }, { time: '05:30', label: 'مناجاة التوكل والرجاء' }],
+              youtubeId: '1Ri8oh4BKMM', youtubeSearchUrl: ytWatch('1Ri8oh4BKMM'), archiveUrl: 'https://www.instagram.com/fadhil_al_maliki'
             }
           ],
           videoLectures: [
             {
-              id: 'malki-v1', title: 'العلاقة بين العقل والوحي في الفكر الإمامي', series: 'بحوث عقائدية وفلسفية', type: 'video', duration: '50:00', durationSec: 3000, topic: 'العقائد والأصول', era: 'أرشيف مرئي',
-              summary: 'بيان التكامل التام بين أحكام العقل القطعية ونصوص الوحي في مدرسة أهل البيت عليهم السلام.',
-              keyPoints: [{ time: '00:00', label: 'قاعدة الملازمة عند الأصوليين' }, { time: '22:15', label: 'الرد على مناهج التعطيل العقلي' }, { time: '39:30', label: 'الخلاصة المنهجية' }],
-              youtubeSearchUrl: yt('الشيخ فاضل المالكي العقل والوحي'), archiveUrl: 'https://www.aqaed.com'
+              id: 'malki-v1', title: 'محاضرة ليلة السادس من محرم الحرام — القيم الحسينية', series: 'مجالس محرم الحرام', type: 'video', duration: '1:05:42', durationSec: 3942, topic: 'السيرة والفقه', era: 'أرشيف مرئي',
+              summary: 'دراسة منبرية حول الأبعاد الحضارية والأخلاقية في مواقف أنصار الإمام الحسين عليه السلام.',
+              keyPoints: [{ time: '00:00', label: 'دلالات الثبات على الحق' }, { time: '25:15', label: 'مقام الشباب في كربلاء' }, { time: '48:30', label: 'الخلاصة الوجدانية' }],
+              youtubeId: 'e_fz0HnytWY', youtubeSearchUrl: ytWatch('e_fz0HnytWY'), archiveUrl: 'https://lib.eshia.ir'
             }
           ]
         },
@@ -1364,11 +1675,16 @@
           city: 'النجف · قم المقدسة',
           specialty: 'العقائد والفكر',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/ali-almilani.jpg',
+          websiteLabel: 'al-milani.com',
+          websiteUrl: 'https://al-milani.com',
+          instagramLabel: 'ينشر عبر الموقع الرسمي al-milani.com (لا يوجد حساب شخصي)',
+          instagramUrl: null,
           shortBio: 'من أبرز المحققين المتخصصين في علم الكلام والعقائد الإمامية ومؤلف موسوعات توثيقية في الإمامة والحديث.',
           fullBio: 'وُلد في النجف الأشرف وهو حفيد المرجع الكبير السيد محمد هادي الميلاني. كرّس حياته للتحقيق الكلامي والحديثي وإصدار الموسوعات العقائدية الموثقة بالرجوع إلى المخطوطات والأسانيد الأصلية.',
-          youtubeChannelSearch: yt('السيد علي الميلاني دروس ومحاضرات'),
-          officialArchiveUrl: 'https://www.aqaed.com',
-          officialArchiveName: 'مركز الأبحاث العقائدية',
+          youtubeChannelSearch: ytSearch('السيد علي الميلاني دروس ومحاضرات'),
+          officialArchiveUrl: 'https://al-milani.com',
+          officialArchiveName: 'الموقع الرسمي لآية الله السيد علي الميلاني',
           audioCountLabel: '+510 دروس كلامية',
           videoCountLabel: '+280 حلقة مرئية',
           books: [
@@ -1377,18 +1693,18 @@
           ],
           audioLectures: [
             {
-              id: 'milani-a1', title: 'تواتر حديث الغدير في المصادر الحديثية والتاريخية', series: 'دروس في علم الكلام', type: 'audio', duration: '43:50', durationSec: 2630, topic: 'علم الكلام', era: 'مؤسسة الإمامية',
-              summary: 'عرض توثيقي دقيق لأسانيد حديث الغدير ورواياته عن الصحابة والتابعين ومؤلفي الكتب الخاصة فيه.',
-              keyPoints: [{ time: '00:00', label: 'معنى التواتر عند المحدثين' }, { time: '16:20', label: 'أشهر الكتب المؤلفة في الغدير' }, { time: '32:45', label: 'توجيه الدلالة اللغوية للولاية' }],
-              youtubeSearchUrl: yt('السيد علي الميلاني حديث الغدير'), archiveUrl: 'https://www.aqaed.com'
+              id: 'milani-a1', title: 'محاضرات في الإمامة ودفع شبهات المعاصرين (1)', series: 'دروس في علم الكلام', type: 'audio', duration: '51:29', durationSec: 3089, topic: 'علم الكلام', era: 'مركز الحقائق الإسلامية',
+              summary: 'تأصيل علمي لأدلة الإمامة في القرآن والسنة والرد المنهجي على الإشكالات الكلامية والحديثية.',
+              keyPoints: [{ time: '00:00', label: 'أهمية البحث الكلامي الموثق' }, { time: '18:20', label: 'توثيق الأسانيد في كتب التراث' }, { time: '36:45', label: 'أصول الحوار العقدي' }],
+              youtubeId: 'vcOjwY5p7QA', youtubeSearchUrl: ytWatch('vcOjwY5p7QA'), archiveUrl: 'https://al-milani.com'
             }
           ],
           videoLectures: [
             {
-              id: 'milani-v1', title: 'مباحث العصمة والأدلة العقلية والنقلية عليها', series: 'موسوعة العقائد الميسرة', type: 'video', duration: '47:30', durationSec: 2850, topic: 'العقائد الإمامية', era: 'دروس مرئية',
-              summary: 'تقرير علمي لمسألة عصمة الأنبياء والأئمة استناداً إلى قاعدة اللطف الإلهي والآيات المحكمة.',
-              keyPoints: [{ time: '00:00', label: 'حدود العصمة ومراتبها' }, { time: '19:50', label: 'دلالة آية التطهير وأولي الأمر' }, { time: '36:10', label: 'أجوبة الشبهات الكلامية' }],
-              youtubeSearchUrl: yt('السيد علي الميلاني العصمة'), archiveUrl: 'https://www.aqaed.com'
+              id: 'milani-v1', title: 'مجلس ومحاضرة الليالي الفاطمية — جمادى الأولى', series: 'الدروس العقائدية والتاريخية', type: 'video', duration: '1:06:12', durationSec: 3972, topic: 'العقائد والتاريخ', era: 'دروس مرئية',
+              summary: 'تحقيق تاريخي وروائي حول سيرة الصديقة الطاهرة فاطمة الزهراء عليها السلام ومصادر توثيقها.',
+              keyPoints: [{ time: '00:00', label: 'الروايات التاريخية الموثقة' }, { time: '25:50', label: 'مضامين الخطبة الفدكية' }, { time: '48:10', label: 'الخلاصة العلمية' }],
+              youtubeId: 'diY4O45P9lM', youtubeSearchUrl: ytWatch('diY4O45P9lM'), archiveUrl: 'https://al-milani.com'
             }
           ]
         },
@@ -1399,28 +1715,39 @@
           city: 'العراق',
           specialty: 'التفسير والقرآن',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/zaman-alhasnawi.jpg',
+          websiteLabel: 'alkafeel.net',
+          websiteUrl: 'https://alkafeel.net',
+          instagramLabel: '@zamanalhasnawi',
+          instagramUrl: 'https://www.instagram.com/zamanalhasnawi',
           shortBio: 'من الخطباء المتميزين بالهدوء والعمق القرآني والربط الروحي بالزيارات المأثورة، صاحب سلاسل رمضانية واسعة الانتشار.',
-          fullBio: 'برز في السنوات الأخيرة كأحد أكثر الخطباء تأثيراً لدى فئة الشباب والباحثين، عبر سلاسل متكاملة في تدبر القرآن الكريم، شرح زيارة عاشوراء، وتأملات في سيرة المعصومين عليهم السلام.',
-          youtubeChannelSearch: yt('الشيخ زمان الحسناوي محاضرات كاملة'),
-          officialArchiveUrl: 'https://alkafeel.net',
-          officialArchiveName: 'مكتبة الكفيل وأرشيف المحاضرات',
+          fullBio: 'برز في السنوات الأخيرة كأحد أكثر الخطباء تأثيراً لدى فئة الشباب والباحثين، عبر سلاسل متكاملة في تدبر القرآن الكريم، شرح زيارة عاشوراء، وتأملات في سيرة المعصومين عليهم السلام بأسلوب وجداني رصين.',
+          youtubeChannelSearch: ytSearch('الشيخ زمان الحسناوي محاضرات كاملة'),
+          officialArchiveUrl: 'https://www.instagram.com/zamanalhasnawi',
+          officialArchiveName: 'الحساب الرسمي للشيخ زمان الحسناوي',
           audioCountLabel: '+430 محاضرة صوتية',
           videoCountLabel: '+490 حلقة مرئية',
           books: [{ title: 'إضاءات من سورة يوسف', category: 'التدبر القرآني', platformName: 'مكتبة الكفيل', platformUrl: 'https://alkafeel.net' }],
           audioLectures: [
             {
-              id: 'hasnawi-a1', title: 'فلسفة الابتلاء والصبر في سورة يوسف', series: 'السلاسل الرمضانية', type: 'audio', duration: '44:15', durationSec: 2655, topic: 'التفسير والأخلاق', era: 'مجالس شهر رمضان',
-              summary: 'قراءة تربوية لمحطات البلاء في قصة نبي الله يوسف عليه السلام وكيف يحوّل اليقين المحنة إلى منحة.',
-              keyPoints: [{ time: '00:00', label: 'معنى الصبر الجميل' }, { time: '17:30', label: 'الثبات على العفة' }, { time: '34:00', label: 'العفو عند المقدرة وحسن الخاتمة' }],
-              youtubeSearchUrl: yt('الشيخ زمان الحسناوي سورة يوسف'), archiveUrl: 'https://alkafeel.net'
+              id: 'hasnawi-a1', title: 'إعجاز القرآن الكريم وبلاغته الروحية', series: 'السلاسل الرمضانية', type: 'audio', duration: '58:05', durationSec: 3485, topic: 'علوم القرآن', era: 'مجالس 1437هـ',
+              summary: 'وقفة تدبرية مع وجوه الإعجاز البياني والعلمي في القرآن الكريم وأثرها في ترسيخ اليقين.',
+              keyPoints: [{ time: '00:00', label: 'تحدي القرآن في البيان' }, { time: '22:30', label: 'التناسب الموضوعي بين السور' }, { time: '44:00', label: 'أثر التلاوة بتدبر' }],
+              youtubeId: 'aW0rCGxJLfA', youtubeSearchUrl: ytWatch('aW0rCGxJLfA'), archiveUrl: 'https://www.instagram.com/zamanalhasnawi'
+            },
+            {
+              id: 'hasnawi-a2', title: 'رحلة التحول والصبر الإيجابي — 30 دقيقة', series: 'توجيهات للشباب', type: 'audio', duration: '30:42', durationSec: 1842, topic: 'التربية والسلوك', era: 'محاضرات مختارة',
+              summary: 'رسالة أمل وإرادة حول تجاوز الصعوبات بالاعتماد على الله وتطوير الذات بالعمل الصالح.',
+              keyPoints: [{ time: '00:00', label: 'أهمية البدايات الصادقة' }, { time: '14:00', label: 'الصبر كوقود للنجاح' }, { time: '24:00', label: 'خواتيم التوفيق' }],
+              youtubeId: 'tueTJEs5HSg', youtubeSearchUrl: ytWatch('tueTJEs5HSg'), archiveUrl: 'https://www.instagram.com/zamanalhasnawi'
             }
           ],
           videoLectures: [
             {
-              id: 'hasnawi-v1', title: 'مقامات العارفين في زيارة عاشوراء', series: 'ليالي محرم', type: 'video', duration: '49:20', durationSec: 2960, topic: 'العرفان والسيرة', era: 'أرشيف مرئي',
-              summary: 'شرح روحي وعقائدي لمفردات السلام والتولي والتبري في زيارة عاشوراء المباركة.',
-              keyPoints: [{ time: '00:00', label: 'السلم لمن سالمكم' }, { time: '20:15', label: 'طلب الثبات على القدم الصادقة' }, { time: '38:40', label: 'سجدة الشكر في ختام الزيارة' }],
-              youtubeSearchUrl: yt('الشيخ زمان الحسناوي زيارة عاشوراء'), archiveUrl: 'https://imamhussain.org'
+              id: 'hasnawi-v1', title: 'سلسلة محاضرات: الرحمة الإلهية', series: 'مجالس 1444هـ', type: 'video', duration: '54:18', durationSec: 3258, topic: 'العرفان والأخلاق', era: 'أرشيف مرئي',
+              summary: 'بيان سعة الرحمة الإلهية في القرآن والأدعية وكيفية تجلي الرحمة في تعامل المؤمن مع الخلق.',
+              keyPoints: [{ time: '00:00', label: 'كتب ربكم على نفسه الرحمة' }, { time: '22:15', label: 'التراحم الأسري والاجتماعي' }, { time: '40:40', label: 'مناجاة الرجاء' }],
+              youtubeId: 'xYBY7dlnjLg', youtubeSearchUrl: ytWatch('xYBY7dlnjLg'), archiveUrl: 'https://www.instagram.com/zamanalhasnawi'
             }
           ]
         },
@@ -1431,11 +1758,16 @@
           city: 'كربلاء المقدسة',
           specialty: 'التفسير والقرآن',
           eraLabel: 'معاصر',
+          photo: './public/images/scholars/hadi-almodarresi.jpg',
+          websiteLabel: 'modarresi.org',
+          websiteUrl: 'https://www.modarresi.org',
+          instagramLabel: '@hadialmodarresi',
+          instagramUrl: 'https://www.instagram.com/hadialmodarresi',
           shortBio: 'مفكر إسلامي بارز اشتهر بمحاضراته التربوية والتوجيهية للشباب والأسرة وتفسير القرآن بأسلوب عصري.',
           fullBio: 'وُلد في كربلاء المقدسة وألّف عشرات الكتب في التربية، بناء الشخصية، علوم القرآن، والسيرة النبوية. تخاطب محاضراته مشكلات الشباب وتقدّم حلولاً إيمانية وعملية لبناء الذات والمجتمع.',
-          youtubeChannelSearch: yt('السيد هادي المدرسي محاضرات كاملة'),
-          officialArchiveUrl: 'https://alfeker.net',
-          officialArchiveName: 'شبكة الفكر للكتب والمحاضرات',
+          youtubeChannelSearch: ytSearch('السيد هادي المدرسي محاضرات كاملة'),
+          officialArchiveUrl: 'https://www.modarresi.org',
+          officialArchiveName: 'الموقع الرسمي لمكتب السيد هادي المدرسي',
           audioCountLabel: '+720 محاضرة صوتية',
           videoCountLabel: '+650 حلقة مرئية',
           books: [
@@ -1444,18 +1776,24 @@
           ],
           audioLectures: [
             {
-              id: 'modarresi-a1', title: 'مفاتيح النجاح وبناء الإرادة في القرآن', series: 'سلسلة بناء الذات', type: 'audio', duration: '40:10', durationSec: 2410, topic: 'التربية الإسلامية', era: 'برامج توجيهية',
-              summary: 'منهجية قرآنية عملية لصناعة الأمل، إدارة الوقت، وتحويل التحديات اليومية إلى فرص للنمو الإيماني.',
-              keyPoints: [{ time: '00:00', label: 'التوكل كمحرك للإقدام لا التواكل' }, { time: '16:20', label: 'قوة الأهداف السامية' }, { time: '31:00', label: 'التوازن بين الروح والعقل' }],
-              youtubeSearchUrl: yt('السيد هادي المدرسي بناء الذات والارادة'), archiveUrl: 'https://alfeker.net'
+              id: 'modarresi-a1', title: 'هل الرزق شأن الله أم أنه عمل الإنسان؟', series: 'محاضرات محرم', type: 'audio', duration: '49:20', durationSec: 2960, topic: 'التربية الإسلامية', era: 'محرم 1439هـ',
+              summary: 'توضيح قرآني يجمع بين السعي الجاد والأخذ بالأسباب وبين التوكل على الله الرزاق.',
+              keyPoints: [{ time: '00:00', label: 'التوكل كمحرك للعمل لا للتكاسل' }, { time: '19:20', label: 'أسباب البركة في الرزق' }, { time: '35:00', label: 'التوازن بين الجهد واليقين' }],
+              youtubeId: 'Qlt6k5KzTCs', youtubeSearchUrl: ytWatch('Qlt6k5KzTCs'), archiveUrl: 'https://www.modarresi.org'
+            },
+            {
+              id: 'modarresi-a2', title: 'تطهير النفس من أدرانها', series: 'سلسلة بناء الذات', type: 'audio', duration: '21:07', durationSec: 1267, topic: 'الأخلاق والتربية', era: 'برامج توجيهية',
+              summary: 'خطوات عملية لتصفية القلب من الحسد والغضب والأنانية وتنميته بالمحبة والإخلاص.',
+              keyPoints: [{ time: '00:00', label: 'أهمية سلامة الصدر' }, { time: '11:00', label: 'طرق التخلص من الآفات الباطنية' }],
+              youtubeId: 'NIL_M_C8L0w', youtubeSearchUrl: ytWatch('NIL_M_C8L0w'), archiveUrl: 'https://www.modarresi.org'
             }
           ],
           videoLectures: [
             {
-              id: 'modarresi-v1', title: 'المجتمع القرآني ومقومات النهضة الأخلاقية', series: 'لقاءات فكرية', type: 'video', duration: '45:30', durationSec: 2730, topic: 'الفكر والقرآن', era: 'حلقات مرئية',
-              summary: 'تحليل لصفات المجتمع الصالح في القرآن الكريم وأهمية المبادرة الفردية في الإصلاح العام.',
-              keyPoints: [{ time: '00:00', label: 'مبدأ التعاون على البر والتقوى' }, { time: '19:40', label: 'إصلاح الذات قبل إصلاح الآخرين' }, { time: '35:20', label: 'وصايا عملية للشباب' }],
-              youtubeSearchUrl: yt('السيد هادي المدرسي المجتمع القراني'), archiveUrl: 'https://yasoob.com'
+              id: 'modarresi-v1', title: 'الأخلاق الحسنة — قصص وعبر واقعية', series: 'لقاءات فكرية وتربوية', type: 'video', duration: '54:07', durationSec: 3247, topic: 'الأخلاق والتربية', era: 'حلقات مرئية',
+              summary: 'مجموعة من القصص والشواهد المؤثرة حول أثر حسن الخلق والصفح في إصلاح القلوب والمجتمع.',
+              keyPoints: [{ time: '00:00', label: 'قوة الكلمة الطيبة' }, { time: '21:40', label: 'مواقف من سيرة النبي وأهل البيت' }, { time: '39:20', label: 'وصايا عملية للشباب' }],
+              youtubeId: 'JSd91KQg1zk', youtubeSearchUrl: ytWatch('JSd91KQg1zk'), archiveUrl: 'https://www.modarresi.org'
             }
           ]
         }
@@ -1500,10 +1838,7 @@
         scholarQuery: '',
         saved: loadSaved(),
         activeAudio: null,
-        audioPlaying: false,
-        audioSec: 0,
-        audioSpeed: 1,
-        audioTimer: null,
+        audioMinimized: false,
         modalPlatform: null,
         modalVideo: null,
         isDark: false
@@ -1527,39 +1862,9 @@
         render();
       }
 
-      function formatSec(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-      }
-
       function startAudio(lecture, scholarName) {
-        if (state.audioTimer) clearInterval(state.audioTimer);
         state.activeAudio = { lecture: lecture, scholarName: scholarName };
-        state.audioSec = 0;
-        state.audioPlaying = true;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) {
-            const ctx = new Ctx();
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(329.63, ctx.currentTime);
-            g.gain.setValueAtTime(0.03, ctx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(); osc.stop(ctx.currentTime + 0.4);
-          }
-        } catch (e) {}
-        state.audioTimer = setInterval(function () {
-          if (!state.activeAudio || !state.audioPlaying) return;
-          state.audioSec += state.audioSpeed;
-          if (state.audioSec >= state.activeAudio.lecture.durationSec) {
-            state.audioSec = state.activeAudio.lecture.durationSec;
-            state.audioPlaying = false;
-          }
-          renderAudioBar();
-        }, 1000);
+        state.audioMinimized = false;
         renderAudioBar();
       }
 
@@ -1588,6 +1893,14 @@
 
       function iconExternal() {
         return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+      }
+
+      function iconGlobe() {
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-text);flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+      }
+
+      function iconInstagram() {
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-text);flex-shrink:0;"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>';
       }
 
       function renderHome() {
@@ -1661,13 +1974,32 @@
         return (
           '<article class="item-card">' +
             '<div>' +
-              '<div class="row-wrap" style="justify-content:space-between;">' +
-                '<p class="kicker">' + escapeHtml(s.specialty) + ' · ' + escapeHtml(s.city) + '</p>' +
+              '<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">' +
+                '<div class="scholar-card-head">' +
+                  '<div class="scholar-avatar">' +
+                    '<img src="' + escapeHtml(s.photo) + '" alt="' + escapeHtml(s.name) + '" onerror="this.onerror=null;this.src=\'./public/images/courtyard-arch.jpg\';" />' +
+                  '</div>' +
+                  '<div style="min-width:0;">' +
+                    '<p class="kicker" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(s.specialty) + ' · ' + escapeHtml(s.city) + '</p>' +
+                    '<h3 class="item-title" style="margin-top:3px; font-size:1.25rem;">' + escapeHtml(s.name) + '</h3>' +
+                    '<p class="item-subtitle">' + escapeHtml(s.honorific) + ' · ' + escapeHtml(s.eraLabel) + '</p>' +
+                  '</div>' +
+                '</div>' +
                 '<button type="button" class="btn-icon ' + (isSaved ? 'saved' : '') + '" style="min-width:36px;min-height:36px;" data-save-scholar="' + escapeHtml(s.id) + '" aria-label="حفظ المحاضر">' + iconBookmark() + '</button>' +
               '</div>' +
-              '<h3 class="item-title">' + escapeHtml(s.name) + '</h3>' +
-              '<p class="item-subtitle">' + escapeHtml(s.honorific) + ' · ' + escapeHtml(s.eraLabel) + '</p>' +
               '<p class="item-desc">' + escapeHtml(s.shortBio) + '</p>' +
+              '<div class="scholar-social-mini">' +
+                '<div class="scholar-social-row">' +
+                  iconGlobe() +
+                  '<a class="scholar-social-link" dir="ltr" href="' + escapeHtml(s.websiteUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.websiteLabel) + '</a>' +
+                '</div>' +
+                '<div class="scholar-social-row">' +
+                  iconInstagram() +
+                  (s.instagramUrl
+                    ? '<a class="scholar-social-link" dir="ltr" href="' + escapeHtml(s.instagramUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.instagramLabel) + '</a>'
+                    : '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(s.instagramLabel) + '</span>') +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<div style="padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">' +
               '<p class="kicker tabular-nums">' + escapeHtml(s.audioCountLabel) + ' · ' + escapeHtml(s.videoCountLabel) + '</p>' +
@@ -1723,7 +2055,7 @@
           '<div style="border-bottom:1px solid var(--border); padding-bottom:20px;">' +
             '<p class="kicker">أقسام العلماء والخطباء والمحاضرين</p>' +
             '<h1 class="section-title" style="font-size:2.2rem;">العلماء والمحاضرون الشيعة</h1>' +
-            '<p class="item-desc">اختر أي عالم أو خطيب للدخول إلى قسمه المستقل وتصفح محاضراته الصوتية والمرئية ومؤلفاته الموثقة.</p>' +
+            '<p class="item-desc">اختر أي عالم أو خطيب للدخول إلى قسمه المستقل وتصفح محاضراته الصوتية والمرئية وموقعه وحسابه الرسمي.</p>' +
           '</div>' +
           '<div class="toolbar">' +
             '<div class="search-box">' +
@@ -1761,7 +2093,7 @@
                       '<p class="item-desc">' + escapeHtml(l.summary) + '</p>' +
                     '</div>' +
                     '<div class="row-wrap">' +
-                      '<button type="button" class="btn-primary sm" data-play-audio="' + escapeHtml(l.id) + '">' + (isPlayingThis ? 'قيد الاستماع' : 'استماع صوتي') + '</button>' +
+                      '<button type="button" class="btn-primary sm" data-play-audio="' + escapeHtml(l.id) + '">' + (isPlayingThis ? 'قيد التشغيل' : 'تشغيل واستماع') + '</button>' +
                       '<button type="button" class="btn-secondary sm" data-expand-lec="' + escapeHtml(l.id) + '">المحاور</button>' +
                       '<button type="button" class="btn-icon ' + (isLecSaved ? 'saved' : '') + '" data-save-lec="' + escapeHtml(l.id) + '" aria-label="حفظ المحاضرة">' + iconBookmark() + '</button>' +
                     '</div>' +
@@ -1770,7 +2102,7 @@
                     ? '<div class="chapters-box">' +
                         '<div class="row-wrap" style="justify-content:space-between;">' +
                           '<p class="kicker">فهرس المحاضرة (' + escapeHtml(l.era) + ')</p>' +
-                          '<a class="text-link-btn" style="font-size:0.78rem;" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">الاستماع للأرشيف الكامل عبر يوتيوب ' + iconExternal() + '</a>' +
+                          '<a class="text-link-btn" style="font-size:0.78rem;" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">فتح المحاضرة على يوتيوب ' + iconExternal() + '</a>' +
                         '</div>' +
                         '<div class="chapters-grid">' +
                           l.keyPoints.map(function (kp) {
@@ -1787,13 +2119,14 @@
           tabHtml = '<div class="grid-2">' +
             s.videoLectures.map(function (l) {
               const isLecSaved = state.saved.lectures.indexOf(l.id) >= 0;
+              const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(l.youtubeId) + '/hqdefault.jpg';
               return (
                 '<article class="card" style="display:flex; flex-direction:column;">' +
                   '<div class="video-thumb">' +
-                    '<img src="./public/images/lecture-hall.jpg" alt="' + escapeHtml(l.title) + '" referrerpolicy="no-referrer" />' +
+                    '<img src="' + thumb + '" alt="' + escapeHtml(l.title) + '" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'./public/images/lecture-hall.jpg\';" />' +
                     '<div class="video-scrim">' +
                       '<span style="font-size:0.78rem;">' + escapeHtml(l.series) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></span>' +
-                      '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">عرض</button>' +
+                      '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">تشغيل</button>' +
                     '</div>' +
                   '</div>' +
                   '<div style="padding:20px; display:flex; flex-direction:column; justify-content:space-between; flex:1; gap:14px;">' +
@@ -1804,7 +2137,7 @@
                     '</div>' +
                     '<div class="item-footer">' +
                       '<div class="row-wrap">' +
-                        '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">فتح العرض المرئي</button>' +
+                        '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">تشغيل المحاضرة المرئية</button>' +
                         '<a class="btn-secondary sm" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">يوتيوب ' + iconExternal() + '</a>' +
                       '</div>' +
                       '<button type="button" class="btn-icon ' + (isLecSaved ? 'saved' : '') + '" data-save-lec="' + escapeHtml(l.id) + '" aria-label="حفظ المحاضرة">' + iconBookmark() + '</button>' +
@@ -1843,21 +2176,50 @@
                 '<p class="item-subtitle">' + escapeHtml(s.honorific) + '</p>' +
                 '<p class="hero-desc">' + escapeHtml(s.fullBio) + '</p>' +
               '</div>' +
+              '<dl class="scholar-meta-grid">' +
+                '<div class="scholar-meta-item">' +
+                  iconGlobe() +
+                  '<div style="min-width:0;">' +
+                    '<dt class="scholar-meta-label">الموقع الشخصي / الرسمي</dt>' +
+                    '<dd class="scholar-meta-val" style="margin:0;">' +
+                      '<a class="scholar-social-link" dir="ltr" href="' + escapeHtml(s.websiteUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.websiteLabel) + ' ' + iconExternal() + '</a>' +
+                    '</dd>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="scholar-meta-item">' +
+                  iconInstagram() +
+                  '<div style="min-width:0;">' +
+                    '<dt class="scholar-meta-label">الحساب الرسمي في إنستغرام</dt>' +
+                    '<dd class="scholar-meta-val" style="margin:0;">' +
+                      (s.instagramUrl
+                        ? '<a class="scholar-social-link" dir="ltr" href="' + escapeHtml(s.instagramUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.instagramLabel) + ' ' + iconExternal() + '</a>'
+                        : '<span style="font-size:0.78rem; color:var(--text-muted);">' + escapeHtml(s.instagramLabel) + '</span>') +
+                    '</dd>' +
+                  '</div>' +
+                '</div>' +
+              '</dl>' +
               '<div class="hero-actions">' +
                 '<div class="row-wrap">' +
-                  '<a class="btn-primary sm" href="' + escapeHtml(s.youtubeChannelSearch) + '" target="_blank" rel="noopener noreferrer">أرشيف يوتيوب الكامل ' + iconExternal() + '</a>' +
+                  '<a class="btn-primary sm" href="' + escapeHtml(s.youtubeChannelSearch) + '" target="_blank" rel="noopener noreferrer">قناة وأرشيف يوتيوب ' + iconExternal() + '</a>' +
                   '<a class="btn-secondary sm" href="' + escapeHtml(s.officialArchiveUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.officialArchiveName) + ' ' + iconExternal() + '</a>' +
                 '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="hero-img-wrap" style="min-height:220px;"><img src="./public/images/courtyard-arch.jpg" alt="' + escapeHtml(s.name) + '" referrerpolicy="no-referrer" /></div>' +
+            '<div class="hero-img-wrap" style="min-height:260px;">' +
+              '<img src="' + escapeHtml(s.photo) + '" alt="' + escapeHtml(s.name) + '" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'./public/images/courtyard-arch.jpg\';" />' +
+              '<div class="portrait-scrim">' +
+                '<p class="font-display" style="font-size:1.15rem; font-weight:700;">' + escapeHtml(s.name) + '</p>' +
+                '<p style="font-size:0.76rem; color:#e7e5e4; margin-top:4px;">' + escapeHtml(s.audioCountLabel) + ' · ' + escapeHtml(s.videoCountLabel) + '</p>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
-          '<div style="margin-top:26px;">' +
+          '<div class="row-wrap" style="justify-content:space-between; margin-top:26px;">' +
             '<div class="seg-bar">' +
               '<button type="button" class="seg-btn ' + (state.scholarTab === 'audio' ? 'active' : '') + '" data-sch-tab="audio">المحاضرات الصوتية (' + s.audioLectures.length + ')</button>' +
               '<button type="button" class="seg-btn ' + (state.scholarTab === 'video' ? 'active' : '') + '" data-sch-tab="video">المحاضرات المرئية (' + s.videoLectures.length + ')</button>' +
               '<button type="button" class="seg-btn ' + (state.scholarTab === 'books' ? 'active' : '') + '" data-sch-tab="books">المؤلفات (' + s.books.length + ')</button>' +
             '</div>' +
+            '<p class="kicker">اضغط «تشغيل» للاستماع أو المشاهدة مباشرة داخل الموقع</p>' +
           '</div>' +
           tabHtml
         );
@@ -1884,7 +2246,7 @@
               (sScholars.length ? '<h2 class="section-title" style="margin-top:28px;">العلماء المحفوظون (' + sScholars.length + ')</h2><div class="grid-3">' + sScholars.map(renderScholarCard).join('') + '</div>' : '') +
               (sLectures.length ? '<h2 class="section-title" style="margin-top:28px;">المحاضرات المحفوظة (' + sLectures.length + ')</h2><div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">' +
                 sLectures.map(function (item) {
-                  return '<div class="lecture-row row-wrap" style="justify-content:space-between;"><div><p class="kicker">' + escapeHtml(item.s.name) + ' · ' + (item.l.type === 'audio' ? 'محاضرة صوتية' : 'محاضرة مرئية') + '</p><h3 class="item-title">' + escapeHtml(item.l.title) + '</h3></div><div class="row-wrap"><button type="button" class="btn-primary sm" data-saved-play="' + escapeHtml(item.s.id + '|' + item.l.id) + '">' + (item.l.type === 'audio' ? 'استماع' : 'مشاهدة') + '</button><button type="button" class="btn-secondary sm" data-save-lec="' + escapeHtml(item.l.id) + '">إزالة</button></div></div>';
+                  return '<div class="lecture-row row-wrap" style="justify-content:space-between;"><div><p class="kicker">' + escapeHtml(item.s.name) + ' · ' + (item.l.type === 'audio' ? 'محاضرة صوتية' : 'محاضرة مرئية') + '</p><h3 class="item-title">' + escapeHtml(item.l.title) + '</h3></div><div class="row-wrap"><button type="button" class="btn-primary sm" data-saved-play="' + escapeHtml(item.s.id + '|' + item.l.id) + '">' + (item.l.type === 'audio' ? 'تشغيل' : 'مشاهدة') + '</button><button type="button" class="btn-secondary sm" data-save-lec="' + escapeHtml(item.l.id) + '">إزالة</button></div></div>';
                 }).join('') +
               '</div>' : ''))
         );
@@ -1894,22 +2256,23 @@
         const mount = document.getElementById('audioBarMount');
         if (!state.activeAudio) { mount.innerHTML = ''; return; }
         const l = state.activeAudio.lecture;
+        const embedUrl = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(l.youtubeId) + '?autoplay=1&rel=0';
         mount.innerHTML =
           '<div class="audio-bar" role="region" aria-label="مشغل المحاضرة الصوتية">' +
-            '<div class="audio-inner">' +
-              '<div style="min-width:0;">' +
-                '<p style="font-size:0.875rem; font-weight:600;">' + escapeHtml(l.title) + '</p>' +
-                '<p class="kicker">' + escapeHtml(state.activeAudio.scholarName) + ' · ' + escapeHtml(l.series) + '</p>' +
+            '<div class="audio-wrap">' +
+              '<div class="audio-inner">' +
+                '<div style="min-width:0; flex:1;">' +
+                  '<p style="font-size:0.875rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(l.title) + '</p>' +
+                  '<p class="kicker">' + escapeHtml(state.activeAudio.scholarName) + ' · ' + escapeHtml(l.series) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></p>' +
+                '</div>' +
+                '<div class="row-wrap">' +
+                  '<button type="button" class="btn-secondary sm" id="audioMinimizeBtn">' + (state.audioMinimized ? 'إظهار المشغل' : 'تصغير المشغل') + '</button>' +
+                  '<a class="btn-primary sm" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">تشغيل على يوتيوب ' + iconExternal() + '</a>' +
+                  '<button type="button" class="btn-secondary sm" id="audioCloseBtn">إغلاق</button>' +
+                '</div>' +
               '</div>' +
-              '<div class="row-wrap" style="flex:1; max-width:440px;">' +
-                '<button type="button" class="btn-primary sm" id="audioPlayPauseBtn">' + (state.audioPlaying ? 'إيقاف مؤقت' : 'تشغيل') + '</button>' +
-                '<input type="range" id="audioScrub" min="0" max="' + l.durationSec + '" value="' + Math.floor(state.audioSec) + '" style="flex:1; accent-color:var(--accent);" />' +
-                '<span class="kicker tabular-nums">' + formatSec(state.audioSec) + ' / ' + escapeHtml(l.duration) + '</span>' +
-              '</div>' +
-              '<div class="row-wrap">' +
-                '<button type="button" class="btn-secondary sm tabular-nums" id="audioSpeedBtn">' + state.audioSpeed + 'x</button>' +
-                '<a class="btn-secondary sm" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">الأرشيف الكامل ' + iconExternal() + '</a>' +
-                '<button type="button" class="btn-secondary sm" id="audioCloseBtn">إغلاق</button>' +
+              '<div class="audio-embed-box ' + (state.audioMinimized ? 'minimized' : '') + '">' +
+                '<iframe src="' + embedUrl + '" title="' + escapeHtml(l.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -1943,18 +2306,17 @@
         }
         if (state.modalVideo) {
           const l = state.modalVideo.lecture;
+          const embedUrl = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(l.youtubeId) + '?autoplay=1&rel=0';
           mount.innerHTML =
             '<div class="modal-backdrop" id="modalBackdrop">' +
               '<div class="modal-panel">' +
                 '<div class="video-thumb">' +
-                  '<img src="./public/images/lecture-hall.jpg" alt="' + escapeHtml(l.title) + '" referrerpolicy="no-referrer" />' +
-                  '<div class="video-scrim">' +
-                    '<div><p style="font-size:0.78rem;">' + escapeHtml(state.modalVideo.scholarName) + ' · ' + escapeHtml(l.series) + '</p><h2 class="font-display" style="font-size:1.5rem; margin-top:4px;">' + escapeHtml(l.title) + '</h2></div>' +
-                    '<button type="button" class="btn-secondary sm" id="closeModalBtn">إغلاق</button>' +
-                  '</div>' +
+                  '<iframe src="' + embedUrl + '" title="' + escapeHtml(l.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+                  '<button type="button" class="btn-secondary sm" id="closeModalBtn" style="position:absolute; left:14px; top:14px;">إغلاق</button>' +
                 '</div>' +
                 '<div style="padding:24px;">' +
-                  '<p class="kicker">' + escapeHtml(l.topic) + ' · ' + escapeHtml(l.era) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></p>' +
+                  '<p class="kicker">' + escapeHtml(state.modalVideo.scholarName) + ' · ' + escapeHtml(l.series) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></p>' +
+                  '<h2 class="section-title" style="margin-top:6px;">' + escapeHtml(l.title) + '</h2>' +
                   '<p class="item-desc">' + escapeHtml(l.summary) + '</p>' +
                   '<div class="chapters-grid" style="margin-top:16px;">' +
                     l.keyPoints.map(function (kp) {
@@ -1962,8 +2324,8 @@
                     }).join('') +
                   '</div>' +
                   '<div class="row-wrap" style="margin-top:22px;">' +
-                    '<a class="btn-primary" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">مشاهدة الفيديو الكامل على يوتيوب ' + iconExternal() + '</a>' +
-                    '<a class="btn-secondary" href="' + escapeHtml(l.archiveUrl) + '" target="_blank" rel="noopener noreferrer">الأرشيف الرسمي ' + iconExternal() + '</a>' +
+                    '<a class="btn-primary" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">فتح المحاضرة على يوتيوب ' + iconExternal() + '</a>' +
+                    '<a class="btn-secondary" href="' + escapeHtml(l.archiveUrl) + '" target="_blank" rel="noopener noreferrer">الموقع الرسمي والأرشيف ' + iconExternal() + '</a>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -2033,9 +2395,14 @@
         if (t.id === 'resetPlatBtn') { state.platformQuery = ''; state.platformCategory = 'الكل'; render(); return; }
         if (t.id === 'resetSchBtn') { state.scholarQuery = ''; state.scholarSpecialty = 'الكل'; render(); return; }
         if (t.id === 'closeModalBtn') { state.modalPlatform = null; state.modalVideo = null; renderModal(); return; }
-        if (t.id === 'audioPlayPauseBtn') { state.audioPlaying = !state.audioPlaying; renderAudioBar(); return; }
-        if (t.id === 'audioSpeedBtn') { state.audioSpeed = state.audioSpeed === 1 ? 1.25 : state.audioSpeed === 1.25 ? 1.5 : 1; renderAudioBar(); return; }
-        if (t.id === 'audioCloseBtn') { if (state.audioTimer) clearInterval(state.audioTimer); state.activeAudio = null; state.audioPlaying = false; render(); return; }
+        if (t.id === 'audioMinimizeBtn') {
+          state.audioMinimized = !state.audioMinimized;
+          const box = document.querySelector('.audio-embed-box');
+          if (box) box.classList.toggle('minimized', state.audioMinimized);
+          t.textContent = state.audioMinimized ? 'إظهار المشغل' : 'تصغير المشغل';
+          return;
+        }
+        if (t.id === 'audioCloseBtn') { state.activeAudio = null; state.audioMinimized = false; render(); return; }
 
         const nav = t.getAttribute('data-nav');
         if (nav) { navigate(nav); return; }
@@ -2071,7 +2438,7 @@
         if (playAud && state.scholarId) {
           const sc = SCHOLARS.find(function (s) { return s.id === state.scholarId; });
           const lec = sc && sc.audioLectures.find(function (l) { return l.id === playAud; });
-          if (lec) { startAudio(lec, sc.name); render(); }
+          if (lec) { startAudio(lec, sc.name); }
           return;
         }
 
@@ -2092,13 +2459,6 @@
             if (lec.type === 'audio') startAudio(lec, sc.name);
             else { state.modalVideo = { lecture: lec, scholarName: sc.name }; renderModal(); }
           }
-        }
-      });
-
-      document.addEventListener('input', function (e) {
-        if (e.target && e.target.id === 'audioScrub') {
-          state.audioSec = Number(e.target.value);
-          renderAudioBar();
         }
       });
 
