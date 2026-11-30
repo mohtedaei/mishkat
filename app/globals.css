@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #F8F6F1;
+    color: #1C1917;
+    font-family: var(--font-sans-arabic), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #0E1311;
+    color: #F5F3EE;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-amiri), Georgia, serif;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "مشكاة التراث",
+  "description": "موسوعة رقمية شاملة تجمع منصات الكتب الشيعية والمحاضرات الصوتية والمرئية لنخبة من العلماء والخطباء.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
