@@ -50,7 +50,7 @@ export const PWAInstallButton: React.FC = () => {
                   id="ios-install-title"
                   className="font-display text-xl font-bold text-stone-900 dark:text-stone-100"
                 >
-                  تثبيت مشكاة التراث على آيفون
+                  تثبيت مشكاة النور على آيفون
                 </h3>
                 <button
                   type="button"

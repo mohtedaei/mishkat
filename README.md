@@ -1,4 +1,4 @@
-# مشكاة التراث — منصة الكتب الشيعية والمحاضرات الدينية
+# مشكاة النور — منصة الكتب الشيعية والمحاضرات الدينية
 
 موقع إلكتروني متجاوب وتطبيق ويب تقدمي (PWA) يجمع أبرز منصات الكتب والمكتبات الرقمية الشيعية، إلى جانب قسم خاص ومستقل لكل عالم ومحاضر يضم محاضراته الصوتية، والمرئية، وأبرز مؤلفاته.
 
@@ -26,7 +26,7 @@ npm run build
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Mishkat Al-Turath web app"
+git commit -m "Initial commit: Mishkat Al-Noor web app"
 git branch -M main
 git remote add origin https://github.com/USERNAME/REPO_NAME.git
 git push -u origin main

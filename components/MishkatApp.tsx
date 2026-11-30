@@ -26,9 +26,11 @@ import {
 } from '@/data/platforms';
 import {
   SCHOLARS,
+  SCHOLAR_REGIONS,
   SCHOLAR_SPECIALTIES,
   type Scholar,
   type ScholarLecture,
+  type ScholarRegion,
   type ScholarSpecialty,
 } from '@/data/scholars';
 import { useSavedItems } from '@/hooks/useSavedItems';
@@ -47,6 +49,7 @@ export const MishkatApp: React.FC = () => {
   const [selectedScholarId, setSelectedScholarId] = useState<string | null>(null);
   const [platformCategory, setPlatformCategory] = useState<PlatformCategory>('الكل');
   const [platformQuery, setPlatformQuery] = useState('');
+  const [scholarRegion, setScholarRegion] = useState<ScholarRegion>('الكل');
   const [scholarSpecialty, setScholarSpecialty] = useState<ScholarSpecialty>('الكل');
   const [scholarQuery, setScholarQuery] = useState('');
   const [isDark, setIsDark] = useState(false);
@@ -150,19 +153,22 @@ export const MishkatApp: React.FC = () => {
   const filteredScholars = useMemo(() => {
     const q = scholarQuery.trim().toLowerCase();
     return SCHOLARS.filter((s) => {
+      const matchesReg =
+        scholarRegion === 'الكل' || s.region === scholarRegion;
       const matchesSpec =
         scholarSpecialty === 'الكل' || s.specialty === scholarSpecialty;
       const matchesQuery =
         !q ||
         s.name.toLowerCase().includes(q) ||
         s.city.toLowerCase().includes(q) ||
+        s.region.toLowerCase().includes(q) ||
         s.shortBio.toLowerCase().includes(q) ||
         s.specialty.toLowerCase().includes(q) ||
         s.audioLectures.some((l) => l.title.toLowerCase().includes(q)) ||
         s.videoLectures.some((l) => l.title.toLowerCase().includes(q));
-      return matchesSpec && matchesQuery;
+      return matchesReg && matchesSpec && matchesQuery;
     });
-  }, [scholarSpecialty, scholarQuery]);
+  }, [scholarRegion, scholarSpecialty, scholarQuery]);
 
   const savedPlatformsList = useMemo(
     () => BOOK_PLATFORMS.filter((p) => saved.platforms.includes(p.id)),
@@ -197,7 +203,7 @@ export const MishkatApp: React.FC = () => {
             onClick={() => navigateTo('home')}
             className="font-display text-xl font-bold tracking-tight text-emerald-950 dark:text-stone-50 whitespace-nowrap shrink-0"
           >
-            مشكاة التراث
+            مشكاة النور
           </button>
 
           {/* Zone 2: 4 Clean Single-Line Nav Links */}
@@ -349,7 +355,7 @@ export const MishkatApp: React.FC = () => {
                   <ResilientImage
                     src="/images/hero-library.jpg"
                     alt="قاعة مكتبة إسلامية تراثية تضم خزائن المخطوطات والكتب"
-                    fallbackTitle="مشكاة التراث"
+                    fallbackTitle="مشكاة النور"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -496,7 +502,17 @@ export const MishkatApp: React.FC = () => {
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {SCHOLARS.slice(0, 6).map((scholar) => (
+                {[
+                  'ahmed-alwaeli',
+                  'isa-qassim',
+                  'ali-alsistani',
+                  'muneer-alkhabbaz',
+                  'hussein-fadlallah',
+                  'ammar-nakshawani',
+                ]
+                  .map((id) => SCHOLARS.find((s) => s.id === id))
+                  .filter((s): s is Scholar => Boolean(s))
+                  .map((scholar) => (
                   <article
                     key={scholar.id}
                     className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
@@ -752,8 +768,9 @@ export const MishkatApp: React.FC = () => {
                 العلماء والمحاضرون الشيعة
               </h1>
               <p className="mt-2 max-w-prose text-sm leading-relaxed text-stone-600 dark:text-stone-300 sm:text-base">
-                اختر أي عالم أو خطيب للدخول إلى قسمه المستقل وتصفح محاضراته الصوتية
-                والمرئية ومؤلفاته الموثقة.
+                موسوعة شاملة لعلماء الشيعة وخطبائهم في البحرين والعراق والخليج وإيران
+                ولبنان ومختلف دول العالم — اختر أي عالم للدخول إلى قسم محاضراته
+                ومؤلفاته.
               </p>
             </div>
 
@@ -779,6 +796,23 @@ export const MishkatApp: React.FC = () => {
                     <X className="h-4 w-4" />
                   </button>
                 )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-900">
+                {SCHOLAR_REGIONS.map((reg) => (
+                  <button
+                    key={reg}
+                    type="button"
+                    onClick={() => setScholarRegion(reg)}
+                    className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      scholarRegion === reg
+                        ? 'bg-emerald-900 text-white shadow-sm dark:bg-emerald-700'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                    }`}
+                  >
+                    {reg === 'الكل' ? 'جميع الدول' : reg}
+                  </button>
+                ))}
               </div>
 
               <div className="flex flex-wrap gap-1.5 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-900">
@@ -808,6 +842,7 @@ export const MishkatApp: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setScholarQuery('');
+                    setScholarRegion('الكل');
                     setScholarSpecialty('الكل');
                   }}
                   className="mt-4 min-h-[44px] rounded-xl bg-emerald-900 px-5 py-2 text-sm font-medium text-white"
@@ -1137,7 +1172,7 @@ export const MishkatApp: React.FC = () => {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 text-xs text-stone-500 dark:text-stone-400 sm:flex-row sm:items-center">
           <div>
             <p className="font-display text-base font-bold text-stone-800 dark:text-stone-200">
-              مشكاة التراث
+              مشكاة النور
             </p>
             <p className="mt-1">
               فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.

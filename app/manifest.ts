@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'مشكاة التراث — المكتبة والمنبر الشيعي',
-    short_name: 'مشكاة التراث',
+    name: 'مشكاة النور — المكتبة والمنبر الشيعي',
+    short_name: 'مشكاة النور',
     description: 'دليل شامل لمنصات الكتب الشيعية وقسم خاص لكل عالم ومحاضر يضم محاضراته الصوتية والمرئية.',
     start_url: '/',
     scope: '/',
