@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مشكاة التراث — منصة الكتب الشيعية والمحاضرات الدينية</title>
+  <meta name="description" content="موسوعة رقمية شاملة تجمع منصات الكتب الشيعية المعتمدة وقسماً مستقلاً لكل عالم ومحاضر يضم محاضراته الصوتية والمرئية ومؤلفاته." />
+  <meta property="og:title" content="مشكاة التراث — منصة الكتب الشيعية والمحاضرات الدينية" />
+  <meta property="og:description" content="دليل شامل لمنصات الكتب الشيعية وقسم خاص لكل عالم ومحاضر يضم محاضراته الصوتية والمرئية." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#14532D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="مشكاة التراث" />
+  <link rel="icon" type="image/svg+xml" href="./public/icon.svg" />
+  <link rel="apple-touch-icon" href="./public/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F6F1;
+      --surface: #FFFFFF;
+      --surface-muted: #F2EFE8;
+      --border: #E5E0D5;
+      --text: #1C1917;
+      --text-muted: #57534E;
+      --text-subtle: #78716C;
+      --accent: #14532D;
+      --accent-hover: #166534;
+      --accent-soft: #ECFDF5;
+      --accent-text: #14532D;
+      --gold: #9A7228;
+      --header-bg: rgba(248, 246, 241, 0.92);
+    }
+
+    html.dark {
+      --bg: #0E1311;
+      --surface: #151C19;
+      --surface-muted: #1B2420;
+      --border: #26312C;
+      --text: #F5F3EE;
+      --text-muted: #D6D3CD;
+      --text-subtle: #A8A29E;
+      --accent: #15803D;
+      --accent-hover: #16A34A;
+      --accent-soft: rgba(20, 83, 45, 0.25);
+      --accent-text: #6EE7B7;
+      --gold: #D0AB5C;
+      --header-bg: rgba(14, 19, 17, 0.92);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Amiri', Georgia, serif;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+
+    button, a, input {
+      font-family: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    /* Header (3-Zone Contract) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 56px;
+    }
+
+    .brand {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--accent-text);
+      font-family: 'Amiri', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+    }
+
+    .nav-link {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 6px 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover { color: var(--text); }
+
+    .nav-link.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-primary.sm { min-height: 40px; padding: 6px 14px; font-size: 0.78rem; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover { background: var(--surface-muted); }
+    .btn-secondary.sm { min-height: 40px; padding: 6px 12px; font-size: 0.78rem; }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-icon:hover { background: var(--surface-muted); color: var(--text); }
+
+    .btn-icon.saved {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Main layout */
+    main { padding-top: 28px; padding-bottom: 108px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid { grid-template-columns: 7fr 5fr; }
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-content { padding: 40px; }
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-subtle);
+    }
+
+    .hero-title {
+      margin-top: 10px;
+      font-size: clamp(1.9rem, 3.8vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    .hero-desc {
+      margin-top: 16px;
+      max-width: 62ch;
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-media {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-img-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 250px;
+      background: #1c1917;
+    }
+
+    .hero-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-caption {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    /* 4-column Strip */
+    .kpi-strip {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-cell {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+
+    .kpi-cell:nth-child(2n) { border-left: 0; }
+
+    @media (min-width: 1024px) {
+      .kpi-cell { border-bottom: 0; border-left: 1px solid var(--border) !important; }
+      .kpi-cell:last-child { border-left: 0 !important; }
+    }
+
+    .kpi-value {
+      font-family: 'Amiri', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .kpi-label {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Header */
+    .section-head {
+      margin-top: 52px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: 0;
+      padding: 6px 0;
+      color: var(--accent-text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .text-link-btn:hover { text-decoration: underline; }
+
+    /* Grids */
+    .grid-2 {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 768px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 768px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .item-title {
+      margin-top: 6px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .item-subtitle {
+      margin-top: 2px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent-text);
+    }
+
+    .item-desc {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .item-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Search & Filter Bar */
+    .toolbar {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 40px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .search-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Lecture Row */
+    .lecture-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .lecture-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .lecture-top { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    .chapters-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chapters-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .chapters-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Video Card */
+    .video-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #1c1917;
+      overflow: hidden;
+    }
+
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .video-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.2), transparent);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 14px;
+      color: #FFFFFF;
+    }
+
+    /* Audio Player Bar */
+    .audio-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 64px;
+      z-index: 45;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    }
+
+    @media (min-width: 768px) {
+      .audio-bar { bottom: 0; }
+    }
+
+    .audio-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .audio-inner { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 768px) {
+      .modal-backdrop { align-items: center; padding: 24px; }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+
+    @media (min-width: 768px) {
+      .modal-panel { border-radius: 18px; }
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: 64px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 768px) {
+      .bottom-nav { display: none; }
+    }
+
+    .bottom-tab {
+      background: none;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-subtle);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .bottom-tab.active { color: var(--accent-text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 16px 92px;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    @media (min-width: 768px) {
+      footer { padding-bottom: 40px; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="brand" id="brandBtn">مشكاة التراث</button>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-link active" data-nav="home">الرئيسية</button>
+        <button type="button" class="nav-link" data-nav="platforms">منصات الكتب</button>
+        <button type="button" class="nav-link" data-nav="scholars">العلماء والمحاضرون</button>
+        <button type="button" class="nav-link" data-nav="saved" id="navSavedBtn">المحفوظات (0)</button>
+      </nav>
+      <button type="button" class="btn-primary sm" data-nav="scholars">أقسام المحاضرين</button>
+    </div>
+  </header>
+
+  <main class="container" id="appRoot"></main>
+
+  <footer>
+    <div class="container row-wrap" style="justify-content: space-between;">
+      <div>
+        <p class="font-display" style="font-size:1.05rem; font-weight:700; color:var(--text);">مشكاة التراث</p>
+        <p style="margin-top:4px;">فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.</p>
+      </div>
+      <div class="row-wrap">
+        <button type="button" class="text-link-btn" data-nav="platforms">منصات الكتب</button>
+        <button type="button" class="text-link-btn" data-nav="scholars">العلماء والمحاضرون</button>
+        <button type="button" class="text-link-btn" data-nav="saved">المحفوظات</button>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="شريط التنقل للهواتف">
+    <button type="button" class="bottom-tab active" data-nav="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button type="button" class="bottom-tab" data-nav="platforms">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+      <span>المنصات</span>
+    </button>
+    <button type="button" class="bottom-tab" data-nav="scholars">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>المحاضرون</span>
+    </button>
+    <button type="button" class="bottom-tab" data-nav="saved">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <span>المحفوظات</span>
+    </button>
+  </nav>
+
+  <div id="audioBarMount"></div>
+  <div id="modalMount"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mishkat-turath-saved-v1';
+      const THEME_KEY = 'mishkat-theme';
+
+      function yt(q) {
+        return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+      }
+
+      const PLATFORM_CATEGORIES = ['الكل', 'موسوعات نصية', 'كتب PDF مصورة', 'عتبات ومخطوطات', 'مراكز أبحاث'];
+
+      const BOOK_PLATFORMS = [
+        {
+          id: 'eshia',
+          name: 'مكتبة مدرسة الفقاهة',
+          institution: 'الحوزة العلمية — قسم الدراسات الفقهية',
+          category: 'موسوعات نصية',
+          url: 'https://lib.eshia.ir',
+          description: 'من أضخم المكتبات الرقمية النصية المتخصصة في الفقه الاستدلالي وأصول الفقه والحديث والتفسير وتقارير دروس الأعلام مع محرك بحث دقيق في المتون.',
+          highlights: ['بحث في المتون والعبارات', 'تقارير دروس البحث الخارج', 'أمهات كتب الحديث والفقه'],
+          bookCount: '+18,000 مجلد',
+          format: 'تصفح نصي وبحث متقدم',
+          languages: ['العربية', 'الفارسية'],
+          featured: true
+        },
+        {
+          id: 'alfeker',
+          name: 'شبكة الفكر للكتب الإلكترونية',
+          institution: 'مؤسسة الفكر الرقمية',
+          category: 'كتب PDF مصورة',
+          url: 'https://alfeker.net',
+          description: 'منصة رائدة متخصصة في توفير الكتب المصورة بصيغة PDF عالية الدقة، وتغطي القرآن وعلومه، العقائد، الفقه، الأخلاق والعرفان، والتاريخ الإسلامي.',
+          highlights: ['تحميل مباشر PDF', 'تصنيف موضوعي دقيق', 'دوريات ومجلات محكمة'],
+          bookCount: '+24,000 كتاب',
+          format: 'PDF مصور مطابق للمطبوع',
+          languages: ['العربية', 'الإنجليزية'],
+          featured: true
+        },
+        {
+          id: 'shiaonlinelibrary',
+          name: 'المكتبة الشيعية الشاملة',
+          institution: 'أرشيف التراث النصي',
+          category: 'موسوعات نصية',
+          url: 'https://shiaonlinelibrary.com',
+          description: 'مكتبة نصية عريقة تتيح التصفح السريع ونسخ النصوص الموثقة مع مطابقة أرقام الأجزاء والصفحات للطبعات الورقية المعتمدة للباحثين.',
+          highlights: ['موافق للمطبوع بالصفحة', 'نسخ وتوثيق فوري', 'سرعة تصفح عالية'],
+          bookCount: '+4,500 عنوان',
+          format: 'نصوص رقمية موثقة',
+          languages: ['العربية'],
+          featured: true
+        },
+        {
+          id: 'noorlib',
+          name: 'مكتبة نور الرقمية (Noorlib)',
+          institution: 'مركز نور للبحوث الحاسوبية للعلوم الإسلامية',
+          category: 'موسوعات نصية',
+          url: 'https://www.noorlib.ir',
+          description: 'أكبر مكتبة رقمية بحثية لعلوم الإسلام والإنسانيات، تجمع عشرات الآلاف من الكتب المحققة والمجلات العلمية مع أدوات إحالة وفهرسة آلية.',
+          highlights: ['فهرسة علمية شاملة', 'أرشيف المجلات العلمية', 'أدوات استشهاد وبحث ذكي'],
+          bookCount: '+65,000 مصدر',
+          format: 'نصي و PDF بحثي',
+          languages: ['العربية', 'الفارسية', 'الإنجليزية'],
+          featured: true
+        },
+        {
+          id: 'haydarya',
+          name: 'مكتبة الروضة الحيدرية',
+          institution: 'العتبة العلوية المقدسة — النجف الأشرف',
+          category: 'عتبات ومخطوطات',
+          url: 'https://www.haydarya.com',
+          description: 'المكتبة الرقمية الرسمية للعتبة العلوية المقدسة، وتضم أمهات الكتب التراثية والموسوعات العلمية والرسائل الجامعية والمخطوطات النادرة.',
+          highlights: ['تراث النجف الأشرف', 'مخطوطات محققة', 'رسائل جامعية ودوريات'],
+          bookCount: '+12,000 كتاب',
+          format: 'PDF وتصفح مباشر',
+          languages: ['العربية'],
+          featured: false
+        },
+        {
+          id: 'aqaed',
+          name: 'مكتبة مركز الأبحاث العقائدية',
+          institution: 'برعاية مكتب المرجع الأعلى السيد علي السيستاني',
+          category: 'مراكز أبحاث',
+          url: 'https://www.aqaed.com',
+          description: 'منصة متخصصة في العقائد الإمامية تضم مكتبة عقائدية موسعة وموسوعة من الأسئلة والأجوبة المحققة والردود العلمية الموثقة.',
+          highlights: ['موسوعة الأسئلة العقائدية', 'أبحاث مقارنة ومناظرات', 'مؤلفات كبار المتكلمين'],
+          bookCount: '+3,200 كتاب وبحث',
+          format: 'نصي و PDF',
+          languages: ['العربية', 'الإنجليزية', 'الفارسية'],
+          featured: false
+        },
+        {
+          id: 'alseraj',
+          name: 'مكتبة شبكة السراج في الطريق إلى الله',
+          institution: 'مؤسسة السراج الثقافية',
+          category: 'كتب PDF مصورة',
+          url: 'https://www.alseraj.net',
+          description: 'بوابة معرفية تعنى بالتربية الروحية والأخلاق والسلوك العرفاني وتدبر القرآن الكريم، وتضم مؤلفات وبرامج العلماء والمربين.',
+          highlights: ['كتب الأخلاق والسلوك', 'شروح الأدعية والزيارات', 'التدبر القرآني'],
+          bookCount: '+1,800 مؤلف',
+          format: 'قراءة وتحميل PDF',
+          languages: ['العربية'],
+          featured: false
+        },
+        {
+          id: 'alkafeel',
+          name: 'مكتبة الكفيل الرقمية',
+          institution: 'العتبة العباسية المقدسة — كربلاء',
+          category: 'عتبات ومخطوطات',
+          url: 'https://alkafeel.net',
+          description: 'مكتبة مركز الفكر والثقافة والإبداعات في العتبة العباسية المقدسة، وتحتوي على إصدارات المجمع العلمي للقرآن ومركز تراث كربلاء.',
+          highlights: ['إصدارات العتبة العباسية', 'مخطوطات مركز الفهرسة', 'دراسات قرآنية وتراثية'],
+          bookCount: '+9,500 إصدار',
+          format: 'PDF وتصفح إلكتروني',
+          languages: ['العربية'],
+          featured: false
+        },
+        {
+          id: 'imamhussain',
+          name: 'مكتبة العتبة الحسينية المقدسة',
+          institution: 'العتبة الحسينية المقدسة — كربلاء',
+          category: 'عتبات ومخطوطات',
+          url: 'https://imamhussain.org',
+          description: 'منصة معرفية توثق التراث الحسيني ونهضة كربلاء إلى جانب الموسوعات التاريخية والفقهية والرسائل المحققة الصادرة عن قسم الشؤون الفكرية.',
+          highlights: ['موسوعات النهضة الحسينية', 'تحقيق المخطوطات', 'إصدارات الأطفال والناشئة'],
+          bookCount: '+7,000 إصدار',
+          format: 'PDF وقراءة مباشرة',
+          languages: ['العربية', 'الإنجليزية'],
+          featured: false
+        },
+        {
+          id: 'rafed',
+          name: 'مكتبة شبكة رافد للتنمية الثقافية',
+          institution: 'شبكة رافد الثقافية',
+          category: 'مراكز أبحاث',
+          url: 'https://rafed.net',
+          description: 'واحدة من أقدم المنصات الرقمية الشيعية التي تضم أقساماً متكاملة في السيرة النبوية، علوم القرآن، الفقه، والتاريخ الإسلامي بأسلوب ميسر.',
+          highlights: ['قسم السيرة والتاريخ', 'موسوعة المصادر الموثقة', 'إصدارات ثقافية معاصرة'],
+          bookCount: '+5,400 عنوان',
+          format: 'تصفح نصي و PDF',
+          languages: ['العربية', 'الإنجليزية'],
+          featured: false
+        },
+        {
+          id: 'yasoob',
+          name: 'مكتبة يعسوب الدين الإلكترونية',
+          institution: 'بوابة التراث الإسلامي',
+          category: 'كتب PDF مصورة',
+          url: 'https://yasoob.com',
+          description: 'بوابة إلكترونية تعنى بجمع وتنسيق الكتب الإسلامية في التفسير والحديث والفقه والتاريخ وفضائل أهل البيت عليهم السلام بصيغ ميسرة.',
+          highlights: ['مكتبة التفاسير الكبرى', 'تراجم العلماء والرجال', 'كتب الفضائل والمناقب'],
+          bookCount: '+6,200 كتاب',
+          format: 'PDF وملفات نصية',
+          languages: ['العربية'],
+          featured: false
+        },
+        {
+          id: 'turathalanbiaa',
+          name: 'معهد تراث الأنبياء للدراسات الحوزوية',
+          institution: 'العتبة العباسية المقدسة — التعليم الإلكتروني',
+          category: 'مراكز أبحاث',
+          url: 'https://turathalanbiaa.com',
+          description: 'منصة متكاملة للمقررات الحوزوية والكتب المنهجية في المنطق والأصول والفقه والعقائد، موجهة لطلبة العلوم الدينية والباحثين.',
+          highlights: ['المقررات الحوزوية الكاملة', 'شروح المتون الدراسية', 'ملخصات ومناهج ميسرة'],
+          bookCount: '+1,400 مقرر وكتاب',
+          format: 'PDF ومناهج تعليمية',
+          languages: ['العربية'],
+          featured: false
+        }
+      ];
+
+      const SCHOLAR_SPECIALTIES = ['الكل', 'الفقه والأصول', 'العقائد والفكر', 'التفسير والقرآن', 'الأخلاق والسلوك', 'المنبر الحسيني والسيرة'];
+
+      const SCHOLARS = [
+        {
+          id: 'ahmed-alwaeli',
+          name: 'الشيخ الدكتور أحمد الوائلي',
+          honorific: 'عميد المنبر الحسيني (رحمه الله)',
+          city: 'النجف الأشرف · العراق',
+          specialty: 'المنبر الحسيني والسيرة',
+          eraLabel: '1928 – 2003م',
+          shortBio: 'مرجع أساسي في الخطابة الحسينية الواعية التي تجمع بين الأدب والتاريخ والتفسير والتحليل العلمي الرصين.',
+          fullBio: 'وُلد في النجف الأشرف ونشأ في حوزتها العلمية، وحصل على الدكتوراه من جامعة القاهرة. يُلقّب بعميد المنبر الحسيني لما أحدثه من نقلة نوعية في الخطاب الديني القائم على الاستدلال القرآني، والتحليل الاجتماعي، والأدب العربي الرفيع.',
+          youtubeChannelSearch: yt('محاضرات الشيخ أحمد الوائلي كاملة'),
+          officialArchiveUrl: 'https://shiaonlinelibrary.com',
+          officialArchiveName: 'أرشيف التراث الوائلي والمكتبة الشيعية',
+          audioCountLabel: '+420 محاضرة صوتية',
+          videoCountLabel: '+260 محاضرة مرئية',
+          books: [
+            { title: 'هوية التشيع', category: 'العقائد والتاريخ', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' },
+            { title: 'من فقه الجنس في قنواته المذهبية', category: 'الفقه المقارن', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' },
+            { title: 'تفسير القرآن من وحي المنبر', category: 'التفسير', platformName: 'المكتبة الشيعية', platformUrl: 'https://shiaonlinelibrary.com' }
+          ],
+          audioLectures: [
+            {
+              id: 'waeli-a1', title: 'فلسفة العبادة وبناء الشخصية الرسالية', series: 'أرشيف المحاضرات الرمضانية', type: 'audio', duration: '46:15', durationSec: 2775, topic: 'الفكر الإسلامي', era: '1989م · دمشق',
+              summary: 'تحليل قرآني معمّق لمعنى العبودية الاختيارية وأثرها في تحرير الإنسان من التبعية والهوى، مع شواهد من نهج البلاغة.',
+              keyPoints: [{ time: '00:00', label: 'التمهيد القرآني ومفهوم العبودية' }, { time: '14:20', label: 'أثر الصلاة في توازن الفرد والمجتمع' }, { time: '31:05', label: 'شواهد من خطبة المتقين' }],
+              youtubeSearchUrl: yt('الشيخ احمد الوائلي فلسفة العبادة'), archiveUrl: 'https://shiaonlinelibrary.com'
+            },
+            {
+              id: 'waeli-a2', title: 'منهج الإمام الصادق (ع) في ترسيخ المدارس العلمية', series: 'سيرة المعصومين عليهم السلام', type: 'audio', duration: '51:40', durationSec: 3100, topic: 'التاريخ والعقائد', era: '1992م · لندن',
+              summary: 'قراءة تاريخية في الظروف السياسية والفكرية لعصر الإمام الصادق عليه السلام وكيف أسس لنهضة علمية استقطبت آلاف الفقهاء.',
+              keyPoints: [{ time: '00:00', label: 'التحولات الفكرية في القرن الثاني' }, { time: '18:50', label: 'دور التلامذة والرواة في حفظ التراث' }, { time: '37:10', label: 'المناظرات العلمية الكلامية' }],
+              youtubeSearchUrl: yt('الشيخ احمد الوائلي الامام الصادق'), archiveUrl: 'https://alfeker.net'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'waeli-v1', title: 'تأملات في قوله تعالى: إنما يريد الله ليذهب عنكم الرجس', series: 'سلسلة التفسير الموضوعي', type: 'video', duration: '54:20', durationSec: 3260, topic: 'التفسير والعقائد', era: 'أرشيف مرئي موثق',
+              summary: 'محاضرة مرئية متكاملة تتناول دلالات آية التطهير من الناحيتين اللغوية والتفسيرية واستعراض أقوال المفسرين.',
+              keyPoints: [{ time: '00:00', label: 'السياق اللغوي لآية التطهير' }, { time: '19:00', label: 'روايات حديث الكساء في المصادر' }, { time: '40:15', label: 'العصمة ودورها في حفظ الرسالة' }],
+              youtubeSearchUrl: yt('الشيخ احمد الوائلي اية التطهير'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'kamal-alhaydari',
+          name: 'السيد كمال الحيدري',
+          honorific: 'آية الله والمفكر الإسلامي',
+          city: 'كربلاء · قم المقدسة',
+          specialty: 'العقائد والفكر',
+          eraLabel: 'معاصر (مواليد 1956م)',
+          shortBio: 'عالم دين ومفكر معاصر اشتهر بدروسه الحوزوية في الفلسفة والعرفان وبرامجه الحوارية في العقيدة وتجديد الفكر.',
+          fullBio: 'وُلد في كربلاء المقدسة ودرس في حوزتي النجف الأشرف وقم المقدسة على يد كبار الأعلام كالسيد محمد باقر الصدر والسيد الخوئي. قدّم مئات السلاسل في التفسير الموضوعي، الفلسفة الإسلامية، علم الكلام الجديد، ومراجعات في التراث الحديثي.',
+          youtubeChannelSearch: yt('دروس ومحاضرات السيد كمال الحيدري'),
+          officialArchiveUrl: 'https://lib.eshia.ir',
+          officialArchiveName: 'مكتبة مدرسة الفقاهة وموقع الأبحاث',
+          audioCountLabel: '+1,200 درس صوتي',
+          videoCountLabel: '+950 حلقة مرئية',
+          books: [
+            { title: 'أصول التفسير والتأويل', category: 'علوم القرآن', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' },
+            { title: 'دروس في الحكمة المتعالية', category: 'الفلسفة والعرفان', platformName: 'مكتبة نور الرقمية', platformUrl: 'https://www.noorlib.ir' }
+          ],
+          audioLectures: [
+            {
+              id: 'haydari-a1', title: 'مناهج التفسير عند مدرسة أهل البيت (ع)', series: 'دروس في أصول التفسير', type: 'audio', duration: '52:30', durationSec: 3150, topic: 'علوم القرآن', era: 'دروس البحث الحوزوي',
+              summary: 'تأصيل منهجي لضوابط فهم النص القرآني بالقرآن نفسه، ومعايير عرض الروايات على كتاب الله.',
+              keyPoints: [{ time: '00:00', label: 'أولوية المنهج القرآني في الاستدلال' }, { time: '20:15', label: 'قاعدة العرض على الكتاب والسنة' }, { time: '38:40', label: 'تطبيقات عملية في آيات العقيدة' }],
+              youtubeSearchUrl: yt('السيد كمال الحيدري مناهج التفسير'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'haydari-v1', title: 'التوحيد في القرآن ونهج البلاغة', series: 'برنامج مطارحات في العقيدة', type: 'video', duration: '58:40', durationSec: 3520, topic: 'العقائد', era: 'حلقات تلفزيونية',
+              summary: 'دراسة مقارنة لمراتب التوحيد في الخطبة الأولى من نهج البلاغة وأساليب التنزيه القرآنية.',
+              keyPoints: [{ time: '00:00', label: 'أول الدين معرفته وكمال معرفته التصديق به' }, { time: '24:00', label: 'نفي الصفات الزائدة على الذات' }, { time: '45:30', label: 'الخلاصة في التوحيد النظري والعملي' }],
+              youtubeSearchUrl: yt('السيد كمال الحيدري مطارحات في العقيدة التوحيد'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'habib-alkadhimi',
+          name: 'الشيخ حبيب الكاظمي',
+          honorific: 'العالم والمربي الأخلاقي',
+          city: 'الكويت · النجف الأشرف وقم',
+          specialty: 'الأخلاق والسلوك',
+          eraLabel: 'معاصر',
+          shortBio: 'أحد أبرز المربين الروحيين في العالم الإسلامي، اشتهر بمحاضراته في تهذيب النفس وأسرار الصلاة والتدبر القرآني.',
+          fullBio: 'تلقى علومه الحوزوية في النجف الأشرف وقم المقدسة وتتلمذ على يد كبار العرفاء والفقهاء كالشيخ محمد تقي بهجت والشيخ الوحيد الخراساني. تميز بأسلوبه التربوي الهادئ المؤثر الذي يربط بين السلوك العملي والآيات القرآنية.',
+          youtubeChannelSearch: yt('الشيخ حبيب الكاظمي محاضرات كاملة'),
+          officialArchiveUrl: 'https://www.alseraj.net',
+          officialArchiveName: 'شبكة السراج في الطريق إلى الله',
+          audioCountLabel: '+890 محاضرة صوتية',
+          videoCountLabel: '+640 حلقة مرئية',
+          books: [
+            { title: 'الوصايا الأربعون', category: 'الأخلاق والسلوك', platformName: 'شبكة السراج', platformUrl: 'https://www.alseraj.net' },
+            { title: 'أسرار الصلاة وحضور القلب', category: 'العبادات والعرفان', platformName: 'مكتبة الروضة الحيدرية', platformUrl: 'https://www.haydarya.com' }
+          ],
+          audioLectures: [
+            {
+              id: 'kadhimi-a1', title: 'مقامات القلب في صلاة الليل والمناجاة', series: 'سلسلة أسرار العبادات', type: 'audio', duration: '36:40', durationSec: 2200, topic: 'الأخلاق والعرفان', era: 'توجيهات تربوية',
+              summary: 'إرشادات عملية للوصول إلى الخشوع وحضور القلب في الصلاة، وطرق معالجة الشرود الذهني أثناء العبادة.',
+              keyPoints: [{ time: '00:00', label: 'تهيئة القلب قبل التكبير' }, { time: '14:15', label: 'معاني السكينة في السجود' }, { time: '27:30', label: 'أثر الاستغفار في جلاء البصيرة' }],
+              youtubeSearchUrl: yt('الشيخ حبيب الكاظمي اسرار الصلاة'), archiveUrl: 'https://www.alseraj.net'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'kadhimi-v1', title: 'أربعون خطوة في تهذيب النفس وإصلاح الباطن', series: 'سلسلة الوصايا الأربعون', type: 'video', duration: '43:15', durationSec: 2595, topic: 'الأخلاق', era: 'برامج قناة المعارف والسراج',
+              summary: 'عرض تربوي متسلسل لأهم مداخل الشيطان على النفس البشرية وكيفية تحصين القلب بالذكر والمحاسبة اليومية.',
+              keyPoints: [{ time: '00:00', label: 'مبدأ المراقبة والمحاسبة' }, { time: '17:20', label: 'ضبط اللسان والنظرة' }, { time: '33:50', label: 'الرفقة الصالحة وأثرها في الثبات' }],
+              youtubeSearchUrl: yt('الشيخ حبيب الكاظمي تهذيب النفس'), archiveUrl: 'https://www.alseraj.net'
+            }
+          ]
+        },
+        {
+          id: 'muneer-alkhabbaz',
+          name: 'السيد منير الخباز',
+          honorific: 'آية الله والباحث الفلسفي',
+          city: 'القطيف · النجف الأشرف',
+          specialty: 'العقائد والفكر',
+          eraLabel: 'معاصر',
+          shortBio: 'عالم دين ومحاضر فكري بارز يتميز بعمق الطرح الفلسفي والعقائدي ومعالجة قضايا الأسرة وفلسفة التاريخ.',
+          fullBio: 'تدرج في الدراسات الحوزوية العليا في النجف الأشرف وقم، ويُعد من أبرز الأساتذة والمفكرين المعاصرين في الساحة الخليجية والعراقية. تتسم محاضراته بالجمع بين الدقة العلمية الحوزوية ومخاطبة تساؤلات الشباب والجامعة.',
+          youtubeChannelSearch: yt('السيد منير الخباز محاضرات كاملة'),
+          officialArchiveUrl: 'https://alfeker.net',
+          officialArchiveName: 'مكتبة شبكة الفكر وأرشيف المحاضرات',
+          audioCountLabel: '+760 محاضرة صوتية',
+          videoCountLabel: '+580 محاضرة مرئية',
+          books: [
+            { title: 'الرافد في علم الأصول', category: 'أصول الفقه', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' },
+            { title: 'المنبر الحسيني وقضايا العصر', category: 'الفكر الإسلامي', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }
+          ],
+          audioLectures: [
+            {
+              id: 'khabbaz-a1', title: 'إشكالية الإلحاد المعاصر وبراهين إثبات الصانع', series: 'سلسلة العقيدة العقلانية', type: 'audio', duration: '55:10', durationSec: 3310, topic: 'الفلسفة والعقائد', era: 'موسم محرم الحرام',
+              summary: 'مناقشة علمية وفلسفية لأدلة وجود الله من خلال قانون العلية والنظم الدقيق، والرد على شبهات المادية الحديثة.',
+              keyPoints: [{ time: '00:00', label: 'طبيعة الجدل الفكري المعاصر' }, { time: '22:00', label: 'برهان الإمكان والوجوب بلغة ميسرة' }, { time: '41:30', label: 'الغاية والمعنى في الوجود الإنساني' }],
+              youtubeSearchUrl: yt('السيد منير الخباز الالحاد وبراهين الصانع'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'khabbaz-v1', title: 'تفسير سورة الحجرات ومنظومة الأخلاق الاجتماعية', series: 'مجالس التفسير القرآني', type: 'video', duration: '50:45', durationSec: 3045, topic: 'التفسير', era: 'محاضرات رمضانية',
+              summary: 'قراءة تحليلية لآداب التواصل الاجتماعي في سورة الحجرات، وحرمة السخرية والتجسس وسوء الظن.',
+              keyPoints: [{ time: '00:00', label: 'ضابط التثبت من الأخبار والشائعات' }, { time: '21:10', label: 'معيار التفاضل في القرآن' }, { time: '38:20', label: 'حصانة المجتمع المؤمن' }],
+              youtubeSearchUrl: yt('السيد منير الخباز سورة الحجرات'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ]
+        },
+        {
+          id: 'sabah-shabbar',
+          name: 'السيد صباح شبر',
+          honorific: 'عالم الدين وأستاذ الفقه',
+          city: 'الكويت',
+          specialty: 'الفقه والأصول',
+          eraLabel: 'معاصر',
+          shortBio: 'فقيه ومحاضر بارز يُعنى بتدريس الأبحاث الفقهية العالية وشرح العروة الوثقى وتقديم البرامج الشرعية الميسرة.',
+          fullBio: 'نشأ في بيت علمي عريق بالكويت ودرس المقدمات والسطوح والبحث الخارج على أيدي كبار مراجع الحوزة. يُعرف بدروسه اليومية المنتظمة في الفقه والأصول وتفسير القرآن والإجابة عن المسائل الفقهية المعاصرة.',
+          youtubeChannelSearch: yt('السيد صباح شبر محاضرات ودروس'),
+          officialArchiveUrl: 'https://lib.eshia.ir',
+          officialArchiveName: 'الأرشيف الفقهي ومحاضرات المعارف',
+          audioCountLabel: '+980 درس ومحاضرة',
+          videoCountLabel: '+720 حلقة مرئية',
+          books: [
+            { title: 'دروس في شرح العروة الوثقى', category: 'الفقه الاستدلالي', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }
+          ],
+          audioLectures: [
+            {
+              id: 'shabbar-a1', title: 'فقه المعاملات المالية المعاصرة وضوابطها الشرعية', series: 'الدروس الفقهية الميسرة', type: 'audio', duration: '44:50', durationSec: 2690, topic: 'الفقه والأصول', era: 'دروس الكويت',
+              summary: 'توضيح شرعي مفصّل لأحكام البيع والشراء، المعاملات البنكية، المضاربة، والالتزامات المالية الحديثة.',
+              keyPoints: [{ time: '00:00', label: 'القاعدة الفقهية: أوفوا بالعقود' }, { time: '16:30', label: 'التمييز بين القرض الربوي والتمويل المشروع' }, { time: '33:15', label: 'أسئلة الجمهور الفقهية' }],
+              youtubeSearchUrl: yt('السيد صباح شبر فقه المعاملات'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'shabbar-v1', title: 'قواعد الاستنباط الفقهي من الكتاب والسنة', series: 'دروس الحوزة العلمية', type: 'video', duration: '47:15', durationSec: 2835, topic: 'أصول الفقه', era: 'دروس مرئية',
+              summary: 'مدخل تعليمي لعلم أصول الفقه يوضح كيفية الجمع بين الأدلة وتطبيق الأصول العملية في المستجدات.',
+              keyPoints: [{ time: '00:00', label: 'تعريف علم الأصول وموضوعه' }, { time: '19:45', label: 'حجية الظواهر القرآنية وخبر الثقة' }, { time: '36:10', label: 'الاستصحاب والبراءة' }],
+              youtubeSearchUrl: yt('السيد صباح شبر اصول الفقه'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ]
+        },
+        {
+          id: 'jafar-alibrahimi',
+          name: 'الشيخ جعفر الإبراهيمي',
+          honorific: 'الخطيب الحسيني',
+          city: 'النجف وكربلاء · العراق',
+          specialty: 'المنبر الحسيني والسيرة',
+          eraLabel: 'معاصر',
+          shortBio: 'خطيب حسيني جماهيري بارز تتميز مجالسه بملامسة الهموم الاجتماعية واستخلاص العِبر التاريخية والأخلاقية.',
+          fullBio: 'يُعد من أشهر خطباء المنبر الحسيني في العراق والعالم العربي، عُرف بصوته المؤثر وقدرته على مزج القصيدة الحسينية بالعظة الاجتماعية والتاريخية في العتبات المقدسة.',
+          youtubeChannelSearch: yt('الشيخ جعفر الابراهيمي محاضرات كاملة'),
+          officialArchiveUrl: 'https://imamhussain.org',
+          officialArchiveName: 'أرشيف العتبة الحسينية والمنبر',
+          audioCountLabel: '+610 مجلساً صوتياً',
+          videoCountLabel: '+520 مجلساً مرئياً',
+          books: [{ title: 'ملامح الخطاب الحسيني المعاصر', category: 'السيرة والخطابة', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
+          audioLectures: [
+            {
+              id: 'ibrahimi-a1', title: 'بر الوالدين وآثاره في الدنيا والآخرة', series: 'مجالس التوجيه الاجتماعي', type: 'audio', duration: '45:30', durationSec: 2730, topic: 'الأخلاق والاجتماع', era: 'مجالس العراق',
+              summary: 'مجلس مؤثر يتناول عظمة حق الوالدين في القرآن والسيرة النبوية مع شواهد واقعية وحسينية.',
+              keyPoints: [{ time: '00:00', label: 'اقتران التوحيد بالإحسان للوالدين' }, { time: '18:00', label: 'خطورة العقوق وآثاره' }, { time: '33:20', label: 'موقف علي الأكبر في كربلاء' }],
+              youtubeSearchUrl: yt('الشيخ جعفر الابراهيمي بر الوالدين'), archiveUrl: 'https://imamhussain.org'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'ibrahimi-v1', title: 'المسؤولية الأخلاقية تجاه الفقراء والأيتام', series: 'محاضرات الصحن الحسيني', type: 'video', duration: '48:40', durationSec: 2920, topic: 'التكافل الاجتماعي', era: 'كربلاء المقدسة',
+              summary: 'دعوة منبرية لتعزيز التكافل الاجتماعي ورعاية الأيتام اقتداءً بسيرة أمير المؤمنين عليه السلام.',
+              keyPoints: [{ time: '00:00', label: 'قضاء حوائج الناس في الروايات' }, { time: '22:10', label: 'مواقف الإمام علي (ع) مع اليتامى' }, { time: '37:00', label: 'دور الشباب في العمل الخيري' }],
+              youtubeSearchUrl: yt('الشيخ جعفر الابراهيمي التكافل واليتامى'), archiveUrl: 'https://imamhussain.org'
+            }
+          ]
+        },
+        {
+          id: 'baqer-alfali',
+          name: 'السيد محمد باقر الفالي',
+          honorific: 'الخطيب الحسيني (رحمه الله)',
+          city: 'كربلاء المقدسة · العراق',
+          specialty: 'المنبر الحسيني والسيرة',
+          eraLabel: '1957 – 2023م',
+          shortBio: 'أحد أبرز أعمدة المنبر الحسيني في العقود الأخيرة، عُرف بنبرته الحماسية وجولاته التبليغية والدفاع عن الشعائر.',
+          fullBio: 'وُلد في كربلاء المقدسة ودرس في حوزتي النجف وقم وحصل على شهادة جامعية في العلوم السياسية. امتاز خطابه بالحيوية والجمع بين التاريخ والأدب وإحياء الشعائر الحسينية عالمياً.',
+          youtubeChannelSearch: yt('السيد محمد باقر الفالي محاضرات كاملة'),
+          officialArchiveUrl: 'https://imamhussain.org',
+          officialArchiveName: 'أرشيف المنبر الحسيني',
+          audioCountLabel: '+780 محاضرة صوتية',
+          videoCountLabel: '+690 محاضرة مرئية',
+          books: [{ title: 'النهضة الحسينية في الضمير الإنساني', category: 'الشعائر والتاريخ', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
+          audioLectures: [
+            {
+              id: 'fali-a1', title: 'الشعائر الحسينية ودورها في حفظ الهوية الإيمانية', series: 'مجالس كربلاء المقدسة', type: 'audio', duration: '52:00', durationSec: 3120, topic: 'الشعائر والعقائد', era: 'محرم الحرام',
+              summary: 'تأصيل شرعي وتاريخي لشعائر الحزن والإحياء الحسيني باعتبارها مدرسة متجددة للوعي والولاء.',
+              keyPoints: [{ time: '00:00', label: 'تعظيم شعائر الله من تقوى القلوب' }, { time: '21:15', label: 'اهتمام الأئمة بإقامة المآتم' }, { time: '39:40', label: 'الارتباط الوجداني بكربلاء' }],
+              youtubeSearchUrl: yt('السيد محمد باقر الفالي الشعائر الحسينية'), archiveUrl: 'https://imamhussain.org'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'fali-v1', title: 'مقام السيدة فاطمة الزهراء (ع) في الكتاب والسنة', series: 'الليالي الفاطمية', type: 'video', duration: '56:10', durationSec: 3370, topic: 'السيرة والعقائد', era: 'أرشيف مرئي',
+              summary: 'استعراض لمكانة الصديقة الطاهرة عليها السلام في آية المباهلة وسورة الإنسان وحديث الكساء.',
+              keyPoints: [{ time: '00:00', label: 'أبعاد الخطبة الفدكية العقدية' }, { time: '24:30', label: 'روايات فضائلها في المصادر' }, { time: '44:00', label: 'الأسوة الفاطمية في المجتمع' }],
+              youtubeSearchUrl: yt('السيد محمد باقر الفالي فاطمة الزهراء'), archiveUrl: 'https://www.haydarya.com'
+            }
+          ]
+        },
+        {
+          id: 'abdulhamid-almuhajer',
+          name: 'الشيخ عبد الحميد المهاجر',
+          honorific: 'عميد الخطابة المعاصرة',
+          city: 'كربلاء المقدسة · العراق',
+          specialty: 'المنبر الحسيني والسيرة',
+          eraLabel: 'معاصر',
+          shortBio: 'من أشهر خطباء المنبر الحسيني، أسس كلية الإمام الحسين للخطابة وقدم مئات السلاسل الفضائية التاريخية والعقدية.',
+          fullBio: 'وُلد في كربلاء المقدسة وارتقى المنبر منذ شبابه المبكر. عُرف بأسلوبه الهادئ المتزن، وغزارة مادته التاريخية والروائية، وانتشار مجالسه الواسع عبر الفضائيات في العالم الإسلامي.',
+          youtubeChannelSearch: yt('الشيخ عبد الحميد المهاجر محاضرات'),
+          officialArchiveUrl: 'https://imamhussain.org',
+          officialArchiveName: 'مكتبة الخطباء والعتبة الحسينية',
+          audioCountLabel: '+850 مجلساً صوتياً',
+          videoCountLabel: '+740 حلقة مرئية',
+          books: [{ title: 'دروس في فن الخطابة الحسينية', category: 'أدب المنبر', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }],
+          audioLectures: [
+            {
+              id: 'muhajer-a1', title: 'تاريخ أهل البيت (ع) في مواجهة التحريف الإعلامي', series: 'المجالس الرمضانية', type: 'audio', duration: '49:35', durationSec: 2975, topic: 'التاريخ الإسلامي', era: 'حلقات فضائية',
+              summary: 'تتبع تاريخي لنشأة التدوين والرواية، وكيفية التحقق من الروايات التاريخية بعرضها على السيرة الصحيحة.',
+              keyPoints: [{ time: '00:00', label: 'أهمية التوثيق التاريخي' }, { time: '19:40', label: 'مواقف السيدة زينب (ع) في الشام' }, { time: '37:15', label: 'دروس الصبر والثبات' }],
+              youtubeSearchUrl: yt('الشيخ عبد الحميد المهاجر السيرة والتاريخ'), archiveUrl: 'https://imamhussain.org'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'muhajer-v1', title: 'رحلة الإنسان نحو الآخرة والبركات الإلهية', series: 'محاضرات الأخلاق والعقيدة', type: 'video', duration: '51:20', durationSec: 3080, topic: 'العقيدة والسلوك', era: 'أرشيف مرئي',
+              summary: 'بيان لمنازل الآخرة، الشفاعة المحمدية، وأثر الأعمال الصالحة في مرافقة الإنسان في البرزخ والقيامة.',
+              keyPoints: [{ time: '00:00', label: 'العمل الصالح هو الزاد الحقيقي' }, { time: '22:00', label: 'شفاعة أهل البيت وضوابطها' }, { time: '40:10', label: 'الرجاء والعمل في بناء المؤمن' }],
+              youtubeSearchUrl: yt('الشيخ عبد الحميد المهاجر الشفاعة والاخرة'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'mohammad-sanqoor',
+          name: 'الشيخ محمد صنقور',
+          honorific: 'أستاذ البحث الخارج',
+          city: 'الدراز · البحرين',
+          specialty: 'الفقه والأصول',
+          eraLabel: 'معاصر',
+          shortBio: 'عالم دين بحريني بارز ورئيس حوزة الهدى، له شروح معمّقة في البحث الخارج والفقه والأصول والتفسير.',
+          fullBio: 'من الشخصيات العلمية البارزة في البحرين، يرأس حوزة الهدى للدراسات الإسلامية ويؤم المصلين في جامع الإمام الصادق عليه السلام بالدراز. قدّم عشرات المؤلفات والبحوث العلمية في الفقه والأصول والمنطق وتفسير القرآن.',
+          youtubeChannelSearch: yt('الشيخ محمد صنقور دروس ومحاضرات'),
+          officialArchiveUrl: 'https://lib.eshia.ir',
+          officialArchiveName: 'مكتبة مدرسة الفقاهة والأبحاث الحوزوية',
+          audioCountLabel: '+1,400 درس حوزوي',
+          videoCountLabel: '+480 محاضرة مرئية',
+          books: [{ title: 'المعجم الأصولي', category: 'أصول الفقه', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }],
+          audioLectures: [
+            {
+              id: 'sanqoor-a1', title: 'دروس البحث الخارج في كتاب الصلاة والمكاسب', series: 'الدروس الحوزوية العليا', type: 'audio', duration: '45:00', durationSec: 2700, topic: 'الفقه الاستدلالي', era: 'حوزة الهدى — البحرين',
+              summary: 'تحرير استدلالي لأقوال الفقهاء في المسائل الفقهية، ومناقشة الأسانيد الروائية والدلالات الأصولية.',
+              keyPoints: [{ time: '00:00', label: 'تحرير محل النزاع الفقهي' }, { time: '16:50', label: 'تحقيق أسانيد الروايات' }, { time: '34:00', label: 'المختار الفقهي وتطبيقاته' }],
+              youtubeSearchUrl: yt('الشيخ محمد صنقور بحث الخارج'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'sanqoor-v1', title: 'دور العلماء في حفظ الشريعة وبناء الوعي المجتمعي', series: 'خطب جامع الإمام الصادق (ع)', type: 'video', duration: '39:30', durationSec: 2370, topic: 'الفكر والإرشاد', era: 'البحرين',
+              summary: 'محاضرة توجيهية تؤكد على ضرورة التفقه في الدين والتمسك بالمرجعية العلمية الرصينة.',
+              keyPoints: [{ time: '00:00', label: 'وظيفة الفقيه في الأمة' }, { time: '15:20', label: 'أهمية التعليم الديني الممنهج' }, { time: '29:15', label: 'الوحدة الإيمانية والتكافل' }],
+              youtubeSearchUrl: yt('الشيخ محمد صنقور جامع الامام الصادق'), archiveUrl: 'https://alfeker.net'
+            }
+          ]
+        },
+        {
+          id: 'murtadha-alqazwini',
+          name: 'السيد مرتضى القزويني',
+          honorific: 'العالم المفسر والخطيب',
+          city: 'كربلاء المقدسة · العراق',
+          specialty: 'التفسير والقرآن',
+          eraLabel: 'معاصر',
+          shortBio: 'خطيب ومفسر للقرآن الكريم، اشتهر بدروسه اليومية في التفسير من الصحن الحسيني الشريف عبر الفضائيات.',
+          fullBio: 'ينتمي إلى أسرة آل القزويني العلمية العريقة في كربلاء المقدسة. قضى عقوداً في التبليغ، ويقدم تفسيراً يومياً متواصلاً للقرآن الكريم يجمع بين الرواية والموعظة الأخلاقية المباشرة.',
+          youtubeChannelSearch: yt('السيد مرتضى القزويني تفسير القران'),
+          officialArchiveUrl: 'https://imamhussain.org',
+          officialArchiveName: 'العتبة الحسينية المقدسة',
+          audioCountLabel: '+1,100 درس تفسير',
+          videoCountLabel: '+900 حلقة مرئية',
+          books: [{ title: 'نداء القرآن في تربية الإنسان', category: 'التفسير والتربية', platformName: 'مكتبة العتبة الحسينية', platformUrl: 'https://imamhussain.org' }],
+          audioLectures: [
+            {
+              id: 'qazwini-a1', title: 'دروس التفسير اليومي من الصحن الحسيني الشريف', series: 'تفسير القرآن الكريم', type: 'audio', duration: '34:45', durationSec: 2085, topic: 'التفسير', era: 'كربلاء المقدسة',
+              summary: 'تفسير ميسّر لآيات الذكر الحكيم يربط بين أسباب النزول وروايات أهل البيت عليهم السلام والواقع اليومي.',
+              keyPoints: [{ time: '00:00', label: 'تلاوة الآيات وبيان المفردات' }, { time: '12:30', label: 'الأحاديث الواردة في التفسير' }, { time: '25:10', label: 'العبرة التربوية للمجتمع' }],
+              youtubeSearchUrl: yt('السيد مرتضى القزويني الصحن الحسيني'), archiveUrl: 'https://imamhussain.org'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'qazwini-v1', title: 'معالم الصدق والإخلاص في سورة البقرة', series: 'مجالس التفسير الرمضانية', type: 'video', duration: '40:20', durationSec: 2420, topic: 'التفسير والقرآن', era: 'أرشيف مرئي',
+              summary: 'وقفة تفسيرية مع آيات التقوى والإنفاق في سورة البقرة وأثر الإخلاص في قبول الأعمال.',
+              keyPoints: [{ time: '00:00', label: 'صفات المتقين في مطلع السورة' }, { time: '17:00', label: 'دور اليقين بالغيب في السلوك' }, { time: '31:45', label: 'موعظة وختام المجلس' }],
+              youtubeSearchUrl: yt('السيد مرتضى القزويني سورة البقرة'), archiveUrl: 'https://imamhussain.org'
+            }
+          ]
+        },
+        {
+          id: 'ahmed-salman',
+          name: 'الشيخ أحمد سلمان',
+          honorific: 'الباحث والمحاور العقائدي',
+          city: 'تونس · النجف الأشرف',
+          specialty: 'العقائد والفكر',
+          eraLabel: 'معاصر',
+          shortBio: 'باحث إسلامي ومؤسس مركز أهل البيت في تونس، تلقى علومه في النجف الأشرف واشتهر بالحوارات العقائدية الموثقة.',
+          fullBio: 'وُلد في تونس لأب سعودي وأم تونسية، ودرس في حوزة النجف الأشرف. عُرف بقدرته الفائقة على استحضار المصادر والمخطوطات في المناظرات والحوارات المذهبية العلمية الهادئة عبر المنصات الرقمية.',
+          youtubeChannelSearch: yt('الشيخ احمد سلمان محاضرات ومناظرات'),
+          officialArchiveUrl: 'https://www.aqaed.com',
+          officialArchiveName: 'مركز الأبحاث العقائدية وأرشيف الحوارات',
+          audioCountLabel: '+340 محاضرة صوتية',
+          videoCountLabel: '+410 حلقة مرئية',
+          books: [{ title: 'أبحاث في علم الرجال والحديث المقارن', category: 'علم الحديث والرجال', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }],
+          audioLectures: [
+            {
+              id: 'salman-a1', title: 'ضوابط التوثيق التاريخي وحديث الثقلين في المصادر', series: 'سلسلة الدراسات الحديثية المقارنة', type: 'audio', duration: '46:20', durationSec: 2780, topic: 'الحديث والعقائد', era: 'ندوات علمية',
+              summary: 'تحقيق علمي مفصل لطرق وأسانيد حديث الثقلين في كتب الفريقين ومناقشة دلالاته على المرجعية العلمية.',
+              keyPoints: [{ time: '00:00', label: 'طرق الحديث في الصحاح والمسانيد' }, { time: '18:30', label: 'المقارنة بين لفظتي عترتي وسنتي' }, { time: '35:15', label: 'الدلالة العقلية والنقلية' }],
+              youtubeSearchUrl: yt('الشيخ احمد سلمان حديث الثقلين'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'salman-v1', title: 'منهجية البحث العلمي في القضايا الخلافية', series: 'حوارات فكرية معاصرة', type: 'video', duration: '52:10', durationSec: 3130, topic: 'المناظرات والحوار', era: 'حلقات مرئية',
+              summary: 'وضع قواعد موضوعية للحوار الإسلامي القائم على احترام النصوص، والالتزام بالإنصاف، والبعد عن التعصب.',
+              keyPoints: [{ time: '00:00', label: 'شروط الباحث المنصف' }, { time: '21:00', label: 'قراءة النص في سياقه التاريخي' }, { time: '40:00', label: 'أمثلة تطبيقية من التراث' }],
+              youtubeSearchUrl: yt('الشيخ احمد سلمان منهجية البحث العلمي'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'mohammad-reza-alshirazi',
+          name: 'السيد محمد رضا الشيرازي',
+          honorific: 'العالم الفقيه والزاهد (رحمه الله)',
+          city: 'كربلاء · قم المقدسة',
+          specialty: 'الأخلاق والسلوك',
+          eraLabel: '1959 – 2008م',
+          shortBio: 'فقيه وعالم رباني عُرف بغزارة العلم والزهد والأخلاق الرفيعة وله شروح عميقة في التفسير والأصول والتربية.',
+          fullBio: 'النجل الأكبر للمرجع السيد محمد الشيرازي، وُلد في كربلاء وقضى حياته في التدريس الحوزوي والبحث الخارج في قم المقدسة. ترك أثراً بالغاً عبر محاضراته الهادئة في السلوك والتواضع والتهذيب.',
+          youtubeChannelSearch: yt('السيد محمد رضا الشيرازي محاضرات'),
+          officialArchiveUrl: 'https://alfeker.net',
+          officialArchiveName: 'شبكة الفكر ومكتبة التراث',
+          audioCountLabel: '+540 درس ومحاضرة',
+          videoCountLabel: '+310 محاضرة مرئية',
+          books: [
+            { title: 'التدبر في القرآن', category: 'التفسير والتربية', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' },
+            { title: 'الرسول الأعظم قدوة وأسوة', category: 'السيرة النبوية', platformName: 'شبكة رافد', platformUrl: 'https://rafed.net' }
+          ],
+          audioLectures: [
+            {
+              id: 'shirazi-a1', title: 'التواضع والأدب الإلهي في سيرة الأنبياء', series: 'سلسلة التوجيهات التربوية', type: 'audio', duration: '37:15', durationSec: 2235, topic: 'الأخلاق والسلوك', era: 'قم المقدسة',
+              summary: 'تأملات عميقة في خلق التواضع باعتباره مفتاح الفلاح والقبول، وعلاج آفات الكبر والعجب.',
+              keyPoints: [{ time: '00:00', label: 'معنى الانكسار بين يدي الله' }, { time: '14:20', label: 'شواهد من تواضع النبي (ص)' }, { time: '28:00', label: 'تطبيقات التواضع في المحيط الأسري' }],
+              youtubeSearchUrl: yt('السيد محمد رضا الشيرازي التواضع'), archiveUrl: 'https://alfeker.net'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'shirazi-v1', title: 'الإخلاص في العمل وطلب العلم الحوزوي', series: 'وصايا لطلبة العلم', type: 'video', duration: '41:40', durationSec: 2500, topic: 'التربية والأخلاق', era: 'أرشيف مرئي موثق',
+              summary: 'توجيهات روحانية وعلمية لطالب العلم والباحث حول نقاء النية وتوظيف المعرفة لخدمة المجتمع.',
+              keyPoints: [{ time: '00:00', label: 'لماذا نطلب العلم؟' }, { time: '17:50', label: 'الجمع بين العلم والعمل الصالح' }, { time: '32:10', label: 'الورع عن المحارم' }],
+              youtubeSearchUrl: yt('السيد محمد رضا الشيرازي الاخلاص'), archiveUrl: 'https://rafed.net'
+            }
+          ]
+        },
+        {
+          id: 'fadhel-almalki',
+          name: 'الشيخ فاضل المالكي',
+          honorific: 'المرجع والخطيب الإسلامي',
+          city: 'طويريج · النجف الأشرف',
+          specialty: 'الفقه والأصول',
+          eraLabel: 'معاصر',
+          shortBio: 'عالم دين وخطيب يجمع بين الدقة الحوزوية والأسلوب الأكاديمي، تتلمذ على يد السيد الخوئي والسيد الصدر.',
+          fullBio: 'وُلد في قضاء الهندية بالعراق ودرس في حوزة النجف الأشرف على يد كبار أساطين الفقه والأصول. يشتهر بمحاضراته التحليلية التي تعالج قضايا العقيدة، الاقتصاد الإسلامي، والفقه الحضاري.',
+          youtubeChannelSearch: yt('الشيخ فاضل المالكي محاضرات'),
+          officialArchiveUrl: 'https://lib.eshia.ir',
+          officialArchiveName: 'مكتبة مدرسة الفقاهة',
+          audioCountLabel: '+620 محاضرة صوتية',
+          videoCountLabel: '+390 محاضرة مرئية',
+          books: [{ title: 'القواعد الفقهية وتطبيقاتها', category: 'الفقه والأصول', platformName: 'مكتبة مدرسة الفقاهة', platformUrl: 'https://lib.eshia.ir' }],
+          audioLectures: [
+            {
+              id: 'malki-a1', title: 'المنظومة القيمية والحضارية في الإسلام', series: 'سلسلة الفكر الحضاري', type: 'audio', duration: '48:10', durationSec: 2890, topic: 'الفقه والفكر', era: 'محاضرات منبرية',
+              summary: 'قراءة شاملة لمرتكزات الحضارة الإسلامية من عدالة وتشريع ومؤسسات علمية.',
+              keyPoints: [{ time: '00:00', label: 'مقومات البناء الحضاري' }, { time: '19:00', label: 'دور التشريع في استقرار المجتمع' }, { time: '36:40', label: 'التحديات الفكرية الراهنة' }],
+              youtubeSearchUrl: yt('الشيخ فاضل المالكي محاضرات الفكر'), archiveUrl: 'https://lib.eshia.ir'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'malki-v1', title: 'العلاقة بين العقل والوحي في الفكر الإمامي', series: 'بحوث عقائدية وفلسفية', type: 'video', duration: '50:00', durationSec: 3000, topic: 'العقائد والأصول', era: 'أرشيف مرئي',
+              summary: 'بيان التكامل التام بين أحكام العقل القطعية ونصوص الوحي في مدرسة أهل البيت عليهم السلام.',
+              keyPoints: [{ time: '00:00', label: 'قاعدة الملازمة عند الأصوليين' }, { time: '22:15', label: 'الرد على مناهج التعطيل العقلي' }, { time: '39:30', label: 'الخلاصة المنهجية' }],
+              youtubeSearchUrl: yt('الشيخ فاضل المالكي العقل والوحي'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'ali-almilani',
+          name: 'السيد علي الميلاني',
+          honorific: 'آية الله المحقق والمتكلم',
+          city: 'النجف · قم المقدسة',
+          specialty: 'العقائد والفكر',
+          eraLabel: 'معاصر',
+          shortBio: 'من أبرز المحققين المتخصصين في علم الكلام والعقائد الإمامية ومؤلف موسوعات توثيقية في الإمامة والحديث.',
+          fullBio: 'وُلد في النجف الأشرف وهو حفيد المرجع الكبير السيد محمد هادي الميلاني. كرّس حياته للتحقيق الكلامي والحديثي وإصدار الموسوعات العقائدية الموثقة بالرجوع إلى المخطوطات والأسانيد الأصلية.',
+          youtubeChannelSearch: yt('السيد علي الميلاني دروس ومحاضرات'),
+          officialArchiveUrl: 'https://www.aqaed.com',
+          officialArchiveName: 'مركز الأبحاث العقائدية',
+          audioCountLabel: '+510 دروس كلامية',
+          videoCountLabel: '+280 حلقة مرئية',
+          books: [
+            { title: 'نفحات الأزهار في خلاصة عبقات الأنوار', category: 'علم الكلام والحديث', platformName: 'مركز الأبحاث العقائدية', platformUrl: 'https://www.aqaed.com' },
+            { title: 'تحقيقات في الإمامة والغدير', category: 'العقائد', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' }
+          ],
+          audioLectures: [
+            {
+              id: 'milani-a1', title: 'تواتر حديث الغدير في المصادر الحديثية والتاريخية', series: 'دروس في علم الكلام', type: 'audio', duration: '43:50', durationSec: 2630, topic: 'علم الكلام', era: 'مؤسسة الإمامية',
+              summary: 'عرض توثيقي دقيق لأسانيد حديث الغدير ورواياته عن الصحابة والتابعين ومؤلفي الكتب الخاصة فيه.',
+              keyPoints: [{ time: '00:00', label: 'معنى التواتر عند المحدثين' }, { time: '16:20', label: 'أشهر الكتب المؤلفة في الغدير' }, { time: '32:45', label: 'توجيه الدلالة اللغوية للولاية' }],
+              youtubeSearchUrl: yt('السيد علي الميلاني حديث الغدير'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'milani-v1', title: 'مباحث العصمة والأدلة العقلية والنقلية عليها', series: 'موسوعة العقائد الميسرة', type: 'video', duration: '47:30', durationSec: 2850, topic: 'العقائد الإمامية', era: 'دروس مرئية',
+              summary: 'تقرير علمي لمسألة عصمة الأنبياء والأئمة استناداً إلى قاعدة اللطف الإلهي والآيات المحكمة.',
+              keyPoints: [{ time: '00:00', label: 'حدود العصمة ومراتبها' }, { time: '19:50', label: 'دلالة آية التطهير وأولي الأمر' }, { time: '36:10', label: 'أجوبة الشبهات الكلامية' }],
+              youtubeSearchUrl: yt('السيد علي الميلاني العصمة'), archiveUrl: 'https://www.aqaed.com'
+            }
+          ]
+        },
+        {
+          id: 'zaman-alhasnawi',
+          name: 'الشيخ زمان الحسناوي',
+          honorific: 'الخطيب والمحاضر القرآني',
+          city: 'العراق',
+          specialty: 'التفسير والقرآن',
+          eraLabel: 'معاصر',
+          shortBio: 'من الخطباء المتميزين بالهدوء والعمق القرآني والربط الروحي بالزيارات المأثورة، صاحب سلاسل رمضانية واسعة الانتشار.',
+          fullBio: 'برز في السنوات الأخيرة كأحد أكثر الخطباء تأثيراً لدى فئة الشباب والباحثين، عبر سلاسل متكاملة في تدبر القرآن الكريم، شرح زيارة عاشوراء، وتأملات في سيرة المعصومين عليهم السلام.',
+          youtubeChannelSearch: yt('الشيخ زمان الحسناوي محاضرات كاملة'),
+          officialArchiveUrl: 'https://alkafeel.net',
+          officialArchiveName: 'مكتبة الكفيل وأرشيف المحاضرات',
+          audioCountLabel: '+430 محاضرة صوتية',
+          videoCountLabel: '+490 حلقة مرئية',
+          books: [{ title: 'إضاءات من سورة يوسف', category: 'التدبر القرآني', platformName: 'مكتبة الكفيل', platformUrl: 'https://alkafeel.net' }],
+          audioLectures: [
+            {
+              id: 'hasnawi-a1', title: 'فلسفة الابتلاء والصبر في سورة يوسف', series: 'السلاسل الرمضانية', type: 'audio', duration: '44:15', durationSec: 2655, topic: 'التفسير والأخلاق', era: 'مجالس شهر رمضان',
+              summary: 'قراءة تربوية لمحطات البلاء في قصة نبي الله يوسف عليه السلام وكيف يحوّل اليقين المحنة إلى منحة.',
+              keyPoints: [{ time: '00:00', label: 'معنى الصبر الجميل' }, { time: '17:30', label: 'الثبات على العفة' }, { time: '34:00', label: 'العفو عند المقدرة وحسن الخاتمة' }],
+              youtubeSearchUrl: yt('الشيخ زمان الحسناوي سورة يوسف'), archiveUrl: 'https://alkafeel.net'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'hasnawi-v1', title: 'مقامات العارفين في زيارة عاشوراء', series: 'ليالي محرم', type: 'video', duration: '49:20', durationSec: 2960, topic: 'العرفان والسيرة', era: 'أرشيف مرئي',
+              summary: 'شرح روحي وعقائدي لمفردات السلام والتولي والتبري في زيارة عاشوراء المباركة.',
+              keyPoints: [{ time: '00:00', label: 'السلم لمن سالمكم' }, { time: '20:15', label: 'طلب الثبات على القدم الصادقة' }, { time: '38:40', label: 'سجدة الشكر في ختام الزيارة' }],
+              youtubeSearchUrl: yt('الشيخ زمان الحسناوي زيارة عاشوراء'), archiveUrl: 'https://imamhussain.org'
+            }
+          ]
+        },
+        {
+          id: 'hadi-almodarresi',
+          name: 'السيد هادي المدرسي',
+          honorific: 'المفكر والمفسر الإسلامي',
+          city: 'كربلاء المقدسة',
+          specialty: 'التفسير والقرآن',
+          eraLabel: 'معاصر',
+          shortBio: 'مفكر إسلامي بارز اشتهر بمحاضراته التربوية والتوجيهية للشباب والأسرة وتفسير القرآن بأسلوب عصري.',
+          fullBio: 'وُلد في كربلاء المقدسة وألّف عشرات الكتب في التربية، بناء الشخصية، علوم القرآن، والسيرة النبوية. تخاطب محاضراته مشكلات الشباب وتقدّم حلولاً إيمانية وعملية لبناء الذات والمجتمع.',
+          youtubeChannelSearch: yt('السيد هادي المدرسي محاضرات كاملة'),
+          officialArchiveUrl: 'https://alfeker.net',
+          officialArchiveName: 'شبكة الفكر للكتب والمحاضرات',
+          audioCountLabel: '+720 محاضرة صوتية',
+          videoCountLabel: '+650 حلقة مرئية',
+          books: [
+            { title: 'كيف تبني مستقبلك؟', category: 'التنمية والتربية', platformName: 'شبكة الفكر', platformUrl: 'https://alfeker.net' },
+            { title: 'من هدى القرآن', category: 'التفسير', platformName: 'مكتبة يعسوب الدين', platformUrl: 'https://yasoob.com' }
+          ],
+          audioLectures: [
+            {
+              id: 'modarresi-a1', title: 'مفاتيح النجاح وبناء الإرادة في القرآن', series: 'سلسلة بناء الذات', type: 'audio', duration: '40:10', durationSec: 2410, topic: 'التربية الإسلامية', era: 'برامج توجيهية',
+              summary: 'منهجية قرآنية عملية لصناعة الأمل، إدارة الوقت، وتحويل التحديات اليومية إلى فرص للنمو الإيماني.',
+              keyPoints: [{ time: '00:00', label: 'التوكل كمحرك للإقدام لا التواكل' }, { time: '16:20', label: 'قوة الأهداف السامية' }, { time: '31:00', label: 'التوازن بين الروح والعقل' }],
+              youtubeSearchUrl: yt('السيد هادي المدرسي بناء الذات والارادة'), archiveUrl: 'https://alfeker.net'
+            }
+          ],
+          videoLectures: [
+            {
+              id: 'modarresi-v1', title: 'المجتمع القرآني ومقومات النهضة الأخلاقية', series: 'لقاءات فكرية', type: 'video', duration: '45:30', durationSec: 2730, topic: 'الفكر والقرآن', era: 'حلقات مرئية',
+              summary: 'تحليل لصفات المجتمع الصالح في القرآن الكريم وأهمية المبادرة الفردية في الإصلاح العام.',
+              keyPoints: [{ time: '00:00', label: 'مبدأ التعاون على البر والتقوى' }, { time: '19:40', label: 'إصلاح الذات قبل إصلاح الآخرين' }, { time: '35:20', label: 'وصايا عملية للشباب' }],
+              youtubeSearchUrl: yt('السيد هادي المدرسي المجتمع القراني'), archiveUrl: 'https://yasoob.com'
+            }
+          ]
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { platforms: [], scholars: [], lectures: [] };
+          const p = JSON.parse(raw);
+          return {
+            platforms: Array.isArray(p.platforms) ? p.platforms : [],
+            scholars: Array.isArray(p.scholars) ? p.scholars : [],
+            lectures: Array.isArray(p.lectures) ? p.lectures : []
+          };
+        } catch (e) {
+          return { platforms: [], scholars: [], lectures: [] };
+        }
+      }
+
+      function saveToStorage(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      const state = {
+        view: 'home',
+        scholarId: null,
+        scholarTab: 'audio',
+        expandedLectureId: null,
+        platformCategory: 'الكل',
+        platformQuery: '',
+        scholarSpecialty: 'الكل',
+        scholarQuery: '',
+        saved: loadSaved(),
+        activeAudio: null,
+        audioPlaying: false,
+        audioSec: 0,
+        audioSpeed: 1,
+        audioTimer: null,
+        modalPlatform: null,
+        modalVideo: null,
+        isDark: false
+      };
+
+      if (localStorage.getItem(THEME_KEY) === 'dark') {
+        document.documentElement.classList.add('dark');
+        state.isDark = true;
+      }
+
+      function savedTotal() {
+        return state.saved.platforms.length + state.saved.scholars.length + state.saved.lectures.length;
+      }
+
+      function toggleSaved(bucket, id) {
+        const arr = state.saved[bucket];
+        const idx = arr.indexOf(id);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(id);
+        saveToStorage(state.saved);
+        render();
+      }
+
+      function formatSec(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function startAudio(lecture, scholarName) {
+        if (state.audioTimer) clearInterval(state.audioTimer);
+        state.activeAudio = { lecture: lecture, scholarName: scholarName };
+        state.audioSec = 0;
+        state.audioPlaying = true;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            const ctx = new Ctx();
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(329.63, ctx.currentTime);
+            g.gain.setValueAtTime(0.03, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.4);
+          }
+        } catch (e) {}
+        state.audioTimer = setInterval(function () {
+          if (!state.activeAudio || !state.audioPlaying) return;
+          state.audioSec += state.audioSpeed;
+          if (state.audioSec >= state.activeAudio.lecture.durationSec) {
+            state.audioSec = state.activeAudio.lecture.durationSec;
+            state.audioPlaying = false;
+          }
+          renderAudioBar();
+        }, 1000);
+        renderAudioBar();
+      }
+
+      function toggleTheme() {
+        state.isDark = !state.isDark;
+        document.documentElement.classList.toggle('dark', state.isDark);
+        try { localStorage.setItem(THEME_KEY, state.isDark ? 'dark' : 'light'); } catch (e) {}
+        render();
+      }
+
+      function navigate(view, scholarId) {
+        state.view = view;
+        state.scholarId = scholarId || null;
+        if (scholarId) {
+          const sc = SCHOLARS.find(function (s) { return s.id === scholarId; });
+          state.scholarTab = 'audio';
+          state.expandedLectureId = sc && sc.audioLectures[0] ? sc.audioLectures[0].id : null;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      }
+
+      function iconBookmark() {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+      }
+
+      function iconExternal() {
+        return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+      }
+
+      function renderHome() {
+        const featuredPlatforms = BOOK_PLATFORMS.filter(function (p) { return p.featured; });
+        const featuredScholars = SCHOLARS.slice(0, 6);
+        return (
+          '<section class="hero-grid">' +
+            '<div class="card hero-content">' +
+              '<div>' +
+                '<p class="kicker">الموسوعة الشيعية الرقمية · الكتب والمحاضرات الصوتية والمرئية</p>' +
+                '<h1 class="hero-title">مكتبات التراث الشيعي ومنبر العلماء في مكان واحد</h1>' +
+                '<p class="hero-desc">بوابة معرفية تجمع أهم منصات الكتب الشيعية والمخطوطات المعتمدة، إلى جانب قسم مستقل لكل عالم ومحاضر يضم محاضراته الصوتية، سلاسله المرئية، وأبرز مؤلفاته.</p>' +
+              '</div>' +
+              '<div class="hero-actions">' +
+                '<div class="row-wrap">' +
+                  '<button type="button" class="btn-primary" data-nav="scholars">تصفح أقسام العلماء والمحاضرين</button>' +
+                  '<button type="button" class="btn-secondary" data-nav="platforms">دليل منصات الكتب</button>' +
+                '</div>' +
+                '<div class="row-wrap">' +
+                  '<button type="button" class="btn-secondary sm" id="themeToggleBtn">' + (state.isDark ? 'الوضع النهاري' : 'القراءة الليلية') + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card hero-media">' +
+              '<div class="hero-img-wrap"><img src="./public/images/hero-library.jpg" alt="قاعة مكتبة إسلامية تراثية" referrerpolicy="no-referrer" /></div>' +
+              '<p class="img-caption">لوحة أرشيفية · المكتبات الحوزوية ومراكز المخطوطات التراثية</p>' +
+            '</div>' +
+          '</section>' +
+          '<section class="kpi-strip">' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + BOOK_PLATFORMS.length + ' منصة</p><p class="kpi-label">مكتبات نصية وPDF ومخطوطات معتمدة</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + SCHOLARS.length + ' عالماً</p><p class="kpi-label">قسم مستقل لكل عالم ومحاضر وخطيب</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value">صوتي ومرئي</p><p class="kpi-label">محاضرات مصنفة مع الفهارس والأرشيف</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + savedTotal() + ' محفوظات</p><p class="kpi-label">قائمتك الشخصية للكتب والمحاضرات</p></div>' +
+          '</section>' +
+          '<div class="section-head">' +
+            '<div><p class="kicker">٠١ · دليل المكتبات الرقمية الشيعية</p><h2 class="section-title">أبرز منصات الكتب والموسوعات</h2></div>' +
+            '<button type="button" class="text-link-btn" data-nav="platforms">عرض المنصات الاثنتي عشرة كاملة &larr;</button>' +
+          '</div>' +
+          '<div class="grid-2">' + featuredPlatforms.map(renderPlatformCard).join('') + '</div>' +
+          '<div class="section-head">' +
+            '<div><p class="kicker">٠٢ · أقسام المحاضرين والعلماء</p><h2 class="section-title">نخبة العلماء والخطباء — الصوتيات والمرئيات</h2></div>' +
+            '<button type="button" class="text-link-btn" data-nav="scholars">عرض جميع العلماء (' + SCHOLARS.length + ') &larr;</button>' +
+          '</div>' +
+          '<div class="grid-3">' + featuredScholars.map(renderScholarCard).join('') + '</div>'
+        );
+      }
+
+      function renderPlatformCard(p) {
+        const isSaved = state.saved.platforms.indexOf(p.id) >= 0;
+        return (
+          '<article class="item-card">' +
+            '<div>' +
+              '<p class="kicker">' + escapeHtml(p.category) + ' · <span class="tabular-nums">' + escapeHtml(p.bookCount) + '</span></p>' +
+              '<h3 class="item-title">' + escapeHtml(p.name) + '</h3>' +
+              '<p class="item-subtitle">' + escapeHtml(p.institution) + '</p>' +
+              '<p class="item-desc">' + escapeHtml(p.description) + '</p>' +
+            '</div>' +
+            '<div class="item-footer">' +
+              '<div class="row-wrap">' +
+                '<a class="btn-primary sm" href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener noreferrer">زيارة المنصة ' + iconExternal() + '</a>' +
+                '<button type="button" class="btn-secondary sm" data-platform-detail="' + escapeHtml(p.id) + '">التفاصيل</button>' +
+              '</div>' +
+              '<button type="button" class="btn-icon ' + (isSaved ? 'saved' : '') + '" data-save-platform="' + escapeHtml(p.id) + '" aria-label="حفظ المنصة">' + iconBookmark() + '</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderScholarCard(s) {
+        const isSaved = state.saved.scholars.indexOf(s.id) >= 0;
+        return (
+          '<article class="item-card">' +
+            '<div>' +
+              '<div class="row-wrap" style="justify-content:space-between;">' +
+                '<p class="kicker">' + escapeHtml(s.specialty) + ' · ' + escapeHtml(s.city) + '</p>' +
+                '<button type="button" class="btn-icon ' + (isSaved ? 'saved' : '') + '" style="min-width:36px;min-height:36px;" data-save-scholar="' + escapeHtml(s.id) + '" aria-label="حفظ المحاضر">' + iconBookmark() + '</button>' +
+              '</div>' +
+              '<h3 class="item-title">' + escapeHtml(s.name) + '</h3>' +
+              '<p class="item-subtitle">' + escapeHtml(s.honorific) + ' · ' + escapeHtml(s.eraLabel) + '</p>' +
+              '<p class="item-desc">' + escapeHtml(s.shortBio) + '</p>' +
+            '</div>' +
+            '<div style="padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">' +
+              '<p class="kicker tabular-nums">' + escapeHtml(s.audioCountLabel) + ' · ' + escapeHtml(s.videoCountLabel) + '</p>' +
+              '<button type="button" class="btn-primary sm" style="width:100%;" data-open-scholar="' + escapeHtml(s.id) + '">دخول قسم الصوتيات والمرئيات &larr;</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }
+
+      function renderPlatformsView() {
+        const q = state.platformQuery.trim().toLowerCase();
+        const list = BOOK_PLATFORMS.filter(function (p) {
+          const okCat = state.platformCategory === 'الكل' || p.category === state.platformCategory;
+          const okQ = !q || p.name.toLowerCase().indexOf(q) >= 0 || p.description.toLowerCase().indexOf(q) >= 0 || p.institution.toLowerCase().indexOf(q) >= 0;
+          return okCat && okQ;
+        });
+        return (
+          '<div class="card hero-grid" style="grid-template-columns: 2fr 1fr;">' +
+            '<div style="padding:28px;">' +
+              '<p class="kicker">دليل المكتبات الرقمية والمخطوطات</p>' +
+              '<h1 class="section-title" style="font-size:2.2rem;">منصات الكتب الشيعية الإلكترونية</h1>' +
+              '<p class="item-desc">تجميع موثق لأكبر المكتبات النصية ومواقع الكتب المصورة PDF ومكتبات العتبات المقدسة ومراكز الأبحاث العقائدية والحوزوية.</p>' +
+            '</div>' +
+            '<div style="min-height:170px; background:#1c1917;"><img src="./public/images/manuscript-desk.jpg" alt="مخطوطة عربية" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>' +
+          '</div>' +
+          '<div class="toolbar">' +
+            '<div class="search-box">' +
+              '<input type="search" id="platformSearchInput" class="search-input" placeholder="ابحث باسم المنصة، المخطوطات، PDF، أو التخصص..." value="' + escapeHtml(state.platformQuery) + '" />' +
+              '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+            '</div>' +
+            '<div class="seg-bar">' +
+              PLATFORM_CATEGORIES.map(function (c) {
+                return '<button type="button" class="seg-btn ' + (state.platformCategory === c ? 'active' : '') + '" data-plat-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          (list.length === 0
+            ? '<div class="card" style="margin-top:24px; padding:36px; text-align:center;"><p class="item-title">لا توجد منصات مطابقة لبحثك</p><button type="button" class="btn-primary sm" style="margin-top:16px;" id="resetPlatBtn">عرض جميع المنصات</button></div>'
+            : '<div class="grid-3">' + list.map(renderPlatformCard).join('') + '</div>')
+        );
+      }
+
+      function renderScholarsView() {
+        const q = state.scholarQuery.trim().toLowerCase();
+        const list = SCHOLARS.filter(function (s) {
+          const okSpec = state.scholarSpecialty === 'الكل' || s.specialty === state.scholarSpecialty;
+          const okQ = !q || s.name.toLowerCase().indexOf(q) >= 0 || s.city.toLowerCase().indexOf(q) >= 0 || s.shortBio.toLowerCase().indexOf(q) >= 0 ||
+            s.audioLectures.some(function (l) { return l.title.toLowerCase().indexOf(q) >= 0; }) ||
+            s.videoLectures.some(function (l) { return l.title.toLowerCase().indexOf(q) >= 0; });
+          return okSpec && okQ;
+        });
+        return (
+          '<div style="border-bottom:1px solid var(--border); padding-bottom:20px;">' +
+            '<p class="kicker">أقسام العلماء والخطباء والمحاضرين</p>' +
+            '<h1 class="section-title" style="font-size:2.2rem;">العلماء والمحاضرون الشيعة</h1>' +
+            '<p class="item-desc">اختر أي عالم أو خطيب للدخول إلى قسمه المستقل وتصفح محاضراته الصوتية والمرئية ومؤلفاته الموثقة.</p>' +
+          '</div>' +
+          '<div class="toolbar">' +
+            '<div class="search-box">' +
+              '<input type="search" id="scholarSearchInput" class="search-input" placeholder="ابحث باسم العالم، المدينة، التخصص، أو عنوان المحاضرة..." value="' + escapeHtml(state.scholarQuery) + '" />' +
+              '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+            '</div>' +
+            '<div class="seg-bar">' +
+              SCHOLAR_SPECIALTIES.map(function (sp) {
+                return '<button type="button" class="seg-btn ' + (state.scholarSpecialty === sp ? 'active' : '') + '" data-sch-spec="' + escapeHtml(sp) + '">' + escapeHtml(sp) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          (list.length === 0
+            ? '<div class="card" style="margin-top:24px; padding:36px; text-align:center;"><p class="item-title">لم يُعثر على محاضر مطابق لبحثك</p><button type="button" class="btn-primary sm" style="margin-top:16px;" id="resetSchBtn">عرض جميع العلماء</button></div>'
+            : '<div class="grid-3">' + list.map(renderScholarCard).join('') + '</div>')
+        );
+      }
+
+      function renderScholarDetail(s) {
+        const isSaved = state.saved.scholars.indexOf(s.id) >= 0;
+        let tabHtml = '';
+
+        if (state.scholarTab === 'audio') {
+          tabHtml = '<div style="margin-top:20px; display:flex; flex-direction:column; gap:14px;">' +
+            s.audioLectures.map(function (l, i) {
+              const isExp = state.expandedLectureId === l.id;
+              const isLecSaved = state.saved.lectures.indexOf(l.id) >= 0;
+              const isPlayingThis = state.activeAudio && state.activeAudio.lecture.id === l.id;
+              return (
+                '<div class="lecture-row">' +
+                  '<div class="lecture-top">' +
+                    '<div style="flex:1; min-width:0;">' +
+                      '<p class="kicker"><span class="tabular-nums">' + String(i + 1).padStart(2, '0') + '</span> · ' + escapeHtml(l.series) + ' · ' + escapeHtml(l.topic) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></p>' +
+                      '<h3 class="item-title">' + escapeHtml(l.title) + '</h3>' +
+                      '<p class="item-desc">' + escapeHtml(l.summary) + '</p>' +
+                    '</div>' +
+                    '<div class="row-wrap">' +
+                      '<button type="button" class="btn-primary sm" data-play-audio="' + escapeHtml(l.id) + '">' + (isPlayingThis ? 'قيد الاستماع' : 'استماع صوتي') + '</button>' +
+                      '<button type="button" class="btn-secondary sm" data-expand-lec="' + escapeHtml(l.id) + '">المحاور</button>' +
+                      '<button type="button" class="btn-icon ' + (isLecSaved ? 'saved' : '') + '" data-save-lec="' + escapeHtml(l.id) + '" aria-label="حفظ المحاضرة">' + iconBookmark() + '</button>' +
+                    '</div>' +
+                  '</div>' +
+                  (isExp
+                    ? '<div class="chapters-box">' +
+                        '<div class="row-wrap" style="justify-content:space-between;">' +
+                          '<p class="kicker">فهرس المحاضرة (' + escapeHtml(l.era) + ')</p>' +
+                          '<a class="text-link-btn" style="font-size:0.78rem;" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">الاستماع للأرشيف الكامل عبر يوتيوب ' + iconExternal() + '</a>' +
+                        '</div>' +
+                        '<div class="chapters-grid">' +
+                          l.keyPoints.map(function (kp) {
+                            return '<div class="chapter-item"><span>' + escapeHtml(kp.label) + '</span><span class="tabular-nums">' + escapeHtml(kp.time) + '</span></div>';
+                          }).join('') +
+                        '</div>' +
+                      '</div>'
+                    : '') +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+        } else if (state.scholarTab === 'video') {
+          tabHtml = '<div class="grid-2">' +
+            s.videoLectures.map(function (l) {
+              const isLecSaved = state.saved.lectures.indexOf(l.id) >= 0;
+              return (
+                '<article class="card" style="display:flex; flex-direction:column;">' +
+                  '<div class="video-thumb">' +
+                    '<img src="./public/images/lecture-hall.jpg" alt="' + escapeHtml(l.title) + '" referrerpolicy="no-referrer" />' +
+                    '<div class="video-scrim">' +
+                      '<span style="font-size:0.78rem;">' + escapeHtml(l.series) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></span>' +
+                      '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">عرض</button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="padding:20px; display:flex; flex-direction:column; justify-content:space-between; flex:1; gap:14px;">' +
+                    '<div>' +
+                      '<p class="kicker">' + escapeHtml(l.topic) + ' · ' + escapeHtml(l.era) + '</p>' +
+                      '<h3 class="item-title">' + escapeHtml(l.title) + '</h3>' +
+                      '<p class="item-desc">' + escapeHtml(l.summary) + '</p>' +
+                    '</div>' +
+                    '<div class="item-footer">' +
+                      '<div class="row-wrap">' +
+                        '<button type="button" class="btn-primary sm" data-open-video="' + escapeHtml(l.id) + '">فتح العرض المرئي</button>' +
+                        '<a class="btn-secondary sm" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">يوتيوب ' + iconExternal() + '</a>' +
+                      '</div>' +
+                      '<button type="button" class="btn-icon ' + (isLecSaved ? 'saved' : '') + '" data-save-lec="' + escapeHtml(l.id) + '" aria-label="حفظ المحاضرة">' + iconBookmark() + '</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</article>'
+              );
+            }).join('') +
+          '</div>';
+        } else {
+          tabHtml = '<div class="grid-2">' +
+            s.books.map(function (b) {
+              return (
+                '<div class="item-card" style="flex-direction:row; align-items:center;">' +
+                  '<div>' +
+                    '<p class="kicker">' + escapeHtml(b.category) + ' · متوفر في ' + escapeHtml(b.platformName) + '</p>' +
+                    '<h3 class="item-title">' + escapeHtml(b.title) + '</h3>' +
+                  '</div>' +
+                  '<a class="btn-secondary sm" href="' + escapeHtml(b.platformUrl) + '" target="_blank" rel="noopener noreferrer">قراءة ' + iconExternal() + '</a>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+        }
+
+        return (
+          '<div class="row-wrap" style="justify-content:space-between; margin-bottom:20px;">' +
+            '<button type="button" class="btn-secondary sm" data-nav="scholars">&rarr; العودة إلى قائمة العلماء</button>' +
+            '<button type="button" class="' + (isSaved ? 'btn-primary sm' : 'btn-secondary sm') + '" data-save-scholar="' + escapeHtml(s.id) + '">' + (isSaved ? 'محفوظ في المفضلة' : 'حفظ قسم المحاضر') + '</button>' +
+          '</div>' +
+          '<div class="card hero-grid">' +
+            '<div class="hero-content">' +
+              '<div>' +
+                '<p class="kicker">' + escapeHtml(s.specialty) + ' · ' + escapeHtml(s.city) + ' · ' + escapeHtml(s.eraLabel) + '</p>' +
+                '<h1 class="hero-title" style="font-size:2.3rem;">' + escapeHtml(s.name) + '</h1>' +
+                '<p class="item-subtitle">' + escapeHtml(s.honorific) + '</p>' +
+                '<p class="hero-desc">' + escapeHtml(s.fullBio) + '</p>' +
+              '</div>' +
+              '<div class="hero-actions">' +
+                '<div class="row-wrap">' +
+                  '<a class="btn-primary sm" href="' + escapeHtml(s.youtubeChannelSearch) + '" target="_blank" rel="noopener noreferrer">أرشيف يوتيوب الكامل ' + iconExternal() + '</a>' +
+                  '<a class="btn-secondary sm" href="' + escapeHtml(s.officialArchiveUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(s.officialArchiveName) + ' ' + iconExternal() + '</a>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="hero-img-wrap" style="min-height:220px;"><img src="./public/images/courtyard-arch.jpg" alt="' + escapeHtml(s.name) + '" referrerpolicy="no-referrer" /></div>' +
+          '</div>' +
+          '<div style="margin-top:26px;">' +
+            '<div class="seg-bar">' +
+              '<button type="button" class="seg-btn ' + (state.scholarTab === 'audio' ? 'active' : '') + '" data-sch-tab="audio">المحاضرات الصوتية (' + s.audioLectures.length + ')</button>' +
+              '<button type="button" class="seg-btn ' + (state.scholarTab === 'video' ? 'active' : '') + '" data-sch-tab="video">المحاضرات المرئية (' + s.videoLectures.length + ')</button>' +
+              '<button type="button" class="seg-btn ' + (state.scholarTab === 'books' ? 'active' : '') + '" data-sch-tab="books">المؤلفات (' + s.books.length + ')</button>' +
+            '</div>' +
+          '</div>' +
+          tabHtml
+        );
+      }
+
+      function renderSavedView() {
+        const sPlats = BOOK_PLATFORMS.filter(function (p) { return state.saved.platforms.indexOf(p.id) >= 0; });
+        const sScholars = SCHOLARS.filter(function (s) { return state.saved.scholars.indexOf(s.id) >= 0; });
+        const sLectures = [];
+        SCHOLARS.forEach(function (s) {
+          s.audioLectures.concat(s.videoLectures).forEach(function (l) {
+            if (state.saved.lectures.indexOf(l.id) >= 0) sLectures.push({ l: l, s: s });
+          });
+        });
+
+        return (
+          '<div class="row-wrap" style="justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:20px;">' +
+            '<div><p class="kicker">المكتبة الشخصية المحفوظة على جهازك</p><h1 class="section-title" style="font-size:2.2rem;">المحفوظات والمفضلة</h1></div>' +
+            '<button type="button" class="btn-secondary sm" id="themeToggleBtn">' + (state.isDark ? 'الوضع النهاري' : 'الوضع الليلي') + '</button>' +
+          '</div>' +
+          (savedTotal() === 0
+            ? '<div class="card" style="margin-top:28px; padding:42px; text-align:center;"><h2 class="section-title">قائمة المحفوظات فارغة حالياً</h2><p class="item-desc" style="margin:10px auto 0; max-width:440px;">اضغط على أيقونة الحفظ بجانب أي منصة أو عالم أو محاضرة لإضافتها إلى قائمتك.</p><div class="row-wrap" style="justify-content:center; margin-top:22px;"><button type="button" class="btn-primary sm" data-nav="platforms">استعراض المنصات</button><button type="button" class="btn-secondary sm" data-nav="scholars">تصفح المحاضرين</button></div></div>'
+            : (sPlats.length ? '<h2 class="section-title" style="margin-top:28px;">منصات الكتب المحفوظة (' + sPlats.length + ')</h2><div class="grid-2">' + sPlats.map(renderPlatformCard).join('') + '</div>' : '') +
+              (sScholars.length ? '<h2 class="section-title" style="margin-top:28px;">العلماء المحفوظون (' + sScholars.length + ')</h2><div class="grid-3">' + sScholars.map(renderScholarCard).join('') + '</div>' : '') +
+              (sLectures.length ? '<h2 class="section-title" style="margin-top:28px;">المحاضرات المحفوظة (' + sLectures.length + ')</h2><div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">' +
+                sLectures.map(function (item) {
+                  return '<div class="lecture-row row-wrap" style="justify-content:space-between;"><div><p class="kicker">' + escapeHtml(item.s.name) + ' · ' + (item.l.type === 'audio' ? 'محاضرة صوتية' : 'محاضرة مرئية') + '</p><h3 class="item-title">' + escapeHtml(item.l.title) + '</h3></div><div class="row-wrap"><button type="button" class="btn-primary sm" data-saved-play="' + escapeHtml(item.s.id + '|' + item.l.id) + '">' + (item.l.type === 'audio' ? 'استماع' : 'مشاهدة') + '</button><button type="button" class="btn-secondary sm" data-save-lec="' + escapeHtml(item.l.id) + '">إزالة</button></div></div>';
+                }).join('') +
+              '</div>' : ''))
+        );
+      }
+
+      function renderAudioBar() {
+        const mount = document.getElementById('audioBarMount');
+        if (!state.activeAudio) { mount.innerHTML = ''; return; }
+        const l = state.activeAudio.lecture;
+        mount.innerHTML =
+          '<div class="audio-bar" role="region" aria-label="مشغل المحاضرة الصوتية">' +
+            '<div class="audio-inner">' +
+              '<div style="min-width:0;">' +
+                '<p style="font-size:0.875rem; font-weight:600;">' + escapeHtml(l.title) + '</p>' +
+                '<p class="kicker">' + escapeHtml(state.activeAudio.scholarName) + ' · ' + escapeHtml(l.series) + '</p>' +
+              '</div>' +
+              '<div class="row-wrap" style="flex:1; max-width:440px;">' +
+                '<button type="button" class="btn-primary sm" id="audioPlayPauseBtn">' + (state.audioPlaying ? 'إيقاف مؤقت' : 'تشغيل') + '</button>' +
+                '<input type="range" id="audioScrub" min="0" max="' + l.durationSec + '" value="' + Math.floor(state.audioSec) + '" style="flex:1; accent-color:var(--accent);" />' +
+                '<span class="kicker tabular-nums">' + formatSec(state.audioSec) + ' / ' + escapeHtml(l.duration) + '</span>' +
+              '</div>' +
+              '<div class="row-wrap">' +
+                '<button type="button" class="btn-secondary sm tabular-nums" id="audioSpeedBtn">' + state.audioSpeed + 'x</button>' +
+                '<a class="btn-secondary sm" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">الأرشيف الكامل ' + iconExternal() + '</a>' +
+                '<button type="button" class="btn-secondary sm" id="audioCloseBtn">إغلاق</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderModal() {
+        const mount = document.getElementById('modalMount');
+        if (state.modalPlatform) {
+          const p = state.modalPlatform;
+          const isSaved = state.saved.platforms.indexOf(p.id) >= 0;
+          mount.innerHTML =
+            '<div class="modal-backdrop" id="modalBackdrop">' +
+              '<div class="modal-panel">' +
+                '<div style="position:relative; height:170px; background:#1c1917;">' +
+                  '<img src="./public/images/manuscript-desk.jpg" alt="' + escapeHtml(p.name) + '" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />' +
+                  '<button type="button" class="btn-secondary sm" id="closeModalBtn" style="position:absolute; left:14px; top:14px;">إغلاق</button>' +
+                '</div>' +
+                '<div style="padding:24px;">' +
+                  '<p class="kicker">' + escapeHtml(p.category) + ' · ' + escapeHtml(p.institution) + '</p>' +
+                  '<h2 class="section-title" style="margin-top:6px;">' + escapeHtml(p.name) + '</h2>' +
+                  '<p class="item-desc">' + escapeHtml(p.description) + '</p>' +
+                  '<p class="kicker" style="margin-top:14px;">المحتوى: ' + escapeHtml(p.bookCount) + ' · الصيغة: ' + escapeHtml(p.format) + ' · اللغات: ' + escapeHtml(p.languages.join('، ')) + '</p>' +
+                  '<div class="row-wrap" style="margin-top:22px;">' +
+                    '<a class="btn-primary" style="flex:1;" href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener noreferrer">زيارة المنصة الرسمية ' + iconExternal() + '</a>' +
+                    '<button type="button" class="btn-secondary" data-save-platform="' + escapeHtml(p.id) + '">' + (isSaved ? 'محفوظة' : 'حفظ المنصة') + '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+        if (state.modalVideo) {
+          const l = state.modalVideo.lecture;
+          mount.innerHTML =
+            '<div class="modal-backdrop" id="modalBackdrop">' +
+              '<div class="modal-panel">' +
+                '<div class="video-thumb">' +
+                  '<img src="./public/images/lecture-hall.jpg" alt="' + escapeHtml(l.title) + '" referrerpolicy="no-referrer" />' +
+                  '<div class="video-scrim">' +
+                    '<div><p style="font-size:0.78rem;">' + escapeHtml(state.modalVideo.scholarName) + ' · ' + escapeHtml(l.series) + '</p><h2 class="font-display" style="font-size:1.5rem; margin-top:4px;">' + escapeHtml(l.title) + '</h2></div>' +
+                    '<button type="button" class="btn-secondary sm" id="closeModalBtn">إغلاق</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="padding:24px;">' +
+                  '<p class="kicker">' + escapeHtml(l.topic) + ' · ' + escapeHtml(l.era) + ' · <span class="tabular-nums">' + escapeHtml(l.duration) + '</span></p>' +
+                  '<p class="item-desc">' + escapeHtml(l.summary) + '</p>' +
+                  '<div class="chapters-grid" style="margin-top:16px;">' +
+                    l.keyPoints.map(function (kp) {
+                      return '<div class="chapter-item"><span>' + escapeHtml(kp.label) + '</span><span class="tabular-nums">' + escapeHtml(kp.time) + '</span></div>';
+                    }).join('') +
+                  '</div>' +
+                  '<div class="row-wrap" style="margin-top:22px;">' +
+                    '<a class="btn-primary" href="' + escapeHtml(l.youtubeSearchUrl) + '" target="_blank" rel="noopener noreferrer">مشاهدة الفيديو الكامل على يوتيوب ' + iconExternal() + '</a>' +
+                    '<a class="btn-secondary" href="' + escapeHtml(l.archiveUrl) + '" target="_blank" rel="noopener noreferrer">الأرشيف الرسمي ' + iconExternal() + '</a>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+        mount.innerHTML = '';
+      }
+
+      function render() {
+        const root = document.getElementById('appRoot');
+        const activeScholar = state.scholarId ? SCHOLARS.find(function (s) { return s.id === state.scholarId; }) : null;
+
+        if (activeScholar) {
+          root.innerHTML = renderScholarDetail(activeScholar);
+        } else if (state.view === 'platforms') {
+          root.innerHTML = renderPlatformsView();
+        } else if (state.view === 'scholars') {
+          root.innerHTML = renderScholarsView();
+        } else if (state.view === 'saved') {
+          root.innerHTML = renderSavedView();
+        } else {
+          root.innerHTML = renderHome();
+        }
+
+        document.getElementById('navSavedBtn').textContent = 'المحفوظات (' + savedTotal() + ')';
+        document.querySelectorAll('[data-nav]').forEach(function (btn) {
+          const target = btn.getAttribute('data-nav');
+          const isActive = activeScholar ? target === 'scholars' : target === state.view;
+          if (btn.classList.contains('nav-link') || btn.classList.contains('bottom-tab')) {
+            btn.classList.toggle('active', isActive);
+          }
+        });
+
+        const platInput = document.getElementById('platformSearchInput');
+        if (platInput) {
+          platInput.addEventListener('input', function (e) {
+            state.platformQuery = e.target.value;
+            render();
+            const el = document.getElementById('platformSearchInput');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+
+        const schInput = document.getElementById('scholarSearchInput');
+        if (schInput) {
+          schInput.addEventListener('input', function (e) {
+            state.scholarQuery = e.target.value;
+            render();
+            const el = document.getElementById('scholarSearchInput');
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+
+        renderAudioBar();
+        renderModal();
+      }
+
+      document.addEventListener('click', function (e) {
+        const t = e.target.closest('button, a');
+        if (!t) {
+          if (e.target.id === 'modalBackdrop') { state.modalPlatform = null; state.modalVideo = null; renderModal(); }
+          return;
+        }
+        if (t.id === 'brandBtn') { navigate('home'); return; }
+        if (t.id === 'themeToggleBtn') { toggleTheme(); return; }
+        if (t.id === 'resetPlatBtn') { state.platformQuery = ''; state.platformCategory = 'الكل'; render(); return; }
+        if (t.id === 'resetSchBtn') { state.scholarQuery = ''; state.scholarSpecialty = 'الكل'; render(); return; }
+        if (t.id === 'closeModalBtn') { state.modalPlatform = null; state.modalVideo = null; renderModal(); return; }
+        if (t.id === 'audioPlayPauseBtn') { state.audioPlaying = !state.audioPlaying; renderAudioBar(); return; }
+        if (t.id === 'audioSpeedBtn') { state.audioSpeed = state.audioSpeed === 1 ? 1.25 : state.audioSpeed === 1.25 ? 1.5 : 1; renderAudioBar(); return; }
+        if (t.id === 'audioCloseBtn') { if (state.audioTimer) clearInterval(state.audioTimer); state.activeAudio = null; state.audioPlaying = false; render(); return; }
+
+        const nav = t.getAttribute('data-nav');
+        if (nav) { navigate(nav); return; }
+
+        const openSch = t.getAttribute('data-open-scholar');
+        if (openSch) { navigate('scholars', openSch); return; }
+
+        const platCat = t.getAttribute('data-plat-cat');
+        if (platCat) { state.platformCategory = platCat; render(); return; }
+
+        const schSpec = t.getAttribute('data-sch-spec');
+        if (schSpec) { state.scholarSpecialty = schSpec; render(); return; }
+
+        const schTab = t.getAttribute('data-sch-tab');
+        if (schTab) { state.scholarTab = schTab; render(); return; }
+
+        const expLec = t.getAttribute('data-expand-lec');
+        if (expLec) { state.expandedLectureId = state.expandedLectureId === expLec ? null : expLec; render(); return; }
+
+        const savePlat = t.getAttribute('data-save-platform');
+        if (savePlat) { toggleSaved('platforms', savePlat); return; }
+
+        const saveSch = t.getAttribute('data-save-scholar');
+        if (saveSch) { toggleSaved('scholars', saveSch); return; }
+
+        const saveLec = t.getAttribute('data-save-lec');
+        if (saveLec) { toggleSaved('lectures', saveLec); return; }
+
+        const platDet = t.getAttribute('data-platform-detail');
+        if (platDet) { state.modalPlatform = BOOK_PLATFORMS.find(function (p) { return p.id === platDet; }) || null; renderModal(); return; }
+
+        const playAud = t.getAttribute('data-play-audio');
+        if (playAud && state.scholarId) {
+          const sc = SCHOLARS.find(function (s) { return s.id === state.scholarId; });
+          const lec = sc && sc.audioLectures.find(function (l) { return l.id === playAud; });
+          if (lec) { startAudio(lec, sc.name); render(); }
+          return;
+        }
+
+        const openVid = t.getAttribute('data-open-video');
+        if (openVid && state.scholarId) {
+          const sc = SCHOLARS.find(function (s) { return s.id === state.scholarId; });
+          const lec = sc && sc.videoLectures.find(function (l) { return l.id === openVid; });
+          if (lec) { state.modalVideo = { lecture: lec, scholarName: sc.name }; renderModal(); }
+          return;
+        }
+
+        const savedPlay = t.getAttribute('data-saved-play');
+        if (savedPlay) {
+          const parts = savedPlay.split('|');
+          const sc = SCHOLARS.find(function (s) { return s.id === parts[0]; });
+          const lec = sc && sc.audioLectures.concat(sc.videoLectures).find(function (l) { return l.id === parts[1]; });
+          if (lec) {
+            if (lec.type === 'audio') startAudio(lec, sc.name);
+            else { state.modalVideo = { lecture: lec, scholarName: sc.name }; renderModal(); }
+          }
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'audioScrub') {
+          state.audioSec = Number(e.target.value);
+          renderAudioBar();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

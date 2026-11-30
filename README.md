@@ -21,7 +21,8 @@ npm run dev
 npm run build
 ```
 
-### خطوات الرفع على GitHub
+### خطوات الرفع على GitHub والنشر عبر GitHub Pages
+يحتوي جذر المستودع مباشرة على ملف `index.html` (إلى جانب مشروع Next.js الكامل)، مما يتيح لك تشغيل الموقع مباشرة عبر **GitHub Pages**:
 ```bash
 git init
 git add .
@@ -30,4 +31,4 @@ git branch -M main
 git remote add origin https://github.com/USERNAME/REPO_NAME.git
 git push -u origin main
 ```
-يمكن نشر المشروع مباشرة على **Vercel** أو **Netlify** أو أي خادم يدعم **Next.js**.
+بعد الرفع: افتح **Settings → Pages** في المستودع، واختر **Branch: main** والمجلد **/(root)** ليتم نشر الموقع مباشرة من `index.html` في الصفحة الرئيسية للمستودع. كما يمكنك نشر نسخة Next.js الكاملة على **Vercel** أو **Netlify**.
