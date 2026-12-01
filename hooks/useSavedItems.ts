@@ -6,6 +6,7 @@ interface SavedData {
   platforms: string[];
   lectures: string[];
   scholars: string[];
+  hawza: string[];
 }
 
 const STORAGE_KEY = 'mishkat-turath-saved-v1';
@@ -14,6 +15,7 @@ const DEFAULT_DATA: SavedData = {
   platforms: [],
   lectures: [],
   scholars: [],
+  hawza: [],
 };
 
 let cachedRaw: string | null = null;
@@ -54,6 +56,7 @@ function getSnapshot(): SavedData {
       platforms: Array.isArray(parsed.platforms) ? parsed.platforms : [],
       lectures: Array.isArray(parsed.lectures) ? parsed.lectures : [],
       scholars: Array.isArray(parsed.scholars) ? parsed.scholars : [],
+      hawza: Array.isArray(parsed.hawza) ? parsed.hawza : [],
     };
     return cachedParsed;
   } catch {
@@ -116,11 +119,28 @@ export function useSavedItems() {
     [persist]
   );
 
+  const toggleHawza = useCallback(
+    (id: string) => {
+      const current = getSnapshot();
+      const exists = current.hawza.includes(id);
+      const hawza = exists
+        ? current.hawza.filter((item) => item !== id)
+        : [...current.hawza, id];
+      persist({ ...current, hawza });
+    },
+    [persist]
+  );
+
   return {
     saved,
     togglePlatform,
     toggleLecture,
     toggleScholar,
-    totalCount: saved.platforms.length + saved.lectures.length + saved.scholars.length,
+    toggleHawza,
+    totalCount:
+      saved.platforms.length +
+      saved.lectures.length +
+      saved.scholars.length +
+      saved.hawza.length,
   };
 }

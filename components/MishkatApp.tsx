@@ -5,8 +5,10 @@ import {
   ArrowLeft,
   Bookmark,
   BookOpen,
+  Download,
   ExternalLink,
   Globe,
+  GraduationCap,
   Headphones,
   Home,
   Instagram,
@@ -25,6 +27,12 @@ import {
   type PlatformCategory,
 } from '@/data/platforms';
 import {
+  HAWZA_COURSES,
+  HAWZA_STAGES,
+  type HawzaCourse,
+  type HawzaStage,
+} from '@/data/hawza';
+import {
   SCHOLARS,
   SCHOLAR_REGIONS,
   SCHOLAR_SPECIALTIES,
@@ -35,6 +43,7 @@ import {
 } from '@/data/scholars';
 import { useSavedItems } from '@/hooks/useSavedItems';
 import { AudioPlayerBar } from './AudioPlayerBar';
+import { HawzaSection } from './HawzaSection';
 import { OfflineIndicator } from './OfflineIndicator';
 import { PlatformDetailModal } from './PlatformDetailModal';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -42,16 +51,19 @@ import { ResilientImage } from './ResilientImage';
 import { ScholarSection } from './ScholarSection';
 import { VideoLectureModal } from './VideoLectureModal';
 
-type AppView = 'home' | 'platforms' | 'scholars' | 'saved';
+type AppView = 'home' | 'platforms' | 'scholars' | 'hawza' | 'saved';
 
 export const MishkatApp: React.FC = () => {
   const [view, setView] = useState<AppView>('home');
   const [selectedScholarId, setSelectedScholarId] = useState<string | null>(null);
+  const [selectedHawzaId, setSelectedHawzaId] = useState<string | null>(null);
   const [platformCategory, setPlatformCategory] = useState<PlatformCategory>('الكل');
   const [platformQuery, setPlatformQuery] = useState('');
   const [scholarRegion, setScholarRegion] = useState<ScholarRegion>('الكل');
   const [scholarSpecialty, setScholarSpecialty] = useState<ScholarSpecialty>('الكل');
   const [scholarQuery, setScholarQuery] = useState('');
+  const [hawzaStage, setHawzaStage] = useState<HawzaStage>('الكل');
+  const [hawzaQuery, setHawzaQuery] = useState('');
   const [isDark, setIsDark] = useState(false);
 
   const [detailPlatform, setDetailPlatform] = useState<BookPlatform | null>(null);
@@ -69,6 +81,7 @@ export const MishkatApp: React.FC = () => {
     togglePlatform,
     toggleLecture,
     toggleScholar,
+    toggleHawza,
     totalCount: savedTotal,
   } = useSavedItems();
 
@@ -82,13 +95,17 @@ export const MishkatApp: React.FC = () => {
         }
         const params = new URLSearchParams(window.location.search);
         const scholarParam = params.get('scholar');
+        const hawzaParam = params.get('hawza');
         const viewParam = params.get('view') as AppView | null;
         if (scholarParam && SCHOLARS.some((s) => s.id === scholarParam)) {
           setSelectedScholarId(scholarParam);
           setView('scholars');
+        } else if (hawzaParam && HAWZA_COURSES.some((c) => c.id === hawzaParam)) {
+          setSelectedHawzaId(hawzaParam);
+          setView('hawza');
         } else if (
           viewParam &&
-          ['home', 'platforms', 'scholars', 'saved'].includes(viewParam)
+          ['home', 'platforms', 'scholars', 'hawza', 'saved'].includes(viewParam)
         ) {
           setView(viewParam);
         }
@@ -111,16 +128,24 @@ export const MishkatApp: React.FC = () => {
     }
   };
 
-  const navigateTo = (nextView: AppView, scholarId: string | null = null) => {
+  const navigateTo = (
+    nextView: AppView,
+    scholarId: string | null = null,
+    hawzaId: string | null = null
+  ) => {
     setView(nextView);
     setSelectedScholarId(scholarId);
+    setSelectedHawzaId(hawzaId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('scholar');
+      url.searchParams.delete('hawza');
       url.searchParams.delete('view');
       if (scholarId) {
         url.searchParams.set('scholar', scholarId);
+      } else if (hawzaId) {
+        url.searchParams.set('hawza', hawzaId);
       } else if (nextView !== 'home') {
         url.searchParams.set('view', nextView);
       }
@@ -133,6 +158,11 @@ export const MishkatApp: React.FC = () => {
   const selectedScholar = useMemo(
     () => SCHOLARS.find((s) => s.id === selectedScholarId) ?? null,
     [selectedScholarId]
+  );
+
+  const selectedHawza = useMemo(
+    () => HAWZA_COURSES.find((c) => c.id === selectedHawzaId) ?? null,
+    [selectedHawzaId]
   );
 
   const filteredPlatforms = useMemo(() => {
@@ -170,6 +200,26 @@ export const MishkatApp: React.FC = () => {
     });
   }, [scholarRegion, scholarSpecialty, scholarQuery]);
 
+  const filteredHawzaCourses = useMemo(() => {
+    const q = hawzaQuery.trim().toLowerCase();
+    return HAWZA_COURSES.filter((c) => {
+      const matchesStage = hawzaStage === 'الكل' || c.stage === hawzaStage;
+      const matchesQuery =
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.author.toLowerCase().includes(q) ||
+        c.subject.toLowerCase().includes(q) ||
+        c.stage.toLowerCase().includes(q) ||
+        c.shortDesc.toLowerCase().includes(q) ||
+        c.teachers.some(
+          (t) =>
+            t.name.toLowerCase().includes(q) ||
+            t.seriesTitle.toLowerCase().includes(q)
+        );
+      return matchesStage && matchesQuery;
+    });
+  }, [hawzaStage, hawzaQuery]);
+
   const savedPlatformsList = useMemo(
     () => BOOK_PLATFORMS.filter((p) => saved.platforms.includes(p.id)),
     [saved.platforms]
@@ -178,6 +228,11 @@ export const MishkatApp: React.FC = () => {
   const savedScholarsList = useMemo(
     () => SCHOLARS.filter((s) => saved.scholars.includes(s.id)),
     [saved.scholars]
+  );
+
+  const savedHawzaList = useMemo(
+    () => HAWZA_COURSES.filter((c) => saved.hawza.includes(c.id)),
+    [saved.hawza]
   );
 
   const savedLecturesList = useMemo(() => {
@@ -191,6 +246,81 @@ export const MishkatApp: React.FC = () => {
     }
     return list;
   }, [saved.lectures]);
+
+  const renderHawzaCard = (course: HawzaCourse) => {
+    const isSaved = saved.hawza.includes(course.id);
+    const totalLessons = course.teachers.reduce(
+      (acc, t) => acc + t.lessons.length,
+      0
+    );
+    return (
+      <article
+        key={course.id}
+        className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+      >
+        <div>
+          <div className="min-h-[76px]">
+            <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+              {course.stage} · {course.subject} ·{' '}
+              <span className="tabular-nums">{course.teachers.length} أساتذة</span>
+            </p>
+            <h3 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+              {course.title}
+            </h3>
+            <p className="mt-1 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+              {course.author}
+            </p>
+          </div>
+          <p className="mt-3 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+            {course.shortDesc}
+          </p>
+          <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+            <p className="truncate">
+              الأساتذة: {course.teachers.map((t) => t.name).join(' · ')}
+            </p>
+            <p className="truncate tabular-nums">
+              {totalLessons} درساً صوتياً · تصفح الكتاب + تحميل PDF داخل الدرس
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+          <div className="flex flex-1 items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigateTo('hawza', null, course.id)}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
+            >
+              <span>دخول الدرس والكتاب</span>
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <a
+              href={course.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap shrink-0"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>PDF</span>
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={() => toggleHawza(course.id)}
+            aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المقرر الحوزوي'}
+            className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+              isSaved
+                ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
+                : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+            }`}
+          >
+            <Bookmark className="h-4 w-4" />
+          </button>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#F8F6F1] text-stone-900 transition-colors dark:bg-[#0E1311] dark:text-stone-100">
@@ -206,7 +336,7 @@ export const MishkatApp: React.FC = () => {
             مشكاة النور
           </button>
 
-          {/* Zone 2: 4 Clean Single-Line Nav Links */}
+          {/* Zone 2: Clean Single-Line Nav Links */}
           <nav
             className="hidden items-center gap-6 text-sm font-medium md:flex"
             aria-label="التنقل الرئيسي"
@@ -215,7 +345,7 @@ export const MishkatApp: React.FC = () => {
               type="button"
               onClick={() => navigateTo('home')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'home' && !selectedScholar
+                view === 'home' && !selectedScholar && !selectedHawza
                   ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
                   : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
               }`}
@@ -246,6 +376,17 @@ export const MishkatApp: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => navigateTo('hawza')}
+              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
+                view === 'hawza' || selectedHawza
+                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
+              }`}
+            >
+              دروس الحوزة
+            </button>
+            <button
+              type="button"
               onClick={() => navigateTo('saved')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
                 view === 'saved'
@@ -271,8 +412,16 @@ export const MishkatApp: React.FC = () => {
       </header>
 
       <main>
-        {/* Dedicated Scholar View */}
-        {selectedScholar ? (
+        {/* Dedicated Hawza Course & Book Study Desk */}
+        {selectedHawza ? (
+          <HawzaSection
+            key={selectedHawza.id}
+            course={selectedHawza}
+            isSaved={saved.hawza.includes(selectedHawza.id)}
+            onBack={() => navigateTo('hawza')}
+            onToggleSave={toggleHawza}
+          />
+        ) : selectedScholar ? (
           <ScholarSection
             scholar={selectedScholar}
             savedScholarIds={saved.scholars}
@@ -316,6 +465,14 @@ export const MishkatApp: React.FC = () => {
                     >
                       <Users className="h-4 w-4" />
                       <span>تصفح أقسام العلماء والمحاضرين</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('hawza')}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-emerald-800/30 bg-emerald-50 px-5 py-2.5 text-sm font-medium text-emerald-950 transition-colors hover:bg-emerald-100 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-950/70 whitespace-nowrap"
+                    >
+                      <GraduationCap className="h-4 w-4" />
+                      <span>دروس الحوزة العلمية</span>
                     </button>
                     <button
                       type="button"
@@ -384,11 +541,11 @@ export const MishkatApp: React.FC = () => {
                 </p>
               </div>
               <div className="p-5">
-                <p className="font-display text-2xl font-bold text-emerald-950 dark:text-emerald-300">
-                  صوتي ومرئي
+                <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
+                  {HAWZA_COURSES.length} مقرراً
                 </p>
                 <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-                  محاضرات مصنفة مع الفهارس والأرشيف
+                  دروس الحوزة من المقدمات إلى البحث الخارج مع PDF
                 </p>
               </div>
               <div className="p-5">
@@ -617,6 +774,40 @@ export const MishkatApp: React.FC = () => {
                       </article>
                     );
                   })}
+              </div>
+            </section>
+
+            {/* Section 03: Hawza Curriculum Preview */}
+            <section className="mt-14">
+              <div className="flex flex-col gap-3 border-b border-stone-200 pb-4 dark:border-stone-800 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                    ٠٣ · الدراسة الحوزوية المتدرجة (من المقدمات إلى البحث الخارج)
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-50 sm:text-3xl">
+                    دروس الحوزة العلمية — قراءة الكتاب والاستماع في آنٍ واحد
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('hawza')}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-emerald-900 hover:underline dark:text-emerald-400 whitespace-nowrap"
+                >
+                  <span>عرض المنهج الحوزوي كاملاً ({HAWZA_COURSES.length})</span>
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                {[
+                  'mantiq-almuzaffar',
+                  'lumah-aldimashqiyyah',
+                  'makasib-alansari',
+                  'kharij-alusul',
+                ]
+                  .map((id) => HAWZA_COURSES.find((c) => c.id === id))
+                  .filter((c): c is HawzaCourse => Boolean(c))
+                  .map(renderHawzaCard)}
               </div>
             </section>
           </div>
@@ -973,6 +1164,118 @@ export const MishkatApp: React.FC = () => {
               </div>
             )}
           </div>
+        ) : view === 'hawza' ? (
+          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
+            <div className="border-b border-stone-200 pb-6 dark:border-stone-800">
+              <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                المنهج الحوزوي المتدرج · المقدمات · السطوح الوسطى · السطوح العليا · البحث الخارج
+              </p>
+              <h1 className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-stone-50 sm:text-4xl">
+                دروس الحوزة العلمية
+              </h1>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-stone-600 dark:text-stone-300 sm:text-base">
+                مقررات الحوزة مرتبة حسب المراحل الدراسية؛ لكل كتاب عدة أساتذة، مع رابط
+                تحميل الكتاب بصيغة PDF ومتصفح مدمج يتيح القراءة والاستماع في الوقت نفسه.
+              </p>
+            </div>
+
+            {/* Search & Stage Filter */}
+            <div className="mt-6 flex flex-col gap-4">
+              <div className="relative max-w-lg">
+                <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={hawzaQuery}
+                  onChange={(e) => setHawzaQuery(e.target.value)}
+                  placeholder="ابحث باسم الكتاب، الأستاذ، المؤلف، أو المرحلة الحوزوية..."
+                  aria-label="البحث في دروس الحوزة العلمية"
+                  className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+                />
+                {hawzaQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setHawzaQuery('')}
+                    aria-label="مسح البحث"
+                    className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-stone-400 hover:text-stone-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 rounded-xl bg-stone-200/70 p-1 dark:bg-stone-900">
+                {HAWZA_STAGES.map((stage) => (
+                  <button
+                    key={stage}
+                    type="button"
+                    onClick={() => setHawzaStage(stage)}
+                    className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      hawzaStage === stage
+                        ? 'bg-emerald-900 text-white shadow-sm dark:bg-emerald-700'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                    }`}
+                  >
+                    {stage === 'الكل' ? 'جميع المراحل الحوزوية' : stage}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredHawzaCourses.length === 0 ? (
+              <div className="mt-10 rounded-2xl border border-stone-200 bg-white p-10 text-center dark:border-stone-800 dark:bg-stone-900">
+                <p className="font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                  لم يُعثر على مقرر حوزوي مطابق لبحثك
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHawzaQuery('');
+                    setHawzaStage('الكل');
+                  }}
+                  className="mt-4 min-h-[44px] rounded-xl bg-emerald-900 px-5 py-2 text-sm font-medium text-white"
+                >
+                  عرض جميع المقررات
+                </button>
+              </div>
+            ) : hawzaStage === 'الكل' && !hawzaQuery.trim() ? (
+              <div className="mt-8 space-y-10">
+                {(
+                  [
+                    'المقدمات',
+                    'السطوح الوسطى',
+                    'السطوح العليا',
+                    'البحث الخارج',
+                  ] as const
+                ).map((stageName, sIdx) => {
+                  const stageList = filteredHawzaCourses.filter(
+                    (c) => c.stage === stageName
+                  );
+                  if (stageList.length === 0) return null;
+                  return (
+                    <section key={stageName}>
+                      <div className="flex items-end justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
+                        <div>
+                          <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                            المرحلة {sIdx + 1} · {stageList.length} مقررات
+                          </p>
+                          <h2 className="mt-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-50">
+                            {stageName}
+                          </h2>
+                        </div>
+                      </div>
+                      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+                        {stageList.map(renderHawzaCard)}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                {filteredHawzaCourses.map(renderHawzaCard)}
+              </div>
+            )}
+          </div>
         ) : (
           /* Saved / Bookmarks View */
           <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
@@ -1121,6 +1424,48 @@ export const MishkatApp: React.FC = () => {
                   </section>
                 )}
 
+                {savedHawzaList.length > 0 && (
+                  <section>
+                    <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
+                      المقررات الحوزوية المحفوظة ({savedHawzaList.length})
+                    </h2>
+                    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {savedHawzaList.map((course) => (
+                        <div
+                          key={course.id}
+                          className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs text-stone-500 dark:text-stone-400">
+                              {course.stage} · {course.subject}
+                            </p>
+                            <h3 className="truncate font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                              {course.title}
+                            </h3>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => navigateTo('hawza', null, course.id)}
+                              className="min-h-[40px] rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white"
+                            >
+                              دخول الدرس
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleHawza(course.id)}
+                              aria-label="إزالة المقرر"
+                              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-200 text-stone-500 hover:bg-stone-100 dark:border-stone-700"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
                 {savedLecturesList.length > 0 && (
                   <section>
                     <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
@@ -1208,6 +1553,13 @@ export const MishkatApp: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => navigateTo('hawza')}
+              className="hover:text-stone-900 dark:hover:text-stone-200"
+            >
+              دروس الحوزة
+            </button>
+            <button
+              type="button"
               onClick={() => navigateTo('saved')}
               className="hover:text-stone-900 dark:hover:text-stone-200"
             >
@@ -1219,14 +1571,14 @@ export const MishkatApp: React.FC = () => {
 
       {/* Mobile Bottom Tab Bar (Thumb Zone) */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-4 items-center border-t border-stone-200 bg-white/95 backdrop-blur-md pb-safe dark:border-stone-800 dark:bg-stone-950/95 md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid h-16 grid-cols-5 items-center border-t border-stone-200 bg-white/95 backdrop-blur-md pb-safe dark:border-stone-800 dark:bg-stone-950/95 md:hidden"
         aria-label="شريط التنقل للهواتف"
       >
         <button
           type="button"
           onClick={() => navigateTo('home')}
           className={`flex h-full flex-col items-center justify-center gap-1 ${
-            view === 'home' && !selectedScholar
+            view === 'home' && !selectedScholar && !selectedHawza
               ? 'text-emerald-900 dark:text-emerald-400'
               : 'text-stone-500 dark:text-stone-400'
           }`}
@@ -1259,6 +1611,19 @@ export const MishkatApp: React.FC = () => {
         >
           <Users className="h-5 w-5" />
           <span className="text-[11px] font-medium whitespace-nowrap">المحاضرون</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateTo('hawza')}
+          className={`flex h-full flex-col items-center justify-center gap-1 ${
+            view === 'hawza' || selectedHawza
+              ? 'text-emerald-900 dark:text-emerald-400'
+              : 'text-stone-500 dark:text-stone-400'
+          }`}
+        >
+          <GraduationCap className="h-5 w-5" />
+          <span className="text-[11px] font-medium whitespace-nowrap">الحوزة</span>
         </button>
 
         <button
