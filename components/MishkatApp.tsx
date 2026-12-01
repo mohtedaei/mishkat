@@ -422,29 +422,36 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                 {BOOK_PLATFORMS.filter((p) => p.featured).map((platform) => (
                   <article
                     key={platform.id}
-                    className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                    className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                   >
                     <div>
-                      <p className="truncate text-xs text-stone-500 dark:text-stone-400">
-                        {platform.category} ·{' '}
-                        <span className="tabular-nums">{platform.bookCount}</span>
-                      </p>
-                      <h3 className="mt-1.5 line-clamp-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
-                        {platform.name}
-                      </h3>
-                      <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                        {platform.institution}
-                      </p>
-                      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                      <div className="min-h-[76px]">
+                        <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                          {platform.category} ·{' '}
+                          <span className="tabular-nums">{platform.bookCount}</span>
+                        </p>
+                        <h3 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                          {platform.name}
+                        </h3>
+                        <p className="mt-1 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                          {platform.institution}
+                        </p>
+                      </div>
+                      <p className="mt-3 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                         {platform.description}
                       </p>
-                      <p className="mt-3 truncate text-xs text-stone-500 dark:text-stone-400">
-                        {platform.highlights.join(' · ')}
-                      </p>
+                      <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+                        <p className="truncate">
+                          {platform.highlights.join(' · ')}
+                        </p>
+                        <p className="truncate tabular-nums">
+                          {platform.format} · {platform.languages.join('، ')}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
@@ -470,7 +477,7 @@ export const MishkatApp: React.FC = () => {
                         type="button"
                         onClick={() => togglePlatform(platform.id)}
                         aria-label="حفظ المنصة"
-                        className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition-colors ${
+                        className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
                           saved.platforms.includes(platform.id)
                             ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
                             : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
@@ -505,7 +512,7 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                 {[
                   'ahmed-alwaeli',
                   'isa-qassim',
@@ -521,10 +528,10 @@ export const MishkatApp: React.FC = () => {
                     return (
                       <article
                         key={scholar.id}
-                        className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                        className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                       >
                         <div>
-                          <div className="flex items-start gap-3">
+                          <div className="flex min-h-[76px] items-start gap-3.5">
                             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                               <ResilientImage
                                 src={scholar.photo}
@@ -537,32 +544,32 @@ export const MishkatApp: React.FC = () => {
                               <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                                 {scholar.specialty} · {scholar.city}
                               </p>
-                              <h3 className="mt-1 line-clamp-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                              <h3 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
                                 {scholar.name}
                               </h3>
-                              <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                                {scholar.honorific}
+                              <p className="mt-1 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                                {scholar.honorific} · {scholar.eraLabel}
                               </p>
                             </div>
                           </div>
 
-                          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                          <p className="mt-3 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                             {scholar.shortBio}
                           </p>
 
-                          <div className="mt-3 space-y-1 text-xs text-stone-500 dark:text-stone-400">
-                            <div className="flex items-center gap-2">
+                          <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+                            <div className="flex min-w-0 items-center gap-2">
                               <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                               <a
                                 href={scholar.websiteUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 dir="ltr"
-                                className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
                               >
                                 {scholar.websiteLabel}
                               </a>
-                              <span aria-hidden="true">·</span>
+                              <span aria-hidden="true" className="shrink-0">·</span>
                               <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                               {scholar.instagramUrl ? (
                                 <a
@@ -570,12 +577,12 @@ export const MishkatApp: React.FC = () => {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   dir="ltr"
-                                  className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                  className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
                                 >
                                   {scholar.instagramLabel}
                                 </a>
                               ) : (
-                                <span className="truncate">{scholar.instagramLabel}</span>
+                                <span className="min-w-0 truncate">{scholar.instagramLabel}</span>
                               )}
                             </div>
                             <p className="truncate tabular-nums">
@@ -590,7 +597,7 @@ export const MishkatApp: React.FC = () => {
                             onClick={() => navigateTo('scholars', scholar.id)}
                             className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
                           >
-                            <span>دخول قسم المحاضر</span>
+                            <span>دخول قسم الصوتيات والمرئيات</span>
                             <ArrowLeft className="h-4 w-4" />
                           </button>
 
@@ -702,31 +709,38 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                 {filteredPlatforms.map((platform) => {
                   const isSaved = saved.platforms.includes(platform.id);
                   return (
                     <article
                       key={platform.id}
-                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div>
-                        <p className="truncate text-xs text-stone-500 dark:text-stone-400">
-                          {platform.category} ·{' '}
-                          <span className="tabular-nums">{platform.bookCount}</span>
-                        </p>
-                        <h2 className="mt-1.5 line-clamp-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
-                          {platform.name}
-                        </h2>
-                        <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                          {platform.institution}
-                        </p>
-                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        <div className="min-h-[76px]">
+                          <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                            {platform.category} ·{' '}
+                            <span className="tabular-nums">{platform.bookCount}</span>
+                          </p>
+                          <h2 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                            {platform.name}
+                          </h2>
+                          <p className="mt-1 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                            {platform.institution}
+                          </p>
+                        </div>
+                        <p className="mt-3 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                           {platform.description}
                         </p>
-                        <p className="mt-3 truncate text-xs text-stone-500 dark:text-stone-400">
-                          {platform.highlights.join(' · ')}
-                        </p>
+                        <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+                          <p className="truncate">
+                            {platform.highlights.join(' · ')}
+                          </p>
+                          <p className="truncate tabular-nums">
+                            {platform.format} · {platform.languages.join('، ')}
+                          </p>
+                        </div>
                       </div>
 
                       <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
@@ -753,7 +767,7 @@ export const MishkatApp: React.FC = () => {
                           type="button"
                           onClick={() => togglePlatform(platform.id)}
                           aria-label={isSaved ? 'إزالة من المحفوظات' : 'حفظ المنصة'}
-                          className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition-colors ${
+                          className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
                             isSaved
                               ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
                               : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
@@ -861,16 +875,16 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                 {filteredScholars.map((scholar) => {
                   const isSaved = saved.scholars.includes(scholar.id);
                   return (
                     <article
                       key={scholar.id}
-                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div>
-                        <div className="flex items-start gap-3">
+                        <div className="flex min-h-[76px] items-start gap-3.5">
                           <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                             <ResilientImage
                               src={scholar.photo}
@@ -883,32 +897,32 @@ export const MishkatApp: React.FC = () => {
                             <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                               {scholar.specialty} · {scholar.city}
                             </p>
-                            <h2 className="mt-1 line-clamp-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                            <h2 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
                               {scholar.name}
                             </h2>
-                            <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                            <p className="mt-1 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
                               {scholar.honorific} · {scholar.eraLabel}
                             </p>
                           </div>
                         </div>
 
-                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        <p className="mt-3 line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                           {scholar.shortBio}
                         </p>
 
-                        <div className="mt-3 space-y-1 text-xs text-stone-500 dark:text-stone-400">
-                          <div className="flex items-center gap-2">
+                        <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
+                          <div className="flex min-w-0 items-center gap-2">
                             <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                             <a
                               href={scholar.websiteUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               dir="ltr"
-                              className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                              className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
                             >
                               {scholar.websiteLabel}
                             </a>
-                            <span aria-hidden="true">·</span>
+                            <span aria-hidden="true" className="shrink-0">·</span>
                             <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                             {scholar.instagramUrl ? (
                               <a
@@ -916,12 +930,12 @@ export const MishkatApp: React.FC = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 dir="ltr"
-                                className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
                               >
                                 {scholar.instagramLabel}
                               </a>
                             ) : (
-                              <span className="truncate">{scholar.instagramLabel}</span>
+                              <span className="min-w-0 truncate">{scholar.instagramLabel}</span>
                             )}
                           </div>
                           <p className="truncate tabular-nums">
@@ -936,7 +950,7 @@ export const MishkatApp: React.FC = () => {
                           onClick={() => navigateTo('scholars', scholar.id)}
                           className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
                         >
-                          <span>فتح قسم الصوتيات والمرئيات</span>
+                          <span>دخول قسم الصوتيات والمرئيات</span>
                           <ArrowLeft className="h-4 w-4" />
                         </button>
 
