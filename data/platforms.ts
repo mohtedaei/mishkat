@@ -96,7 +96,7 @@ export const BOOK_PLATFORMS: BookPlatform[] = [
     bookCount: '+12,000 كتاب',
     format: 'PDF وتصفح مباشر',
     languages: ['العربية'],
-    featured: false,
+    featured: true,
   },
   {
     id: 'aqaed',
@@ -110,7 +110,7 @@ export const BOOK_PLATFORMS: BookPlatform[] = [
     bookCount: '+3,200 كتاب وبحث',
     format: 'نصي و PDF',
     languages: ['العربية', 'الإنجليزية', 'الفارسية'],
-    featured: false,
+    featured: true,
   },
   {
     id: 'alseraj',

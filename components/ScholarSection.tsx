@@ -12,6 +12,7 @@ import {
   Headphones,
   Instagram,
   Play,
+  Search,
   Video,
 } from 'lucide-react';
 import type { Scholar, ScholarLecture } from '@/data/scholars';
@@ -48,6 +49,12 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   );
 
   const isScholarSaved = savedScholarIds.includes(scholar.id);
+  const shiavoiceArchiveUrl =
+    scholar.shiavoiceUrl ||
+    `https://shiavoice.com/search?q=${encodeURIComponent(scholar.name)}`;
+  const googleBooksUrl = `https://www.google.com/search?q=${encodeURIComponent(
+    `كتب ومؤلفات ${scholar.name}`
+  )}`;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 pb-32 sm:px-6 lg:py-10">
@@ -145,14 +152,24 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
 
             <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-stone-200 pt-5 dark:border-stone-800">
               <a
-                href={scholar.youtubeChannelSearch}
+                href={shiavoiceArchiveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
               >
-                <Video className="h-4 w-4" />
-                <span>قناة وأرشيف يوتيوب</span>
+                <Headphones className="h-4 w-4" />
+                <span>أرشيف صوت الشيعة</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+              </a>
+              <a
+                href={scholar.youtubeChannelSearch}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
+              >
+                <Video className="h-4 w-4" />
+                <span>أرشيف يوتيوب</span>
+                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
               <a
                 href={scholar.officialArchiveUrl}
@@ -187,12 +204,12 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         </div>
       </div>
 
-      {/* Segmented Control: Audio / Video / Books */}
+      {/* Three Clear Sections: Audio (ShiaVoice) / Video (YouTube) / Books (Google & Shia Libraries) */}
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           className="inline-flex w-full rounded-xl bg-stone-200/75 p-1 dark:bg-stone-900 sm:w-auto"
           role="tablist"
-          aria-label="أقسام محتوى المحاضر"
+          aria-label="أقسام محتوى المحاضر الثلاثة"
         >
           <button
             type="button"
@@ -206,7 +223,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             }`}
           >
             <Headphones className="h-4 w-4" />
-            <span>المحاضرات الصوتية</span>
+            <span>الصوتيات · صوت الشيعة</span>
             <span className="tabular-nums text-xs opacity-70">
               ({scholar.audioLectures.length})
             </span>
@@ -218,12 +235,12 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             onClick={() => setActiveTab('video')}
             className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
               activeTab === 'video'
-                ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-800 dark:text-stone-50'
+                ? 'bg-white text-stone-900 shadow-sm dark:bg-white/10 dark:text-stone-50'
                 : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200'
             }`}
           >
             <Video className="h-4 w-4" />
-            <span>المحاضرات المرئية</span>
+            <span>المرئيات · يوتيوب</span>
             <span className="tabular-nums text-xs opacity-70">
               ({scholar.videoLectures.length})
             </span>
@@ -240,7 +257,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             }`}
           >
             <BookOpen className="h-4 w-4" />
-            <span>المؤلفات</span>
+            <span>قسم الكتب</span>
             <span className="tabular-nums text-xs opacity-70">
               ({scholar.books.length})
             </span>
@@ -248,17 +265,44 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         </div>
 
         <p className="text-xs text-stone-500 dark:text-stone-400">
-          اضغط «استماع» أو «تشغيل» لتشغيل المحاضرة مباشرة داخل الموقع
+          {activeTab === 'audio' &&
+            'المصدر: أرشيف الصوتيات في موقع صوت الشيعة — اضغط «استماع» للتشغيل المباشر'}
+          {activeTab === 'video' &&
+            'المصدر: أرشيف المحاضرات المرئية في يوتيوب — اضغط «تشغيل» للمشاهدة داخل الموقع'}
+          {activeTab === 'books' &&
+            'المصدر: فهرس الكتب والمؤلفات عبر بحث قوقل والمكتبات الشيعية المعتمدة'}
         </p>
       </div>
 
-      {/* Tab Content */}
+      {/* Section 1: Audio Lectures (ShiaVoice) */}
       {activeTab === 'audio' && (
         <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600 dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300">
+            <span>
+              مصدر القسم الصوتي: <strong>موقع صوت الشيعة (shiavoice.com)</strong>
+            </span>
+            <a
+              href={shiavoiceArchiveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-emerald-900 hover:underline dark:text-emerald-400"
+            >
+              <span>تصفح كل صوتيات المحاضر في صوت الشيعة</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+
           {scholar.audioLectures.map((lecture, idx) => {
             const isPlayingThis = activeAudioId === lecture.id;
             const isExpanded = expandedLectureId === lecture.id;
             const isSaved = savedLectureIds.includes(lecture.id);
+            const lectureSourceUrl =
+              lecture.sourceUrl ||
+              (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
+            const lectureSourceLabel =
+              lecture.audioStreamUrl || lecture.sourceName === 'موقع صوت الشيعة'
+                ? 'فتح المحاضرة في موقع صوت الشيعة'
+                : 'فتح المحاضرة على يوتيوب';
 
             return (
               <div
@@ -277,6 +321,14 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                       <span>{lecture.topic}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">{lecture.duration}</span>
+                      {lecture.sourceName && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-medium text-emerald-900 dark:text-emerald-400">
+                            {lecture.sourceName}
+                          </span>
+                        </>
+                      )}
                     </div>
                     <h3 className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
                       {lecture.title}
@@ -338,12 +390,12 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                         فهرس المحاضرة ({lecture.era})
                       </p>
                       <a
-                        href={lecture.youtubeSearchUrl}
+                        href={lectureSourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
                       >
-                        <span>فتح المحاضرة على يوتيوب</span>
+                        <span>{lectureSourceLabel}</span>
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>
@@ -368,120 +420,176 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
         </div>
       )}
 
+      {/* Section 2: Video Lectures (YouTube) */}
       {activeTab === 'video' && (
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {scholar.videoLectures.map((lecture) => {
-            const isSaved = savedLectureIds.includes(lecture.id);
-            const thumbUrl = `https://i.ytimg.com/vi/${lecture.youtubeId}/hqdefault.jpg`;
-            return (
-              <article
-                key={lecture.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900"
-              >
-                <div className="relative aspect-video w-full overflow-hidden bg-stone-900">
-                  <ResilientImage
-                    src={thumbUrl}
-                    alt={lecture.title}
-                    fallbackTitle={lecture.title}
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
-                    <span className="text-xs text-stone-200">
-                      {lecture.series} ·{' '}
-                      <span className="tabular-nums">{lecture.duration}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenVideo(lecture, scholar.name)}
-                      aria-label={`تشغيل ${lecture.title}`}
-                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-emerald-800 text-white shadow-md transition-colors hover:bg-emerald-700"
-                    >
-                      <Play className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+        <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600 dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300">
+            <span>
+              مصدر القسم المرئي: <strong>منصة يوتيوب (YouTube)</strong>
+            </span>
+            <a
+              href={scholar.youtubeChannelSearch}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-emerald-900 hover:underline dark:text-emerald-400"
+            >
+              <span>فتح أرشيف المحاضر في يوتيوب</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
 
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
-                      {lecture.topic} · {lecture.era}
-                    </p>
-                    <h3 className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
-                      {lecture.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                      {lecture.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
-                    <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {scholar.videoLectures.map((lecture) => {
+              const isSaved = savedLectureIds.includes(lecture.id);
+              const thumbUrl = `https://i.ytimg.com/vi/${lecture.youtubeId}/hqdefault.jpg`;
+              return (
+                <article
+                  key={lecture.id}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-stone-900">
+                    <ResilientImage
+                      src={thumbUrl}
+                      alt={lecture.title}
+                      fallbackTitle={lecture.title}
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+                      <span className="text-xs text-stone-200">
+                        {lecture.series} ·{' '}
+                        <span className="tabular-nums">{lecture.duration}</span>
+                      </span>
                       <button
                         type="button"
                         onClick={() => onOpenVideo(lecture, scholar.name)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+                        aria-label={`تشغيل ${lecture.title}`}
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-emerald-800 text-white shadow-md transition-colors hover:bg-emerald-700"
                       >
                         <Play className="h-4 w-4" />
-                        <span>تشغيل المحاضرة المرئية</span>
                       </button>
-                      <a
-                        href={lecture.youtubeSearchUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
-                      >
-                        <span>يوتيوب</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">
+                        {lecture.topic} · {lecture.era} · يوتيوب
+                      </p>
+                      <h3 className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                        {lecture.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        {lecture.summary}
+                      </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onToggleSaveLecture(lecture.id)}
-                      aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضرة'}
-                      className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition-colors ${
-                        isSaved
-                          ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
-                          : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
-                      }`}
-                    >
-                      <Bookmark className="h-4 w-4" />
-                    </button>
+                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenVideo(lecture, scholar.name)}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+                        >
+                          <Play className="h-4 w-4" />
+                          <span>تشغيل المحاضرة المرئية</span>
+                        </button>
+                        <a
+                          href={lecture.youtubeSearchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
+                        >
+                          <span>يوتيوب</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleSaveLecture(lecture.id)}
+                        aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضرة'}
+                        className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border transition-colors ${
+                          isSaved
+                            ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
+                            : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+                        }`}
+                      >
+                        <Bookmark className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
 
+      {/* Section 3: Books (Verified Titles + Library & Google Search Links) */}
       {activeTab === 'books' && (
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {scholar.books.map((book) => (
-            <div
-              key={book.title}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+        <div className="mt-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600 dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300">
+            <span>
+              قسم الكتب والمؤلفات: <strong>فهرسة موثقة عبر قوقل ومنصات الكتب الشيعية</strong>
+            </span>
+            <a
+              href={googleBooksUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-emerald-900 hover:underline dark:text-emerald-400"
             >
-              <div>
-                <p className="text-xs text-stone-500 dark:text-stone-400">
-                  {book.category} · متوفر في {book.platformName}
-                </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
-                  {book.title}
-                </h3>
-              </div>
-              <a
-                href={book.platformUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
-              >
-                <span>قراءة في المنصة</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          ))}
+              <Search className="h-3.5 w-3.5" />
+              <span>بحث شامل في قوقل عن كتب {scholar.name}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {scholar.books.map((book) => {
+              const bookGoogleUrl = `https://www.google.com/search?q=${encodeURIComponent(
+                `"${book.title}" ${scholar.name}`
+              )}`;
+              return (
+                <div
+                  key={book.title}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
+                >
+                  <div>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">
+                      {book.category} · {book.platformName}
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                      {book.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3 dark:border-stone-800">
+                    <a
+                      href={book.platformUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      <span>قراءة في المنصة</span>
+                      <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                    </a>
+                    <a
+                      href={bookGoogleUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
+                    >
+                      <Search className="h-3.5 w-3.5" />
+                      <span>بحث قوقل</span>
+                      <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>

@@ -22,9 +22,18 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   onClose,
 }) => {
   const [minimized, setMinimized] = useState(false);
+  const [streamFailed, setStreamFailed] = useState(false);
 
   if (!lecture) return null;
 
+  const hasDirectStream = Boolean(lecture.audioStreamUrl) && !streamFailed;
+  const externalHref =
+    lecture.sourceUrl ||
+    (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
+  const externalLabel =
+    hasDirectStream || lecture.sourceName === 'موقع صوت الشيعة'
+      ? 'فتح في صوت الشيعة'
+      : 'تشغيل على يوتيوب';
   const embedUrl = `https://www.youtube-nocookie.com/embed/${lecture.youtubeId}?autoplay=1&rel=0`;
 
   return (
@@ -46,6 +55,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               <p className="truncate text-xs text-stone-600 dark:text-stone-400">
                 {scholarName} · {lecture.series} ·{' '}
                 <span className="tabular-nums">{lecture.duration}</span>
+                {lecture.sourceName ? ` · ${lecture.sourceName}` : ''}
               </p>
             </div>
           </div>
@@ -70,12 +80,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             </button>
 
             <a
-              href={lecture.youtubeSearchUrl}
+              href={externalHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 whitespace-nowrap"
             >
-              <span>تشغيل على يوتيوب</span>
+              <span>{externalLabel}</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
 
@@ -90,20 +100,50 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           </div>
         </div>
 
-        {/* Real Embedded Playable Lecture Stream */}
-        <div
-          className={`mt-3 overflow-hidden rounded-xl border border-stone-200 bg-black dark:border-stone-800 ${
-            minimized ? 'h-0 border-0 mt-0' : 'h-36 sm:h-44'
-          }`}
-        >
-          <iframe
-            src={embedUrl}
-            title={lecture.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
-        </div>
+        {/* Playable Lecture Stream: ShiaVoice Direct MP3 Audio or YouTube Fallback */}
+        {hasDirectStream ? (
+          <div
+            className={`mt-3 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-stone-800 dark:bg-stone-900 ${
+              minimized ? 'hidden' : 'block'
+            }`}
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <audio
+                controls
+                autoPlay
+                preload="metadata"
+                src={lecture.audioStreamUrl}
+                onError={() => setStreamFailed(true)}
+                className="h-10 w-full"
+              >
+                متصفحك لا يدعم مشغل الصوت المباشر.
+              </audio>
+              {lecture.youtubeId && (
+                <button
+                  type="button"
+                  onClick={() => setStreamFailed(true)}
+                  className="shrink-0 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400 whitespace-nowrap"
+                >
+                  التبديل لمشغل يوتيوب
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div
+            className={`mt-3 overflow-hidden rounded-xl border border-stone-200 bg-black dark:border-stone-800 ${
+              minimized ? 'h-0 border-0 mt-0' : 'h-36 sm:h-44'
+            }`}
+          >
+            <iframe
+              src={embedUrl}
+              title={lecture.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

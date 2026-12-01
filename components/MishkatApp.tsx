@@ -422,42 +422,46 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {BOOK_PLATFORMS.filter((p) => p.featured).map((platform) => (
                   <article
                     key={platform.id}
-                    className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
+                    className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
                   >
                     <div>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
+                      <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                         {platform.category} ·{' '}
-                        <span className="tabular-nums">{platform.bookCount}</span> ·{' '}
-                        {platform.format}
+                        <span className="tabular-nums">{platform.bookCount}</span>
                       </p>
-                      <h3 className="mt-2 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
+                      <h3 className="mt-1.5 line-clamp-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
                         {platform.name}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                      <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                        {platform.institution}
+                      </p>
+                      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                         {platform.description}
+                      </p>
+                      <p className="mt-3 truncate text-xs text-stone-500 dark:text-stone-400">
+                        {platform.highlights.join(' · ')}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 dark:border-stone-800">
+                    <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
                       <div className="flex items-center gap-2">
                         <a
                           href={platform.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
                         >
-                          <Globe className="h-3.5 w-3.5" />
-                          <span>فتح المكتبة</span>
+                          <span>زيارة المنصة</span>
                           <ExternalLink className="h-3.5 w-3.5 opacity-80" />
                         </a>
                         <button
                           type="button"
                           onClick={() => setDetailPlatform(platform)}
-                          className="inline-flex min-h-[44px] items-center rounded-lg border border-stone-200 px-3.5 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
+                          className="inline-flex min-h-[44px] items-center rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
                         >
                           التفاصيل
                         </button>
@@ -505,101 +509,107 @@ export const MishkatApp: React.FC = () => {
                 {[
                   'ahmed-alwaeli',
                   'isa-qassim',
+                  'abdulazim-almuhtadi',
                   'ali-alsistani',
                   'muneer-alkhabbaz',
                   'hussein-fadlallah',
-                  'ammar-nakshawani',
                 ]
                   .map((id) => SCHOLARS.find((s) => s.id === id))
                   .filter((s): s is Scholar => Boolean(s))
-                  .map((scholar) => (
-                  <article
-                    key={scholar.id}
-                    className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
-                  >
-                    <div>
-                      <div className="flex items-start gap-3.5">
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
-                          <ResilientImage
-                            src={scholar.photo}
-                            alt={scholar.name}
-                            fallbackTitle={scholar.name}
-                            className="h-full w-full object-cover object-top"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs text-stone-500 dark:text-stone-400">
-                            {scholar.specialty} · {scholar.city}
-                          </p>
-                          <h3 className="mt-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
-                            {scholar.name}
-                          </h3>
-                          <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                            {scholar.honorific}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                        {scholar.shortBio}
-                      </p>
-
-                      <div className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-xs text-stone-600 dark:border-stone-800 dark:text-stone-400">
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                          <a
-                            href={scholar.websiteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            dir="ltr"
-                            className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
-                          >
-                            {scholar.websiteLabel}
-                          </a>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                          {scholar.instagramUrl ? (
-                            <a
-                              href={scholar.instagramUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              dir="ltr"
-                              className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
-                            >
-                              {scholar.instagramLabel}
-                            </a>
-                          ) : (
-                            <span className="truncate">{scholar.instagramLabel}</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 space-y-3 border-t border-stone-200 pt-4 dark:border-stone-800">
-                      <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
-                        <span className="inline-flex items-center gap-1">
-                          <Headphones className="h-3.5 w-3.5" />
-                          <span className="tabular-nums">{scholar.audioCountLabel}</span>
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1">
-                          <Video className="h-3.5 w-3.5" />
-                          <span className="tabular-nums">{scholar.videoCountLabel}</span>
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => navigateTo('scholars', scholar.id)}
-                        className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-emerald-900 dark:bg-stone-800 dark:hover:bg-emerald-800 whitespace-nowrap"
+                  .map((scholar) => {
+                    const isSaved = saved.scholars.includes(scholar.id);
+                    return (
+                      <article
+                        key={scholar.id}
+                        className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
                       >
-                        <span>دخول قسم المحاضر</span>
-                        <ArrowLeft className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <div>
+                          <div className="flex items-start gap-3">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+                              <ResilientImage
+                                src={scholar.photo}
+                                alt={scholar.name}
+                                fallbackTitle={scholar.name}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                                {scholar.specialty} · {scholar.city}
+                              </p>
+                              <h3 className="mt-1 line-clamp-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                                {scholar.name}
+                              </h3>
+                              <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                                {scholar.honorific}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                            {scholar.shortBio}
+                          </p>
+
+                          <div className="mt-3 space-y-1 text-xs text-stone-500 dark:text-stone-400">
+                            <div className="flex items-center gap-2">
+                              <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                              <a
+                                href={scholar.websiteUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                dir="ltr"
+                                className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                              >
+                                {scholar.websiteLabel}
+                              </a>
+                              <span aria-hidden="true">·</span>
+                              <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                              {scholar.instagramUrl ? (
+                                <a
+                                  href={scholar.instagramUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  dir="ltr"
+                                  className="truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                >
+                                  {scholar.instagramLabel}
+                                </a>
+                              ) : (
+                                <span className="truncate">{scholar.instagramLabel}</span>
+                              )}
+                            </div>
+                            <p className="truncate tabular-nums">
+                              {scholar.audioCountLabel} · {scholar.videoCountLabel}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
+                          <button
+                            type="button"
+                            onClick={() => navigateTo('scholars', scholar.id)}
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
+                          >
+                            <span>دخول قسم المحاضر</span>
+                            <ArrowLeft className="h-4 w-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleScholar(scholar.id)}
+                            aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضر'}
+                            className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                              isSaved
+                                ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
+                                : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+                            }`}
+                          >
+                            <Bookmark className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
               </div>
             </section>
           </div>
@@ -701,20 +711,20 @@ export const MishkatApp: React.FC = () => {
                       className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div>
-                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                        <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                           {platform.category} ·{' '}
                           <span className="tabular-nums">{platform.bookCount}</span>
                         </p>
-                        <h2 className="mt-1.5 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
+                        <h2 className="mt-1.5 line-clamp-1 font-display text-2xl font-bold text-stone-900 dark:text-stone-100">
                           {platform.name}
                         </h2>
-                        <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                        <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
                           {platform.institution}
                         </p>
-                        <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                           {platform.description}
                         </p>
-                        <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
+                        <p className="mt-3 truncate text-xs text-stone-500 dark:text-stone-400">
                           {platform.highlights.join(' · ')}
                         </p>
                       </div>
@@ -857,50 +867,36 @@ export const MishkatApp: React.FC = () => {
                   return (
                     <article
                       key={scholar.id}
-                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900"
+                      className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900"
                     >
                       <div>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex min-w-0 items-start gap-3.5">
-                            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
-                              <ResilientImage
-                                src={scholar.photo}
-                                alt={scholar.name}
-                                fallbackTitle={scholar.name}
-                                className="h-full w-full object-cover object-top"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs text-stone-500 dark:text-stone-400">
-                                {scholar.specialty} · {scholar.city}
-                              </p>
-                              <h2 className="mt-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
-                                {scholar.name}
-                              </h2>
-                              <p className="mt-0.5 text-xs font-medium text-emerald-900 dark:text-emerald-400">
-                                {scholar.honorific} · {scholar.eraLabel}
-                              </p>
-                            </div>
+                        <div className="flex items-start gap-3">
+                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
+                            <ResilientImage
+                              src={scholar.photo}
+                              alt={scholar.name}
+                              fallbackTitle={scholar.name}
+                              className="h-full w-full object-cover object-top"
+                            />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleScholar(scholar.id)}
-                            aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضر'}
-                            className={`flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                              isSaved
-                                ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
-                                : 'border-stone-200 text-stone-500 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-400 dark:hover:bg-stone-800'
-                            }`}
-                          >
-                            <Bookmark className="h-3.5 w-3.5" />
-                          </button>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                              {scholar.specialty} · {scholar.city}
+                            </p>
+                            <h2 className="mt-1 line-clamp-1 font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
+                              {scholar.name}
+                            </h2>
+                            <p className="mt-0.5 truncate text-xs font-medium text-emerald-900 dark:text-emerald-400">
+                              {scholar.honorific} · {scholar.eraLabel}
+                            </p>
+                          </div>
                         </div>
 
-                        <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
                           {scholar.shortBio}
                         </p>
 
-                        <div className="mt-3 space-y-1.5 border-t border-stone-100 pt-3 text-xs text-stone-600 dark:border-stone-800 dark:text-stone-400">
+                        <div className="mt-3 space-y-1 text-xs text-stone-500 dark:text-stone-400">
                           <div className="flex items-center gap-2">
                             <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                             <a
@@ -912,8 +908,7 @@ export const MishkatApp: React.FC = () => {
                             >
                               {scholar.websiteLabel}
                             </a>
-                          </div>
-                          <div className="flex items-center gap-2">
+                            <span aria-hidden="true">·</span>
                             <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                             {scholar.instagramUrl ? (
                               <a
@@ -929,29 +924,33 @@ export const MishkatApp: React.FC = () => {
                               <span className="truncate">{scholar.instagramLabel}</span>
                             )}
                           </div>
+                          <p className="truncate tabular-nums">
+                            {scholar.audioCountLabel} · {scholar.videoCountLabel}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="mt-5 space-y-3 border-t border-stone-200 pt-4 dark:border-stone-800">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-                          <span className="inline-flex items-center gap-1">
-                            <Headphones className="h-3.5 w-3.5" />
-                            <span>{scholar.audioCountLabel}</span>
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1">
-                            <Video className="h-3.5 w-3.5" />
-                            <span>{scholar.videoCountLabel}</span>
-                          </span>
-                        </div>
-
+                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
                         <button
                           type="button"
                           onClick={() => navigateTo('scholars', scholar.id)}
-                          className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-900 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
                         >
                           <span>فتح قسم الصوتيات والمرئيات</span>
                           <ArrowLeft className="h-4 w-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleScholar(scholar.id)}
+                          aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضر'}
+                          className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                            isSaved
+                              ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
+                              : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+                          }`}
+                        >
+                          <Bookmark className="h-4 w-4" />
                         </button>
                       </div>
                     </article>
