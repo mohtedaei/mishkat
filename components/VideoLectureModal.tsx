@@ -50,6 +50,7 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
           <iframe
             src={embedUrl}
             title={lecture.title}
+            referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             className="h-full w-full border-0"

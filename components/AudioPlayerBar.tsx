@@ -109,6 +109,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <audio
+                key={lecture.audioStreamUrl}
                 controls
                 autoPlay
                 preload="metadata"
@@ -138,6 +139,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
             <iframe
               src={embedUrl}
               title={lecture.title}
+              referrerPolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="h-full w-full border-0"

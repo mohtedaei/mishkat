@@ -79,6 +79,18 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (autoPlayTrigger && audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+      const playPromise = audioRef.current.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Browser prevented programmatic autoplay; native controls remain active
+        });
+      }
+    }
+  }, [activeLesson?.streamUrl, autoPlayTrigger, playbackRate]);
+
   const fontSizeClass =
     fontScale === 0
       ? 'text-sm leading-relaxed'
@@ -184,7 +196,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200">
               <Users className="h-4 w-4 text-emerald-900 dark:text-emerald-400" />
-              <span>اختر أستاذ الدرس للاستماع لشرحه على هذا الكتاب:</span>
+              <span>اختر أستاذ الدرس للاستماع لشرحه على هذا الكتاب ({course.teachers.length}):</span>
             </div>
             {activeTeacher && (
               <a
@@ -206,6 +218,8 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
           >
             {course.teachers.map((t) => {
               const active = t.id === activeTeacher?.id;
+              const duplicateName =
+                course.teachers.filter((other) => other.name === t.name).length > 1;
               return (
                 <button
                   key={t.id}
@@ -220,7 +234,9 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                   }`}
                 >
                   <GraduationCap className="h-3.5 w-3.5 shrink-0" />
-                  <span>{t.name}</span>
+                  <span>
+                    {duplicateName ? `${t.name} · ${t.seriesTitle}` : t.name}
+                  </span>
                   <span className="tabular-nums opacity-80">({t.lessons.length})</span>
                 </button>
               );

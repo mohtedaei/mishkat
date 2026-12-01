@@ -256,9 +256,9 @@ export const MishkatApp: React.FC = () => {
     return (
       <article
         key={course.id}
-        className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+        className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
       >
-        <div>
+        <div className="min-w-0">
           <div className="min-h-[76px]">
             <p className="truncate text-xs text-stone-500 dark:text-stone-400">
               {course.stage} · {course.subject} ·{' '}
@@ -289,10 +289,10 @@ export const MishkatApp: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('hawza', null, course.id)}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
+              className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
             >
-              <span>دخول الدرس والكتاب</span>
-              <ArrowLeft className="h-4 w-4" />
+              <span className="truncate">دخول الدرس والكتاب</span>
+              <ArrowLeft className="h-4 w-4 shrink-0" />
             </button>
             <a
               href={course.pdfUrl}
@@ -583,9 +583,9 @@ export const MishkatApp: React.FC = () => {
                 {BOOK_PLATFORMS.filter((p) => p.featured).map((platform) => (
                   <article
                     key={platform.id}
-                    className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+                    className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="min-h-[76px]">
                         <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                           {platform.category} ·{' '}
@@ -685,9 +685,9 @@ export const MishkatApp: React.FC = () => {
                     return (
                       <article
                         key={scholar.id}
-                        className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+                        className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                       >
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex min-h-[76px] items-start gap-3.5">
                             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                               <ResilientImage
@@ -906,9 +906,9 @@ export const MishkatApp: React.FC = () => {
                   return (
                     <article
                       key={platform.id}
-                      className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+                      className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="min-h-[76px]">
                           <p className="truncate text-xs text-stone-500 dark:text-stone-400">
                             {platform.category} ·{' '}
@@ -1072,9 +1072,9 @@ export const MishkatApp: React.FC = () => {
                   return (
                     <article
                       key={scholar.id}
-                      className="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
+                      className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex min-h-[76px] items-start gap-3.5">
                           <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                             <ResilientImage
