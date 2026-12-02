@@ -253,6 +253,7 @@ export const MishkatApp: React.FC = () => {
       (acc, t) => acc + t.lessons.length,
       0
     );
+    const uniqueTeachers = Array.from(new Set(course.teachers.map((t) => t.name)));
     return (
       <article
         key={course.id}
@@ -262,7 +263,7 @@ export const MishkatApp: React.FC = () => {
           <div className="min-h-[76px]">
             <p className="truncate text-xs text-stone-500 dark:text-stone-400">
               {course.stage} · {course.subject} ·{' '}
-              <span className="tabular-nums">{course.teachers.length} أساتذة</span>
+              <span className="tabular-nums">{uniqueTeachers.length} أساتذة</span>
             </p>
             <h3 className="mt-1 truncate font-display text-xl font-bold leading-snug text-stone-900 dark:text-stone-100">
               {course.title}
@@ -276,7 +277,7 @@ export const MishkatApp: React.FC = () => {
           </p>
           <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
             <p className="truncate">
-              الأساتذة: {course.teachers.map((t) => t.name).join(' · ')}
+              الأساتذة: {uniqueTeachers.join(' · ')}
             </p>
             <p className="truncate tabular-nums">
               {totalLessons} درساً صوتياً · تصفح الكتاب + تحميل PDF داخل الدرس

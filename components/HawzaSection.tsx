@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Headphones,
   Play,
+  Search,
   Users,
 } from 'lucide-react';
 import type { HawzaCourse } from '@/data/hawza';
@@ -32,6 +33,8 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
   onBack,
   onToggleSave,
 }) => {
+  const [teacherQuery, setTeacherQuery] = useState<string>('');
+  const [lessonQuery, setLessonQuery] = useState<string>('');
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(
     course.teachers[0]?.id ?? ''
   );
@@ -52,6 +55,27 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
   const lessons = activeTeacher?.lessons ?? [];
   const activeLesson = lessons[selectedLessonIndex] ?? lessons[0];
 
+  const filteredTeachers = teacherQuery.trim()
+    ? course.teachers.filter((t) => {
+        const q = teacherQuery.trim().toLowerCase();
+        return (
+          t.name.toLowerCase().includes(q) ||
+          t.seriesTitle.toLowerCase().includes(q)
+        );
+      })
+    : course.teachers;
+
+  const indexedLessons = lessons.map((lesson, idx) => ({ lesson, idx }));
+  const filteredLessons = lessonQuery.trim()
+    ? indexedLessons.filter(({ lesson, idx }) => {
+        const q = lessonQuery.trim().toLowerCase();
+        return (
+          lesson.title.toLowerCase().includes(q) ||
+          String(idx + 1).includes(q)
+        );
+      })
+    : indexedLessons;
+
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.playbackRate = playbackRate;
@@ -61,6 +85,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
   const handleSelectTeacher = (teacherId: string) => {
     setSelectedTeacherId(teacherId);
     setSelectedLessonIndex(0);
+    setLessonQuery('');
     setAudioLoadError(false);
     setAutoPlayTrigger(false);
   };
@@ -133,7 +158,10 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
               {course.stage} · {course.subject} ·{' '}
-              <span className="tabular-nums">{course.teachers.length} أساتذة</span>
+              <span className="tabular-nums">
+                {new Set(course.teachers.map((t) => t.name)).size} أستاذ ·{' '}
+                {course.teachers.length} سلسلة
+              </span>
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-stone-50 sm:text-4xl">
               {course.title}
@@ -196,27 +224,43 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200">
               <Users className="h-4 w-4 text-emerald-900 dark:text-emerald-400" />
-              <span>اختر أستاذ الدرس للاستماع لشرحه على هذا الكتاب ({course.teachers.length}):</span>
+              <span>
+                اختر أستاذ الدرس للاستماع لشرحه على هذا الكتاب ({course.teachers.length}):
+              </span>
             </div>
-            {activeTeacher && (
-              <a
-                href={activeTeacher.shiavoiceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
-              >
-                <span>أرشيف الأستاذ الكامل في صوت الشيعة</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {course.teachers.length > 6 && (
+                <div className="relative">
+                  <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                  <input
+                    type="text"
+                    value={teacherQuery}
+                    onChange={(e) => setTeacherQuery(e.target.value)}
+                    placeholder="تصفية الأساتذة..."
+                    className="min-h-[34px] w-48 rounded-lg border border-stone-200 bg-stone-50 pr-8 pl-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                  />
+                </div>
+              )}
+              {activeTeacher && (
+                <a
+                  href={activeTeacher.shiavoiceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
+                >
+                  <span>أرشيف الأستاذ الكامل في صوت الشيعة</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
           </div>
 
           <div
-            className="flex flex-wrap gap-2 rounded-xl bg-stone-100 p-1.5 dark:bg-stone-950/60"
+            className="flex max-h-[192px] flex-wrap gap-2 overflow-y-auto rounded-xl bg-stone-100 p-1.5 dark:bg-stone-950/60"
             role="tablist"
             aria-label="أساتذة الدرس"
           >
-            {course.teachers.map((t) => {
+            {filteredTeachers.map((t) => {
               const active = t.id === activeTeacher?.id;
               const duplicateName =
                 course.teachers.filter((other) => other.name === t.name).length > 1;
@@ -227,7 +271,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleSelectTeacher(t.id)}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-emerald-900 text-white shadow-sm dark:bg-emerald-700'
                       : 'text-stone-700 hover:bg-white dark:text-stone-300 dark:hover:bg-stone-800'
@@ -241,6 +285,11 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                 </button>
               );
             })}
+            {filteredTeachers.length === 0 && (
+              <p className="px-3 py-2 text-xs text-stone-500 dark:text-stone-400">
+                لا يوجد أستاذ مطابق للبحث.
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -344,17 +393,30 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
 
           {/* Lessons Queue */}
           <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-            <div className="mb-3 flex items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3 dark:border-stone-800">
               <h3 className="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
                 حلقات الدرس ({lessons.length})
               </h3>
-              <span className="text-xs text-stone-500 dark:text-stone-400">
-                اضغط للتشغيل مع المتن
-              </span>
+              {lessons.length > 12 ? (
+                <div className="relative">
+                  <Search className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                  <input
+                    type="text"
+                    value={lessonQuery}
+                    onChange={(e) => setLessonQuery(e.target.value)}
+                    placeholder="بحث في الحلقات..."
+                    className="min-h-[34px] w-40 rounded-lg border border-stone-200 bg-stone-50 pr-8 pl-2.5 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-700 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                  />
+                </div>
+              ) : (
+                <span className="text-xs text-stone-500 dark:text-stone-400">
+                  اضغط للتشغيل مع المتن
+                </span>
+              )}
             </div>
 
             <div className="max-h-[420px] space-y-2 overflow-y-auto pl-1">
-              {lessons.map((lesson, idx) => {
+              {filteredLessons.map(({ lesson, idx }) => {
                 const isSelected = idx === selectedLessonIndex;
                 return (
                   <button
@@ -388,6 +450,11 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                   </button>
                 );
               })}
+              {filteredLessons.length === 0 && (
+                <p className="py-4 text-center text-xs text-stone-500 dark:text-stone-400">
+                  لا توجد حلقة مطابقة للبحث.
+                </p>
+              )}
             </div>
           </div>
         </div>
