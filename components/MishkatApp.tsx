@@ -1536,6 +1536,9 @@ export const MishkatApp: React.FC = () => {
             <p className="mt-1">
               فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.
             </p>
+            <p className="mt-1.5 font-medium text-emerald-900 dark:text-emerald-400">
+              يهدى ثواب هذا العمل لجميع أرواح من مات على ولاية أمير المؤمنين علي ابن ابي طالب عليه السلام
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <button
