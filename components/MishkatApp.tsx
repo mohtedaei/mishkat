@@ -523,9 +523,6 @@ export const MishkatApp: React.FC = () => {
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <p className="border-t border-stone-200 px-4 py-3 text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
-                  لوحة أرشيفية · المكتبات الحوزوية ومراكز المخطوطات التراثية
-                </p>
               </div>
             </section>
 
