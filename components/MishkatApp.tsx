@@ -683,7 +683,7 @@ export const MishkatApp: React.FC = () => {
                   'abdulazim-almuhtadi',
                   'ali-alsistani',
                   'muneer-alkhabbaz',
-                  'hussein-fadlallah',
+                  'abdullah-alghuraifi',
                 ]
                   .map((id) => SCHOLARS.find((s) => s.id === id))
                   .filter((s): s is Scholar => Boolean(s))
