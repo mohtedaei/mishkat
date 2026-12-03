@@ -62,6 +62,7 @@ export const MishkatApp: React.FC = () => {
   const [scholarRegion, setScholarRegion] = useState<ScholarRegion>('الكل');
   const [scholarSpecialty, setScholarSpecialty] = useState<ScholarSpecialty>('الكل');
   const [scholarQuery, setScholarQuery] = useState('');
+  const [visibleScholarsCount, setVisibleScholarsCount] = useState(48);
   const [hawzaStage, setHawzaStage] = useState<HawzaStage>('الكل');
   const [hawzaQuery, setHawzaQuery] = useState('');
   const [isDark, setIsDark] = useState(false);
@@ -236,12 +237,15 @@ export const MishkatApp: React.FC = () => {
   );
 
   const savedLecturesList = useMemo(() => {
+    if (saved.lectures.length === 0) return [];
+    const savedSet = new Set(saved.lectures);
     const list: { lecture: ScholarLecture; scholar: Scholar }[] = [];
     for (const s of SCHOLARS) {
-      for (const l of [...s.audioLectures, ...s.videoLectures]) {
-        if (saved.lectures.includes(l.id)) {
-          list.push({ lecture: l, scholar: s });
-        }
+      for (const l of s.audioLectures) {
+        if (savedSet.has(l.id)) list.push({ lecture: l, scholar: s });
+      }
+      for (const l of s.videoLectures) {
+        if (savedSet.has(l.id)) list.push({ lecture: l, scholar: s });
       }
     }
     return list;
@@ -424,6 +428,7 @@ export const MishkatApp: React.FC = () => {
           />
         ) : selectedScholar ? (
           <ScholarSection
+            key={selectedScholar.id}
             scholar={selectedScholar}
             savedScholarIds={saved.scholars}
             savedLectureIds={saved.lectures}
@@ -695,6 +700,7 @@ export const MishkatApp: React.FC = () => {
                                 src={scholar.photo}
                                 alt={scholar.name}
                                 fallbackTitle={scholar.name}
+                                fallbackSrc="/images/courtyard-arch.jpg"
                                 className="h-full w-full object-cover object-top"
                               />
                             </div>
@@ -997,7 +1003,10 @@ export const MishkatApp: React.FC = () => {
                 <input
                   type="search"
                   value={scholarQuery}
-                  onChange={(e) => setScholarQuery(e.target.value)}
+                  onChange={(e) => {
+                    setScholarQuery(e.target.value);
+                    setVisibleScholarsCount(48);
+                  }}
                   placeholder="ابحث باسم العالم، المدينة، التخصص، أو عنوان المحاضرة..."
                   aria-label="البحث عن العلماء والمحاضرات"
                   className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
@@ -1005,7 +1014,10 @@ export const MishkatApp: React.FC = () => {
                 {scholarQuery && (
                   <button
                     type="button"
-                    onClick={() => setScholarQuery('')}
+                    onClick={() => {
+                      setScholarQuery('');
+                      setVisibleScholarsCount(48);
+                    }}
                     aria-label="مسح البحث"
                     className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-stone-400 hover:text-stone-700"
                   >
@@ -1019,7 +1031,10 @@ export const MishkatApp: React.FC = () => {
                   <button
                     key={reg}
                     type="button"
-                    onClick={() => setScholarRegion(reg)}
+                    onClick={() => {
+                      setScholarRegion(reg);
+                      setVisibleScholarsCount(48);
+                    }}
                     className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       scholarRegion === reg
                         ? 'bg-emerald-900 text-white shadow-sm dark:bg-emerald-700'
@@ -1036,7 +1051,10 @@ export const MishkatApp: React.FC = () => {
                   <button
                     key={spec}
                     type="button"
-                    onClick={() => setScholarSpecialty(spec)}
+                    onClick={() => {
+                      setScholarSpecialty(spec);
+                      setVisibleScholarsCount(48);
+                    }}
                     className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       scholarSpecialty === spec
                         ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-800 dark:text-stone-50'
@@ -1060,6 +1078,7 @@ export const MishkatApp: React.FC = () => {
                     setScholarQuery('');
                     setScholarRegion('الكل');
                     setScholarSpecialty('الكل');
+                    setVisibleScholarsCount(48);
                   }}
                   className="mt-4 min-h-[44px] rounded-xl bg-emerald-900 px-5 py-2 text-sm font-medium text-white"
                 >
@@ -1067,8 +1086,14 @@ export const MishkatApp: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                {filteredScholars.map((scholar) => {
+              <>
+              <div className="mt-4 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
+                <span className="tabular-nums">
+                  عرض {Math.min(visibleScholarsCount, filteredScholars.length)} من أصل {filteredScholars.length} محاضراً
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                {filteredScholars.slice(0, visibleScholarsCount).map((scholar) => {
                   const isSaved = saved.scholars.includes(scholar.id);
                   return (
                     <article
@@ -1082,6 +1107,7 @@ export const MishkatApp: React.FC = () => {
                               src={scholar.photo}
                               alt={scholar.name}
                               fallbackTitle={scholar.name}
+                              fallbackSrc="/images/courtyard-arch.jpg"
                               className="h-full w-full object-cover object-top"
                             />
                           </div>
@@ -1163,6 +1189,25 @@ export const MishkatApp: React.FC = () => {
                   );
                 })}
               </div>
+              {visibleScholarsCount < filteredScholars.length && (
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleScholarsCount((c) => c + 48)}
+                    className="min-h-[44px] rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                  >
+                    عرض المزيد (+{Math.min(48, filteredScholars.length - visibleScholarsCount)})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleScholarsCount(filteredScholars.length)}
+                    className="min-h-[44px] rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800"
+                  >
+                    عرض جميع النتائج ({filteredScholars.length})
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
         ) : view === 'hawza' ? (
@@ -1390,6 +1435,7 @@ export const MishkatApp: React.FC = () => {
                                 src={scholar.photo}
                                 alt={scholar.name}
                                 fallbackTitle={scholar.name}
+                                fallbackSrc="/images/courtyard-arch.jpg"
                                 className="h-full w-full object-cover object-top"
                               />
                             </div>
@@ -1537,7 +1583,7 @@ export const MishkatApp: React.FC = () => {
               فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.
             </p>
             <p className="mt-1.5 font-medium text-emerald-900 dark:text-emerald-400">
-              يهدى ثواب هذا العمل لجميع أرواح من مات على ولاية أمير المؤمنين علي ابن ابي طالب عليه السلام
+              يُهْدَى ثَوَابُ هَذَا الْعَمَلِ إِلَى أَرْوَاحِ جَمِيعِ مَنْ مَاتُوا عَلَى وِلَايَةِ أَمِيرِ الْمُؤْمِنِينَ عَلِيِّ بْنِ أَبِي طَالِبٍ (عَلَيْهِ السَّلَامُ).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">

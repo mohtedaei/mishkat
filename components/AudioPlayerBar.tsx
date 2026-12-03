@@ -130,7 +130,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               )}
             </div>
           </div>
-        ) : (
+        ) : lecture.youtubeId ? (
           <div
             className={`mt-3 overflow-hidden rounded-xl border border-stone-200 bg-black dark:border-stone-800 ${
               minimized ? 'h-0 border-0 mt-0' : 'h-36 sm:h-44'
@@ -144,6 +144,23 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               allowFullScreen
               className="h-full w-full border-0"
             />
+          </div>
+        ) : (
+          <div
+            className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300 ${
+              minimized ? 'hidden' : 'flex'
+            }`}
+          >
+            <span>تعذر تشغيل البث المباشر داخل المتصفح لهذه المادة؛ يمكنك الاستماع مباشرة من الصفحة الأصلية.</span>
+            <a
+              href={externalHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-900 hover:underline dark:text-emerald-400"
+            >
+              <span>{externalLabel}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
         )}
       </div>

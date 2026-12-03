@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -14,6 +14,7 @@ import {
   Play,
   Search,
   Video,
+  X,
 } from 'lucide-react';
 import type { Scholar, ScholarLecture } from '@/data/scholars';
 import { ResilientImage } from './ResilientImage';
@@ -44,8 +45,36 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   onOpenVideo,
 }) => {
   const [activeTab, setActiveTab] = useState<ScholarTab>('audio');
+  const [audioQuery, setAudioQuery] = useState('');
+  const [selectedSeries, setSelectedSeries] = useState('الكل');
+  const [visibleAudioCount, setVisibleAudioCount] = useState(40);
   const [expandedLectureId, setExpandedLectureId] = useState<string | null>(
     scholar.audioLectures[0]?.id ?? null
+  );
+
+  const uniqueSeries = useMemo(() => {
+    const set = new Set<string>();
+    for (const l of scholar.audioLectures) {
+      if (l.series) set.add(l.series);
+    }
+    return ['الكل', ...Array.from(set)];
+  }, [scholar.audioLectures]);
+
+  const filteredAudioLectures = useMemo(() => {
+    const q = audioQuery.trim().toLowerCase();
+    return scholar.audioLectures.filter((l) => {
+      const okSeries = selectedSeries === 'الكل' || l.series === selectedSeries;
+      const okQ =
+        !q ||
+        l.title.toLowerCase().includes(q) ||
+        l.series.toLowerCase().includes(q);
+      return okSeries && okQ;
+    });
+  }, [scholar.audioLectures, audioQuery, selectedSeries]);
+
+  const visibleAudioLectures = useMemo(
+    () => filteredAudioLectures.slice(0, visibleAudioCount),
+    [filteredAudioLectures, visibleAudioCount]
   );
 
   const isScholarSaved = savedScholarIds.includes(scholar.id);
@@ -189,6 +218,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               src={scholar.photo}
               alt={scholar.name}
               fallbackTitle={scholar.name}
+              fallbackSrc="/images/courtyard-arch.jpg"
               className="h-full w-full object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -292,131 +322,223 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             </a>
           </div>
 
-          {scholar.audioLectures.map((lecture, idx) => {
-            const isPlayingThis = activeAudioId === lecture.id;
-            const isExpanded = expandedLectureId === lecture.id;
-            const isSaved = savedLectureIds.includes(lecture.id);
-            const lectureSourceUrl =
-              lecture.sourceUrl ||
-              (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
-            const lectureSourceLabel =
-              lecture.audioStreamUrl || lecture.sourceName === 'موقع صوت الشيعة'
-                ? 'فتح المحاضرة في موقع صوت الشيعة'
-                : 'فتح المحاضرة على يوتيوب';
-
-            return (
-              <div
-                key={lecture.id}
-                className="rounded-2xl border border-stone-200 bg-white p-5 transition-colors dark:border-stone-800 dark:bg-stone-900"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-                      <span className="tabular-nums font-medium">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{lecture.series}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{lecture.topic}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{lecture.duration}</span>
-                      {lecture.sourceName && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-medium text-emerald-900 dark:text-emerald-400">
-                            {lecture.sourceName}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                    <h3 className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
-                      {lecture.title}
-                    </h3>
-                    <p className="mt-2 max-w-prose text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-                      {lecture.summary}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onPlayAudio(lecture, scholar.name)}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                        isPlayingThis
-                          ? 'bg-amber-700 text-white hover:bg-amber-800'
-                          : 'bg-emerald-900 text-white hover:bg-emerald-800'
-                      }`}
-                    >
-                      <Play className="h-4 w-4" />
-                      <span>{isPlayingThis ? 'قيد التشغيل' : 'تشغيل واستماع'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedLectureId(isExpanded ? null : lecture.id)
-                      }
-                      aria-expanded={isExpanded}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
-                    >
-                      <span>المحاور</span>
-                      {isExpanded ? (
-                        <ChevronUp className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onToggleSaveLecture(lecture.id)}
-                      aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضرة'}
-                      className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border transition-colors ${
-                        isSaved
-                          ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
-                          : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
-                      }`}
-                    >
-                      <Bookmark className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {isExpanded && (
-                  <div className="mt-4 border-t border-stone-200 pt-4 dark:border-stone-800">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                        فهرس المحاضرة ({lecture.era})
-                      </p>
-                      <a
-                        href={lectureSourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
-                      >
-                        <span>{lectureSourceLabel}</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                    <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      {lecture.keyPoints.map((kp) => (
-                        <li
-                          key={kp.time}
-                          className="flex items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-700 dark:bg-stone-800/70 dark:text-stone-300"
-                        >
-                          <span className="truncate">{kp.label}</span>
-                          <span className="tabular-nums text-stone-500 dark:text-stone-400">
-                            {kp.time}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+          {scholar.audioLectures.length > 12 && (
+            <div className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={audioQuery}
+                  onChange={(e) => {
+                    setAudioQuery(e.target.value);
+                    setVisibleAudioCount(40);
+                  }}
+                  placeholder={`ابحث في محاضرات ${scholar.name} (${scholar.audioLectures.length})...`}
+                  aria-label="البحث في محاضرات المحاضر"
+                  className="min-h-[42px] w-full rounded-lg border border-stone-200 bg-stone-50 py-2 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                />
+                {audioQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAudioQuery('');
+                      setVisibleAudioCount(40);
+                    }}
+                    aria-label="مسح البحث"
+                    className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-stone-400 hover:text-stone-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 )}
               </div>
-            );
-          })}
+
+              {uniqueSeries.length > 2 && (
+                <select
+                  value={selectedSeries}
+                  onChange={(e) => {
+                    setSelectedSeries(e.target.value);
+                    setVisibleAudioCount(40);
+                  }}
+                  aria-label="تصفية حسب السلسلة"
+                  className="min-h-[42px] rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-800 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 sm:max-w-[260px]"
+                >
+                  {uniqueSeries.map((ser) => (
+                    <option key={ser} value={ser}>
+                      {ser === 'الكل' ? `جميع السلاسل (${uniqueSeries.length - 1})` : ser}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
+                عرض {visibleAudioLectures.length} من {filteredAudioLectures.length}
+              </p>
+            </div>
+          )}
+
+          {filteredAudioLectures.length === 0 ? (
+            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
+              <p className="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
+                لا توجد محاضرات مطابقة لبحثك
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAudioQuery('');
+                  setSelectedSeries('الكل');
+                  setVisibleAudioCount(40);
+                }}
+                className="mt-3 min-h-[40px] rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white"
+              >
+                عرض كل المحاضرات
+              </button>
+            </div>
+          ) : (
+            visibleAudioLectures.map((lecture, idx) => {
+              const isPlayingThis = activeAudioId === lecture.id;
+              const isExpanded = expandedLectureId === lecture.id;
+              const isSaved = savedLectureIds.includes(lecture.id);
+              const lectureSourceUrl =
+                lecture.sourceUrl ||
+                (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
+              const lectureSourceLabel =
+                lecture.audioStreamUrl || lecture.sourceName === 'موقع صوت الشيعة'
+                  ? 'فتح المحاضرة في موقع صوت الشيعة'
+                  : 'فتح المحاضرة على يوتيوب';
+
+              return (
+                <div
+                  key={lecture.id}
+                  className="rounded-2xl border border-stone-200 bg-white p-5 transition-colors dark:border-stone-800 dark:bg-stone-900"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
+                        <span className="tabular-nums font-medium">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lecture.series}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{lecture.topic}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{lecture.duration}</span>
+                        {lecture.sourceName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-medium text-emerald-900 dark:text-emerald-400">
+                              {lecture.sourceName}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                        {lecture.title}
+                      </h3>
+                      <p className="mt-2 max-w-prose text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+                        {lecture.summary}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onPlayAudio(lecture, scholar.name)}
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                          isPlayingThis
+                            ? 'bg-amber-700 text-white hover:bg-amber-800'
+                            : 'bg-emerald-900 text-white hover:bg-emerald-800'
+                        }`}
+                      >
+                        <Play className="h-4 w-4" />
+                        <span>{isPlayingThis ? 'قيد التشغيل' : 'تشغيل واستماع'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedLectureId(isExpanded ? null : lecture.id)
+                        }
+                        aria-expanded={isExpanded}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
+                      >
+                        <span>المحاور</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => onToggleSaveLecture(lecture.id)}
+                        aria-label={isSaved ? 'إزالة من المفضلة' : 'حفظ المحاضرة'}
+                        className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border transition-colors ${
+                          isSaved
+                            ? 'border-emerald-800 bg-emerald-50 text-emerald-900 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-200'
+                            : 'border-stone-200 text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+                        }`}
+                      >
+                        <Bookmark className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="mt-4 border-t border-stone-200 pt-4 dark:border-stone-800">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                          فهرس المحاضرة ({lecture.era})
+                        </p>
+                        <a
+                          href={lectureSourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
+                        >
+                          <span>{lectureSourceLabel}</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        {lecture.keyPoints.map((kp) => (
+                          <li
+                            key={kp.time}
+                            className="flex items-center justify-between gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-700 dark:bg-stone-800/70 dark:text-stone-300"
+                          >
+                            <span className="truncate">{kp.label}</span>
+                            <span className="tabular-nums text-stone-500 dark:text-stone-400">
+                              {kp.time}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+
+          {visibleAudioLectures.length < filteredAudioLectures.length && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleAudioCount((c) => c + 40)}
+                className="min-h-[44px] rounded-xl bg-emerald-900 px-5 py-2.5 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                عرض المزيد (+{Math.min(40, filteredAudioLectures.length - visibleAudioLectures.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleAudioCount(filteredAudioLectures.length)}
+                className="min-h-[44px] rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-xs font-medium text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              >
+                عرض الكل ({filteredAudioLectures.length})
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -438,6 +560,27 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             </a>
           </div>
 
+          {scholar.videoLectures.length === 0 ? (
+            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
+              <Video className="mx-auto h-9 w-9 text-stone-400" />
+              <p className="mt-3 font-display text-xl font-bold text-stone-900 dark:text-stone-100">
+                أرشيف المحاضرات المرئية على يوتيوب
+              </p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-stone-600 dark:text-stone-400">
+                تم جلب كافة المحاضرات الصوتية لهذا المحاضر من موقع صوت الشيعة؛ وللانتقال إلى تسجيلاته المرئية على يوتيوب اضغط الزر أدناه.
+              </p>
+              <a
+                href={scholar.youtubeChannelSearch}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
+              >
+                <Search className="h-4 w-4" />
+                <span>بحث عن مرئيات {scholar.name} في يوتيوب</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {scholar.videoLectures.map((lecture) => {
               const isSaved = savedLectureIds.includes(lecture.id);
@@ -523,6 +666,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               );
             })}
           </div>
+          )}
         </div>
       )}
 
