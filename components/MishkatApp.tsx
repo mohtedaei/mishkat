@@ -7,6 +7,7 @@ import {
   BookOpen,
   Download,
   ExternalLink,
+  Eye,
   Globe,
   GraduationCap,
   Headphones,
@@ -43,6 +44,7 @@ import {
   type ScholarSpecialty,
 } from '@/data/scholars';
 import { useSavedItems } from '@/hooks/useSavedItems';
+import { subscribeAndCountVisitor } from '@/lib/firebase';
 import { AudioPlayerBar } from './AudioPlayerBar';
 import { HawzaSection } from './HawzaSection';
 import { OfflineIndicator } from './OfflineIndicator';
@@ -67,6 +69,7 @@ export const MishkatApp: React.FC = () => {
   const [hawzaStage, setHawzaStage] = useState<HawzaStage>('الكل');
   const [hawzaQuery, setHawzaQuery] = useState('');
   const [isDark, setIsDark] = useState(false);
+  const [visitorCount, setVisitorCount] = useState<number | null>(null);
 
   const [detailPlatform, setDetailPlatform] = useState<BookPlatform | null>(null);
   const [activeAudio, setActiveAudio] = useState<{
@@ -116,6 +119,13 @@ export const MishkatApp: React.FC = () => {
       }
     });
     return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAndCountVisitor((count) => {
+      setVisitorCount(count);
+    });
+    return () => unsubscribe();
   }, []);
 
   const toggleTheme = () => {
@@ -1626,6 +1636,27 @@ export const MishkatApp: React.FC = () => {
                 mishkatalmarefa@gmail.com
               </a>
             </p>
+          </div>
+        </div>
+        <div className="mx-auto mt-5 flex max-w-6xl justify-center border-t border-stone-200/80 pt-5 dark:border-stone-800/80">
+          <div
+            className="inline-flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 shadow-2xs dark:border-stone-800 dark:bg-stone-900"
+            aria-label="عدد زوار الموقع"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <Eye className="h-4 w-4" />
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-medium text-stone-600 dark:text-stone-300">
+                عدد زوار الموقع:
+              </span>
+              <span
+                dir="ltr"
+                className="font-display text-lg font-bold tabular-nums text-emerald-950 dark:text-emerald-300"
+              >
+                {visitorCount !== null ? visitorCount.toLocaleString('en-US') : '...'}
+              </span>
+            </div>
           </div>
         </div>
       </footer>

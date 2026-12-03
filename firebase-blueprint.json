@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "VisitorStats": {
+      "title": "VisitorStats",
+      "description": "Aggregate site visit counter incremented on every entry to the website.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total number of recorded visits to the website."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last recorded visit."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_stats/{statId}": {
+      "schema": {
+        "$ref": "#/entities/VisitorStats"
+      },
+      "description": "Public aggregate site statistics documents, including /site_stats/visitors."
+    }
+  }
+}
