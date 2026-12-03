@@ -338,7 +338,7 @@ export const MishkatApp: React.FC = () => {
             onClick={() => navigateTo('home')}
             className="font-display text-xl font-bold tracking-tight text-emerald-950 dark:text-stone-50 whitespace-nowrap shrink-0"
           >
-            مشكاة النور
+            مشكاة المعرفة
           </button>
 
           {/* Zone 2: Clean Single-Line Nav Links */}
@@ -518,7 +518,7 @@ export const MishkatApp: React.FC = () => {
                   <ResilientImage
                     src="/images/hero-library.jpg"
                     alt="قاعة مكتبة إسلامية تراثية تضم خزائن المخطوطات والكتب"
-                    fallbackTitle="مشكاة النور"
+                    fallbackTitle="مشكاة المعرفة"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -1577,7 +1577,7 @@ export const MishkatApp: React.FC = () => {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 text-xs text-stone-500 dark:text-stone-400 sm:flex-row sm:items-center">
           <div>
             <p className="font-display text-base font-bold text-stone-800 dark:text-stone-200">
-              مشكاة النور
+              مشكاة المعرفة
             </p>
             <p className="mt-1">
               فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.
