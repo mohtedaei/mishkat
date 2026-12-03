@@ -13,6 +13,7 @@ import {
   Home,
   Instagram,
   Library,
+  Mail,
   Moon,
   Search,
   Sun,
@@ -1586,35 +1587,48 @@ export const MishkatApp: React.FC = () => {
               يُهْدَى ثَوَابُ هَذَا الْعَمَلِ إِلَى أَرْوَاحِ جَمِيعِ مَنْ مَاتُوا عَلَى وِلَايَةِ أَمِيرِ الْمُؤْمِنِينَ عَلِيِّ بْنِ أَبِي طَالِبٍ (عَلَيْهِ السَّلَامُ).
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => navigateTo('platforms')}
-              className="hover:text-stone-900 dark:hover:text-stone-200"
-            >
-              منصات الكتب
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('scholars')}
-              className="hover:text-stone-900 dark:hover:text-stone-200"
-            >
-              العلماء والمحاضرون
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('hawza')}
-              className="hover:text-stone-900 dark:hover:text-stone-200"
-            >
-              دروس الحوزة
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('saved')}
-              className="hover:text-stone-900 dark:hover:text-stone-200"
-            >
-              المحفوظات
-            </button>
+          <div className="flex flex-col items-start gap-2.5 sm:items-end">
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => navigateTo('platforms')}
+                className="hover:text-stone-900 dark:hover:text-stone-200"
+              >
+                منصات الكتب
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('scholars')}
+                className="hover:text-stone-900 dark:hover:text-stone-200"
+              >
+                العلماء والمحاضرون
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('hawza')}
+                className="hover:text-stone-900 dark:hover:text-stone-200"
+              >
+                دروس الحوزة
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo('saved')}
+                className="hover:text-stone-900 dark:hover:text-stone-200"
+              >
+                المحفوظات
+              </button>
+            </div>
+            <p className="flex flex-wrap items-center gap-1.5 text-stone-600 dark:text-stone-300">
+              <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+              <span>للتواصل والاقتراحات:</span>
+              <a
+                href="mailto:mishkatalmarefa@gmail.com"
+                dir="ltr"
+                className="font-medium text-emerald-900 hover:underline dark:text-emerald-400"
+              >
+                mishkatalmarefa@gmail.com
+              </a>
+            </p>
           </div>
         </div>
       </footer>
