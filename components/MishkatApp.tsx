@@ -489,7 +489,7 @@ export const MishkatApp: React.FC = () => {
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap"
                     >
                       <Users className="h-4 w-4" />
-                      <span>تصفح أقسام العلماء والمحاضرين</span>
+                      <span>أقسام العلماء والمحاضرين</span>
                     </button>
                     <button
                       type="button"
