@@ -869,42 +869,34 @@
       footer { padding-bottom: 40px; }
     }
 
-    .visitor-counter-bar {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-    }
     .visitor-counter-box {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      gap: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(20, 83, 45, 0.25);
+      background: var(--accent-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .visitor-counter-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--accent-soft);
       color: var(--accent-text);
       flex-shrink: 0;
     }
     .visitor-counter-label {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--text);
+      white-space: nowrap;
     }
     .visitor-counter-num {
       font-family: var(--font-display), Georgia, serif;
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--accent-text);
       font-variant-numeric: tabular-nums;
@@ -1026,7 +1018,13 @@
         <button type="button" class="nav-link" data-nav="hawza">دروس الحوزة</button>
         <button type="button" class="nav-link" data-nav="saved" id="navSavedBtn">المحفوظات (0)</button>
       </nav>
-      <button type="button" class="btn-primary sm" data-nav="scholars">أقسام المحاضرين</button>
+      <div class="visitor-counter-box" aria-label="عدد زوار الموقع">
+        <span class="visitor-counter-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <span class="visitor-counter-label">عدد زوار الموقع:</span>
+        <span id="visitorCountValue" class="visitor-counter-num" dir="ltr">...</span>
+      </div>
     </div>
   </header>
 
@@ -1050,17 +1048,6 @@
           <span>للتواصل والاقتراحات:</span>
           <a href="mailto:mishkatalmarefa@gmail.com" dir="ltr" style="color:var(--accent-text); font-weight:500; text-decoration:none;">mishkatalmarefa@gmail.com</a>
         </p>
-      </div>
-    </div>
-    <div class="container visitor-counter-bar">
-      <div class="visitor-counter-box" aria-label="عدد زوار الموقع">
-        <span class="visitor-counter-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-        </span>
-        <div style="display:flex; align-items:baseline; gap:8px;">
-          <span class="visitor-counter-label">عدد زوار الموقع:</span>
-          <span id="visitorCountValue" class="visitor-counter-num" dir="ltr">...</span>
-        </div>
       </div>
     </div>
   </footer>
@@ -21251,6 +21238,7 @@
 
       const state = {
         view: 'home',
+        visitorCount: null,
         scholarId: null,
         hawzaId: null,
         hawzaStage: 'الكل',
@@ -22439,8 +22427,6 @@
       });
 
       function initVisitorCounter() {
-        var valEl = document.getElementById('visitorCountValue');
-        if (!valEl) return;
         var projectId = 'ai-studio-applet-webapp-4603e';
         var dbId = 'ai-studio-3a3d8cac-34e2-477d-b511-9e6e50cbcb53';
         var apiKey = 'AIzaSyCAP8hOZNHbxx6ZH2o7e-WhnYwVXJDoXcM';
@@ -22450,7 +22436,9 @@
 
         function setDisplay(num) {
           if (typeof num === 'number' && isFinite(num)) {
-            valEl.textContent = num.toLocaleString('en-US');
+            state.visitorCount = num;
+            var valEl = document.getElementById('visitorCountValue');
+            if (valEl) valEl.textContent = num.toLocaleString('en-US');
           }
         }
 

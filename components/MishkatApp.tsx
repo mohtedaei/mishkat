@@ -414,15 +414,23 @@ export const MishkatApp: React.FC = () => {
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
+          {/* Zone 3: Site Visitor Counter */}
           <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => navigateTo('scholars')}
-              className="min-h-[40px] rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-stone-50 transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 whitespace-nowrap shrink-0"
+            <div
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-emerald-800/25 bg-emerald-50/80 px-3.5 py-1.5 dark:border-emerald-700/50 dark:bg-emerald-950/40 whitespace-nowrap shrink-0"
+              aria-label="عدد زوار الموقع"
             >
-              أقسام المحاضرين
-            </button>
+              <Eye className="h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-300" />
+              <span className="text-xs font-medium text-stone-700 dark:text-stone-200 whitespace-nowrap">
+                عدد زوار الموقع:
+              </span>
+              <span
+                dir="ltr"
+                className="font-display text-sm font-bold tabular-nums text-emerald-950 dark:text-emerald-300"
+              >
+                {visitorCount !== null ? visitorCount.toLocaleString('en-US') : '...'}
+              </span>
+            </div>
           </div>
         </div>
       </header>
@@ -1636,27 +1644,6 @@ export const MishkatApp: React.FC = () => {
                 mishkatalmarefa@gmail.com
               </a>
             </p>
-          </div>
-        </div>
-        <div className="mx-auto mt-5 flex max-w-6xl justify-center border-t border-stone-200/80 pt-5 dark:border-stone-800/80">
-          <div
-            className="inline-flex items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-2.5 shadow-2xs dark:border-stone-800 dark:bg-stone-900"
-            aria-label="عدد زوار الموقع"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <Eye className="h-4 w-4" />
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xs font-medium text-stone-600 dark:text-stone-300">
-                عدد زوار الموقع:
-              </span>
-              <span
-                dir="ltr"
-                className="font-display text-lg font-bold tabular-nums text-emerald-950 dark:text-emerald-300"
-              >
-                {visitorCount !== null ? visitorCount.toLocaleString('en-US') : '...'}
-              </span>
-            </div>
           </div>
         </div>
       </footer>
