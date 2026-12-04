@@ -131,26 +131,32 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             </div>
 
             {/* Official Personal Website & Instagram Info */}
-            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-stone-200 pt-5 text-sm dark:border-stone-800 sm:grid-cols-2">
-              <div className="flex items-start gap-3">
-                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                <div className="min-w-0">
-                  <dt className="text-xs text-stone-500 dark:text-stone-400">
-                    الموقع الشخصي / الرسمي
-                  </dt>
-                  <dd className="mt-0.5 truncate font-medium text-stone-900 dark:text-stone-100">
-                    <a
-                      href={scholar.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
-                    >
-                      <span dir="ltr">{scholar.websiteLabel}</span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                    </a>
-                  </dd>
+            <dl
+              className={`mt-6 grid grid-cols-1 gap-4 border-t border-stone-200 pt-5 text-sm dark:border-stone-800 ${
+                scholar.websiteUrl ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
+              }`}
+            >
+              {scholar.websiteUrl ? (
+                <div className="flex items-start gap-3">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                  <div className="min-w-0">
+                    <dt className="text-xs text-stone-500 dark:text-stone-400">
+                      الموقع الشخصي / الرسمي
+                    </dt>
+                    <dd className="mt-0.5 truncate font-medium text-stone-900 dark:text-stone-100">
+                      <a
+                        href={scholar.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
+                      >
+                        <span dir="ltr">{scholar.websiteLabel}</span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    </dd>
+                  </div>
                 </div>
-              </div>
+              ) : null}
 
               <div className="flex items-start gap-3">
                 <Instagram className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />

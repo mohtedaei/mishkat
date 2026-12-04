@@ -739,17 +739,21 @@ export const MishkatApp: React.FC = () => {
 
                           <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                             <div className="flex min-w-0 items-center gap-2">
-                              <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                              <a
-                                href={scholar.websiteUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                dir="ltr"
-                                className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
-                              >
-                                {scholar.websiteLabel}
-                              </a>
-                              <span aria-hidden="true" className="shrink-0">·</span>
+                              {scholar.websiteUrl ? (
+                                <>
+                                  <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                                  <a
+                                    href={scholar.websiteUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    dir="ltr"
+                                    className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                  >
+                                    {scholar.websiteLabel}
+                                  </a>
+                                  <span aria-hidden="true" className="shrink-0">·</span>
+                                </>
+                              ) : null}
                               <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                               {scholar.instagramUrl ? (
                                 <a
@@ -1146,17 +1150,21 @@ export const MishkatApp: React.FC = () => {
 
                         <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                           <div className="flex min-w-0 items-center gap-2">
-                            <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                            <a
-                              href={scholar.websiteUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              dir="ltr"
-                              className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
-                            >
-                              {scholar.websiteLabel}
-                            </a>
-                            <span aria-hidden="true" className="shrink-0">·</span>
+                            {scholar.websiteUrl ? (
+                              <>
+                                <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
+                                <a
+                                  href={scholar.websiteUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  dir="ltr"
+                                  className="min-w-0 truncate font-medium text-emerald-900 hover:underline dark:text-emerald-300"
+                                >
+                                  {scholar.websiteLabel}
+                                </a>
+                                <span aria-hidden="true" className="shrink-0">·</span>
+                              </>
+                            ) : null}
                             <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                             {scholar.instagramUrl ? (
                               <a
