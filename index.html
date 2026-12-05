@@ -14221,8 +14221,6 @@
   }
       ];
       const TOTAL_SCHOLAR_LECTURES = SCHOLARS.reduce(function (sum, s) { return sum + (s.audioLectures ? s.audioLectures.length : 0) + (s.videoLectures ? s.videoLectures.length : 0); }, 0);
-      const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(function (sum, c) { return sum + (c.teachers || []).reduce(function (ts, t) { return ts + (t.lessons ? t.lessons.length : 0); }, 0); }, 0);
-      const TOTAL_HAWZA_TEACHERS = (function () { var s = Object.create(null); HAWZA_COURSES.forEach(function (c) { (c.teachers || []).forEach(function (t) { s[t.name] = true; }); }); return Object.keys(s).length; })();
 
       const HAWZA_STAGES = ["الكل","المقدمات","السطوح الوسطى","السطوح العليا","البحث الخارج"];
       function expandLessons(catSlug, items) {
@@ -21284,6 +21282,8 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
       }
 
+      const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(function (sum, c) { return sum + (c.teachers || []).reduce(function (ts, t) { return ts + (t.lessons ? t.lessons.length : 0); }, 0); }, 0);
+      const TOTAL_HAWZA_TEACHERS = (function () { var s = Object.create(null); HAWZA_COURSES.forEach(function (c) { (c.teachers || []).forEach(function (t) { s[t.name] = true; }); }); return Object.keys(s).length; })();
       const state = {
         view: 'home',
         visitorCount: null,
