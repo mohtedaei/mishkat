@@ -138,6 +138,57 @@ function getArchivedAudio(
   return out;
 }
 
+import { SCHOLARS_VIDEOS_JSON } from './scholars-videos';
+
+type CompactVideo = readonly [string, string, string, number, string];
+
+const VIDEO_GROUPS: Record<string, readonly CompactVideo[]> = JSON.parse(
+  SCHOLARS_VIDEOS_JSON
+) as Record<string, readonly CompactVideo[]>;
+
+function getScholarVideos(
+  scholarId: string,
+  scholarName: string,
+  topic: string,
+  archiveUrl: string,
+  existing: ScholarLecture[] = []
+): ScholarLecture[] {
+  const extra = VIDEO_GROUPS[scholarId];
+  if (!extra || extra.length === 0) return existing;
+  const seen = new Set(existing.map((v) => v.youtubeId));
+  const merged = [...existing];
+  for (const [youtubeId, title, duration, durationSec, channel] of extra) {
+    if (!youtubeId || seen.has(youtubeId)) continue;
+    seen.add(youtubeId);
+    const endTime =
+      duration && duration !== '٠٠:٠٠' && duration !== 'المحتوى'
+        ? duration
+        : 'الختام';
+    merged.push({
+      id: `${scholarId}-yt-${youtubeId}`,
+      title,
+      series: channel || 'أرشيف يوتيوب',
+      type: 'video',
+      duration,
+      durationSec,
+      topic,
+      era: channel ? `قناة ${channel}` : 'أرشيف يوتيوب',
+      summary: `محاضرة أو مقطع مرئي منسوب إلى ${scholarName}${channel ? ` عبر قناة «${channel}»` : ''} على يوتيوب.`,
+      keyPoints: [
+        { time: '٠٠:٠٠', label: 'الافتتاح والمدخل إلى الموضوع' },
+        { time: 'المحتوى', label: title },
+        { time: endTime, label: 'الختام والنتائج العلمية' },
+      ],
+      youtubeId,
+      youtubeSearchUrl: `https://www.youtube.com/watch?v=${youtubeId}`,
+      archiveUrl,
+      sourceUrl: `https://www.youtube.com/watch?v=${youtubeId}`,
+      sourceName: channel || 'يوتيوب',
+    });
+  }
+  return merged;
+}
+
 export const SCHOLARS: Scholar[] = [
   {
     "id": "ahmed-alwaeli",
@@ -160,7 +211,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "973 محاضرة صوتية",
     "videoCountLabel": "+260 محاضرة مرئية",
     "books": [{"title":"هوية التشيع","category":"العقائد والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"من فقه الجنس في قنواته المذهبية","category":"الفقه المقارن","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"تفسير القرآن من وحي المنبر","category":"التفسير","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"}],
-    "videoLectures": [{"id":"waeli-v1","title":"الذين يحملون العرش ومن حوله يسبحون بحمد ربهم","series":"سلسلة التفسير الموضوعي","type":"video","duration":"51:29","durationSec":3089,"topic":"التفسير والعقائد","era":"أرشيف مرئي موثق","summary":"محاضرة مرئية تتناول دلالات آيات سورة غافر حول علاقة الملائكة بالمؤمنين وحقيقة التوبة والرحمة الإلهية.","keyPoints":[{"time":"00:00","label":"السياق القرآني في سورة غافر"},{"time":"19:00","label":"استغفار حملة العرش للمؤمنين"},{"time":"40:15","label":"آثار الإيمان والتوبة الصادقة"}],"youtubeId":"1VWun6uzhBs","youtubeSearchUrl":"https://www.youtube.com/watch?v=1VWun6uzhBs","archiveUrl":"https://al-waeli.com"},{"id":"waeli-v2","title":"مختارات من بحوث الشيخ الوائلي في الصلاة والأرزاق والأسرة","series":"الموسوعة المنبرية الكاملة","type":"video","duration":"5:43:44","durationSec":20624,"topic":"التفسير والاجتماع","era":"أرشيف مرئي موسع","summary":"تجميع متواصل لأبرز المجالس الفكرية والاجتماعية للشيخ الوائلي حول بناء الأسرة وقوانين الرزق والعبادة.","keyPoints":[{"time":"00:00","label":"أحكام الرزق والبركة في القرآن"},{"time":"01:45:00","label":"التوازن الأسري وتربية الأبناء"},{"time":"03:30:00","label":"التربية الروحية بالصلاة"}],"youtubeId":"lREHkSla10E","youtubeSearchUrl":"https://www.youtube.com/watch?v=lREHkSla10E","archiveUrl":"https://shiaonlinelibrary.com"}],
+    "videoLectures": getScholarVideos("ahmed-alwaeli", "الشيخ الدكتور أحمد الوائلي", "المنبر الحسيني والسيرة", "https://al-waeli.com", [{"id":"waeli-v1","title":"الذين يحملون العرش ومن حوله يسبحون بحمد ربهم","series":"سلسلة التفسير الموضوعي","type":"video","duration":"51:29","durationSec":3089,"topic":"التفسير والعقائد","era":"أرشيف مرئي موثق","summary":"محاضرة مرئية تتناول دلالات آيات سورة غافر حول علاقة الملائكة بالمؤمنين وحقيقة التوبة والرحمة الإلهية.","keyPoints":[{"time":"00:00","label":"السياق القرآني في سورة غافر"},{"time":"19:00","label":"استغفار حملة العرش للمؤمنين"},{"time":"40:15","label":"آثار الإيمان والتوبة الصادقة"}],"youtubeId":"1VWun6uzhBs","youtubeSearchUrl":"https://www.youtube.com/watch?v=1VWun6uzhBs","archiveUrl":"https://al-waeli.com"},{"id":"waeli-v2","title":"مختارات من بحوث الشيخ الوائلي في الصلاة والأرزاق والأسرة","series":"الموسوعة المنبرية الكاملة","type":"video","duration":"5:43:44","durationSec":20624,"topic":"التفسير والاجتماع","era":"أرشيف مرئي موسع","summary":"تجميع متواصل لأبرز المجالس الفكرية والاجتماعية للشيخ الوائلي حول بناء الأسرة وقوانين الرزق والعبادة.","keyPoints":[{"time":"00:00","label":"أحكام الرزق والبركة في القرآن"},{"time":"01:45:00","label":"التوازن الأسري وتربية الأبناء"},{"time":"03:30:00","label":"التربية الروحية بالصلاة"}],"youtubeId":"lREHkSla10E","youtubeSearchUrl":"https://www.youtube.com/watch?v=lREHkSla10E","archiveUrl":"https://shiaonlinelibrary.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-48",
     "audioLectures": getArchivedAudio("ahmed-alwaeli", "الشيخ الدكتور أحمد الوائلي", "المنبر الحسيني والسيرة")
   },
@@ -185,7 +236,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "718 محاضرة صوتية",
     "videoCountLabel": "+640 حلقة مرئية",
     "books": [{"title":"الوصايا الأربعون","category":"الأخلاق والسلوك","platformName":"شبكة السراج","platformUrl":"https://alseraj.net"},{"title":"أسرار الصلاة وحضور القلب","category":"العبادات والعرفان","platformName":"مكتبة الروضة الحيدرية","platformUrl":"https://www.haydarya.com"},{"title":"وقفات مع سورة الفجر","category":"التدبر القرآني","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"kadhimi-v1","title":"كيف نواجه الشهوات في هذا العصر؟","series":"سلسلة الحصانة الإيمانية","type":"video","duration":"49:51","durationSec":2991,"topic":"الأخلاق والشباب","era":"قناة المعارف والسراج","summary":"معالجة واقعية وتربوية لسبل صيانة القلب والعين والفكر في عصر الانفتاح الرقمي والفتن.","keyPoints":[{"time":"00:00","label":"تشخيص التحديات المعاصرة"},{"time":"17:20","label":"سلاح الاستعانة بالله والحياء"},{"time":"35:50","label":"توجيهات عملية للشباب"}],"youtubeId":"_oAGB0dmYzs","youtubeSearchUrl":"https://www.youtube.com/watch?v=_oAGB0dmYzs","archiveUrl":"https://alseraj.net"},{"id":"kadhimi-v2","title":"هل القرب من الله سبحانه يختص بالعرفاء؟","series":"تأملات في السلوك إلى الله","type":"video","duration":"55:18","durationSec":3318,"topic":"السلوك والروحانيات","era":"لقاءات مرئية","summary":"بيان ميسّر يفتح باب الأمل لكل مؤمن في نيل القرب الإلهي عبر أداء الفرائض والصدق في النية.","keyPoints":[{"time":"00:00","label":"باب القرب مفتوح للجميع"},{"time":"20:10","label":"أهمية الإخلاص في الأعمال اليومية"},{"time":"40:40","label":"أثر الدعاء والمناجاة"}],"youtubeId":"Fa75m6QJVQ4","youtubeSearchUrl":"https://www.youtube.com/watch?v=Fa75m6QJVQ4","archiveUrl":"https://alseraj.net"}],
+    "videoLectures": getScholarVideos("habib-alkadhimi", "الشيخ حبيب الكاظمي", "الأخلاق والسلوك", "https://alseraj.net", [{"id":"kadhimi-v1","title":"كيف نواجه الشهوات في هذا العصر؟","series":"سلسلة الحصانة الإيمانية","type":"video","duration":"49:51","durationSec":2991,"topic":"الأخلاق والشباب","era":"قناة المعارف والسراج","summary":"معالجة واقعية وتربوية لسبل صيانة القلب والعين والفكر في عصر الانفتاح الرقمي والفتن.","keyPoints":[{"time":"00:00","label":"تشخيص التحديات المعاصرة"},{"time":"17:20","label":"سلاح الاستعانة بالله والحياء"},{"time":"35:50","label":"توجيهات عملية للشباب"}],"youtubeId":"_oAGB0dmYzs","youtubeSearchUrl":"https://www.youtube.com/watch?v=_oAGB0dmYzs","archiveUrl":"https://alseraj.net"},{"id":"kadhimi-v2","title":"هل القرب من الله سبحانه يختص بالعرفاء؟","series":"تأملات في السلوك إلى الله","type":"video","duration":"55:18","durationSec":3318,"topic":"السلوك والروحانيات","era":"لقاءات مرئية","summary":"بيان ميسّر يفتح باب الأمل لكل مؤمن في نيل القرب الإلهي عبر أداء الفرائض والصدق في النية.","keyPoints":[{"time":"00:00","label":"باب القرب مفتوح للجميع"},{"time":"20:10","label":"أهمية الإخلاص في الأعمال اليومية"},{"time":"40:40","label":"أثر الدعاء والمناجاة"}],"youtubeId":"Fa75m6QJVQ4","youtubeSearchUrl":"https://www.youtube.com/watch?v=Fa75m6QJVQ4","archiveUrl":"https://alseraj.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-1406",
     "audioLectures": getArchivedAudio("habib-alkadhimi", "الشيخ حبيب الكاظمي", "الأخلاق والسلوك")
   },
@@ -210,7 +261,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "873 محاضرة صوتية",
     "videoCountLabel": "+580 محاضرة مرئية",
     "books": [{"title":"الرافد في علم الأصول","category":"أصول الفقه","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"المنبر الحسيني وقضايا العصر","category":"الفكر الإسلامي","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"khabbaz-v1","title":"كيف نشأ الكون؟ — حوار الفلسفة والعلم","series":"بحوث في الخلق والتوحيد","type":"video","duration":"52:07","durationSec":3127,"topic":"الفلسفة والعقائد","era":"محاضرات مرئية","summary":"دراسة مقارنة بين نظريات الفيزياء الكونية الحديثة والبرهان الفلسفي على حاجة الكون إلى مبدأ واجب الوجود.","keyPoints":[{"time":"00:00","label":"الكون بين الفيزياء والميتافيزيقا"},{"time":"21:10","label":"قانون العلية واستحالة التسلسل"},{"time":"38:20","label":"النظام الدقيق والغائية"}],"youtubeId":"Vz1_7LyY8RM","youtubeSearchUrl":"https://www.youtube.com/watch?v=Vz1_7LyY8RM","archiveUrl":"https://alkhabaaz.com"},{"id":"khabbaz-v2","title":"فلسفة آية الكرسي وأسرارها العقدية","series":"التفسير الموضوعي للقرآن","type":"video","duration":"46:52","durationSec":2812,"topic":"التفسير","era":"مجالس قرآنية","summary":"قراءة معمّقة في مفردات القيومية والعلم المحيط والكرسي في أعظم آية في كتاب الله.","keyPoints":[{"time":"00:00","label":"معنى الحي القيوم"},{"time":"20:40","label":"دلالة الكرسي وسعة العلم الإلهي"},{"time":"37:10","label":"لا إكراه في الدين"}],"youtubeId":"1OegmzgVhjg","youtubeSearchUrl":"https://www.youtube.com/watch?v=1OegmzgVhjg","archiveUrl":"https://alkhabaaz.com"}],
+    "videoLectures": getScholarVideos("muneer-alkhabbaz", "السيد منير الخباز", "العقائد والفكر", "https://almoneer.org", [{"id":"khabbaz-v1","title":"كيف نشأ الكون؟ — حوار الفلسفة والعلم","series":"بحوث في الخلق والتوحيد","type":"video","duration":"52:07","durationSec":3127,"topic":"الفلسفة والعقائد","era":"محاضرات مرئية","summary":"دراسة مقارنة بين نظريات الفيزياء الكونية الحديثة والبرهان الفلسفي على حاجة الكون إلى مبدأ واجب الوجود.","keyPoints":[{"time":"00:00","label":"الكون بين الفيزياء والميتافيزيقا"},{"time":"21:10","label":"قانون العلية واستحالة التسلسل"},{"time":"38:20","label":"النظام الدقيق والغائية"}],"youtubeId":"Vz1_7LyY8RM","youtubeSearchUrl":"https://www.youtube.com/watch?v=Vz1_7LyY8RM","archiveUrl":"https://alkhabaaz.com"},{"id":"khabbaz-v2","title":"فلسفة آية الكرسي وأسرارها العقدية","series":"التفسير الموضوعي للقرآن","type":"video","duration":"46:52","durationSec":2812,"topic":"التفسير","era":"مجالس قرآنية","summary":"قراءة معمّقة في مفردات القيومية والعلم المحيط والكرسي في أعظم آية في كتاب الله.","keyPoints":[{"time":"00:00","label":"معنى الحي القيوم"},{"time":"20:40","label":"دلالة الكرسي وسعة العلم الإلهي"},{"time":"37:10","label":"لا إكراه في الدين"}],"youtubeId":"1OegmzgVhjg","youtubeSearchUrl":"https://www.youtube.com/watch?v=1OegmzgVhjg","archiveUrl":"https://alkhabaaz.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-1018",
     "audioLectures": getArchivedAudio("muneer-alkhabbaz", "السيد منير الخباز", "العقائد والفكر")
   },
@@ -235,7 +286,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "1086 محاضرة صوتية",
     "videoCountLabel": "+720 حلقة مرئية",
     "books": [{"title":"دروس في شرح العروة الوثقى","category":"الفقه الاستدلالي","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"فقه المعاملات المصرفية والمعاصرة","category":"الفقه المعاصر","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"shabbar-v1","title":"ليتفقهوا في الدين — حكم شرعي مستفاد من قصة روائية","series":"برنامج ليتفقهوا في الدين","type":"video","duration":"26:30","durationSec":1590,"topic":"الفقه والاستنباط","era":"دروس مرئية","summary":"شرح تعليمي لطريقة استخراج الحكم الشرعي من النصوص الروائية مع تطبيق عملي واضح وميسر.","keyPoints":[{"time":"00:00","label":"عرض الرواية وسندها"},{"time":"10:45","label":"دلالة الألفاظ الفقهية"},{"time":"20:10","label":"التطبيق الشرعي المعاصر"}],"youtubeId":"EadizasB6-Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=EadizasB6-Y","archiveUrl":"https://lib.eshia.ir"},{"id":"shabbar-v2","title":"عشرة أجوبة فقهية قصيرة ومفيدة","series":"الاستفتاءات الشرعية","type":"video","duration":"13:50","durationSec":830,"topic":"الفقه اليومي","era":"لقاءات أسبوعية","summary":"إجابات مركزة ومباشرة عن أبرز المسائل الشرعية المتكررة في الطهارة والصلاة والمعاملات.","keyPoints":[{"time":"00:00","label":"مسائل الوضوء والصلاة"},{"time":"06:00","label":"أحكام الخمس والزكاة"},{"time":"10:30","label":"توضيحات في المعاملات"}],"youtubeId":"vvOO3bR58b4","youtubeSearchUrl":"https://www.youtube.com/watch?v=vvOO3bR58b4","archiveUrl":"https://shiavoice.com"}],
+    "videoLectures": getScholarVideos("sabah-shabbar", "السيد صباح شبر", "الفقه والأصول", "https://shiavoice.com", [{"id":"shabbar-v1","title":"ليتفقهوا في الدين — حكم شرعي مستفاد من قصة روائية","series":"برنامج ليتفقهوا في الدين","type":"video","duration":"26:30","durationSec":1590,"topic":"الفقه والاستنباط","era":"دروس مرئية","summary":"شرح تعليمي لطريقة استخراج الحكم الشرعي من النصوص الروائية مع تطبيق عملي واضح وميسر.","keyPoints":[{"time":"00:00","label":"عرض الرواية وسندها"},{"time":"10:45","label":"دلالة الألفاظ الفقهية"},{"time":"20:10","label":"التطبيق الشرعي المعاصر"}],"youtubeId":"EadizasB6-Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=EadizasB6-Y","archiveUrl":"https://lib.eshia.ir"},{"id":"shabbar-v2","title":"عشرة أجوبة فقهية قصيرة ومفيدة","series":"الاستفتاءات الشرعية","type":"video","duration":"13:50","durationSec":830,"topic":"الفقه اليومي","era":"لقاءات أسبوعية","summary":"إجابات مركزة ومباشرة عن أبرز المسائل الشرعية المتكررة في الطهارة والصلاة والمعاملات.","keyPoints":[{"time":"00:00","label":"مسائل الوضوء والصلاة"},{"time":"06:00","label":"أحكام الخمس والزكاة"},{"time":"10:30","label":"توضيحات في المعاملات"}],"youtubeId":"vvOO3bR58b4","youtubeSearchUrl":"https://www.youtube.com/watch?v=vvOO3bR58b4","archiveUrl":"https://shiavoice.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2598",
     "audioLectures": getArchivedAudio("sabah-shabbar", "السيد صباح شبر", "الفقه والأصول")
   },
@@ -260,7 +311,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "714 محاضرة صوتية",
     "videoCountLabel": "+520 مجلساً مرئياً",
     "books": [{"title":"ملامح الخطاب الحسيني المعاصر","category":"السيرة والخطابة","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"ibrahimi-v1","title":"من السنن الكونية: لكل موسى فرعون","series":"محاضرات الصحن الحسيني","type":"video","duration":"1:00:34","durationSec":3634,"topic":"التاريخ والقرآن","era":"مجلس مرئي كامل","summary":"قراءة تاريخية وقرآنية في صراع الحق والباطل عبر العصور، وكيف ينصر الله المستضعفين بالبصيرة.","keyPoints":[{"time":"00:00","label":"قوانين الصراع في القرآن الكريم"},{"time":"25:10","label":"دور الوعي الشعبي في مقاومة الطغيان"},{"time":"45:00","label":"ثورة كربلاء امتداد لخط الأنبياء"}],"youtubeId":"SxUZIwPOSo8","youtubeSearchUrl":"https://www.youtube.com/watch?v=SxUZIwPOSo8","archiveUrl":"https://www.youtube.com/@Jaafar.AlIbrahimi"}],
+    "videoLectures": getScholarVideos("jafar-alibrahimi", "الشيخ جعفر الإبراهيمي", "المنبر الحسيني والسيرة", "https://www.youtube.com/@Jaafar.AlIbrahimi", [{"id":"ibrahimi-v1","title":"من السنن الكونية: لكل موسى فرعون","series":"محاضرات الصحن الحسيني","type":"video","duration":"1:00:34","durationSec":3634,"topic":"التاريخ والقرآن","era":"مجلس مرئي كامل","summary":"قراءة تاريخية وقرآنية في صراع الحق والباطل عبر العصور، وكيف ينصر الله المستضعفين بالبصيرة.","keyPoints":[{"time":"00:00","label":"قوانين الصراع في القرآن الكريم"},{"time":"25:10","label":"دور الوعي الشعبي في مقاومة الطغيان"},{"time":"45:00","label":"ثورة كربلاء امتداد لخط الأنبياء"}],"youtubeId":"SxUZIwPOSo8","youtubeSearchUrl":"https://www.youtube.com/watch?v=SxUZIwPOSo8","archiveUrl":"https://www.youtube.com/@Jaafar.AlIbrahimi"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2575",
     "audioLectures": getArchivedAudio("jafar-alibrahimi", "الشيخ جعفر الإبراهيمي", "المنبر الحسيني والسيرة")
   },
@@ -285,7 +336,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "805 محاضرة صوتية",
     "videoCountLabel": "+690 محاضرة مرئية",
     "books": [{"title":"النهضة الحسينية في الضمير الإنساني","category":"الشعائر والتاريخ","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"fali-v1","title":"معادلة الدنيا والآخرة في ميزان القرآن","series":"المحاضرات الكبرى","type":"video","duration":"1:34:37","durationSec":5677,"topic":"السيرة والعقائد","era":"أرشيف مرئي كامل","summary":"محاضرة شاملة توازن بين السعي المشروع في عمارة الدنيا وجعلها مزرعة للآخرة دون غفلة.","keyPoints":[{"time":"00:00","label":"ذم الدنيا لمن يركن إليها"},{"time":"34:30","label":"استثمار العمر في الباقيات الصالحات"},{"time":"1:10:00","label":"المجلس الحسيني"}],"youtubeId":"XX1gWMlATV0","youtubeSearchUrl":"https://www.youtube.com/watch?v=XX1gWMlATV0","archiveUrl":"https://imamhussain.org"}],
+    "videoLectures": getScholarVideos("baqer-alfali", "السيد محمد باقر الفالي", "المنبر الحسيني والسيرة", "https://shiavoice.com", [{"id":"fali-v1","title":"معادلة الدنيا والآخرة في ميزان القرآن","series":"المحاضرات الكبرى","type":"video","duration":"1:34:37","durationSec":5677,"topic":"السيرة والعقائد","era":"أرشيف مرئي كامل","summary":"محاضرة شاملة توازن بين السعي المشروع في عمارة الدنيا وجعلها مزرعة للآخرة دون غفلة.","keyPoints":[{"time":"00:00","label":"ذم الدنيا لمن يركن إليها"},{"time":"34:30","label":"استثمار العمر في الباقيات الصالحات"},{"time":"1:10:00","label":"المجلس الحسيني"}],"youtubeId":"XX1gWMlATV0","youtubeSearchUrl":"https://www.youtube.com/watch?v=XX1gWMlATV0","archiveUrl":"https://imamhussain.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-323",
     "audioLectures": getArchivedAudio("baqer-alfali", "السيد محمد باقر الفالي", "المنبر الحسيني والسيرة")
   },
@@ -310,7 +361,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "768 محاضرة صوتية",
     "videoCountLabel": "+740 حلقة مرئية",
     "books": [{"title":"دروس في فن الخطابة الحسينية","category":"أدب المنبر","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"muhajer-v1","title":"الإنسان في عوالم البرزخ وما بعد الموت","series":"محاضرات العقيدة والآخرة","type":"video","duration":"58:28","durationSec":3508,"topic":"العقيدة والسلوك","era":"أرشيف مرئي","summary":"بيان روائي وتفسيري لمراحل البرزخ، مرافقة الأعمال الصالحة، والرجاء برحمة الله وشفاعة أهل البيت.","keyPoints":[{"time":"00:00","label":"العمل الصالح هو الزاد الحقيقي"},{"time":"24:00","label":"عالم البرزخ في القرآن والحديث"},{"time":"44:10","label":"الاستعداد للقاء الله"}],"youtubeId":"qbb-pgplfMk","youtubeSearchUrl":"https://www.youtube.com/watch?v=qbb-pgplfMk","archiveUrl":"https://al-muhajir.com"}],
+    "videoLectures": getScholarVideos("abdulhamid-almuhajer", "الشيخ عبد الحميد المهاجر", "المنبر الحسيني والسيرة", "https://al-muhajir.com", [{"id":"muhajer-v1","title":"الإنسان في عوالم البرزخ وما بعد الموت","series":"محاضرات العقيدة والآخرة","type":"video","duration":"58:28","durationSec":3508,"topic":"العقيدة والسلوك","era":"أرشيف مرئي","summary":"بيان روائي وتفسيري لمراحل البرزخ، مرافقة الأعمال الصالحة، والرجاء برحمة الله وشفاعة أهل البيت.","keyPoints":[{"time":"00:00","label":"العمل الصالح هو الزاد الحقيقي"},{"time":"24:00","label":"عالم البرزخ في القرآن والحديث"},{"time":"44:10","label":"الاستعداد للقاء الله"}],"youtubeId":"qbb-pgplfMk","youtubeSearchUrl":"https://www.youtube.com/watch?v=qbb-pgplfMk","archiveUrl":"https://al-muhajir.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-49",
     "audioLectures": getArchivedAudio("abdulhamid-almuhajer", "الشيخ عبد الحميد المهاجر", "المنبر الحسيني والسيرة")
   },
@@ -335,7 +386,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "118 محاضرة صوتية",
     "videoCountLabel": "+480 محاضرة مرئية",
     "books": [{"title":"المعجم الأصولي","category":"أصول الفقه","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"تأملات في العقيدة والقرآن","category":"التفسير والعقائد","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"sanqoor-v1","title":"السيدة فاطمة (ع) وآية التطهير — دراسة استدلالية","series":"الليالي الفاطمية","type":"video","duration":"1:20:18","durationSec":4818,"topic":"العقائد والتفسير","era":"البحرين","summary":"بحث علمي مستفيض في تفسير آية التطهير ومقام الصديقة الزهراء عليها السلام في النصوص المعتبرة.","keyPoints":[{"time":"00:00","label":"تحليل سياق آية التطهير"},{"time":"31:20","label":"مناقشة الأقوال التفسيرية"},{"time":"59:15","label":"دلالات العصمة والطهارة"}],"youtubeId":"ShZWmtWPMns","youtubeSearchUrl":"https://www.youtube.com/watch?v=ShZWmtWPMns","archiveUrl":"https://www.alhodacenter.com"}],
+    "videoLectures": getScholarVideos("mohammad-sanqoor", "الشيخ محمد صنقور", "الفقه والأصول", "https://www.alhodacenter.com", [{"id":"sanqoor-v1","title":"السيدة فاطمة (ع) وآية التطهير — دراسة استدلالية","series":"الليالي الفاطمية","type":"video","duration":"1:20:18","durationSec":4818,"topic":"العقائد والتفسير","era":"البحرين","summary":"بحث علمي مستفيض في تفسير آية التطهير ومقام الصديقة الزهراء عليها السلام في النصوص المعتبرة.","keyPoints":[{"time":"00:00","label":"تحليل سياق آية التطهير"},{"time":"31:20","label":"مناقشة الأقوال التفسيرية"},{"time":"59:15","label":"دلالات العصمة والطهارة"}],"youtubeId":"ShZWmtWPMns","youtubeSearchUrl":"https://www.youtube.com/watch?v=ShZWmtWPMns","archiveUrl":"https://www.alhodacenter.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-4067",
     "audioLectures": getArchivedAudio("mohammad-sanqoor", "الشيخ محمد صنقور", "الفقه والأصول")
   },
@@ -360,7 +411,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "375 محاضرة صوتية",
     "videoCountLabel": "+900 حلقة مرئية",
     "books": [{"title":"نداء القرآن في تربية الإنسان","category":"التفسير والتربية","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"qazwini-v1","title":"من وحي القرآن: تفسير سورة الواقعة","series":"مجالس التفسير في الصحن الحسيني","type":"video","duration":"41:52","durationSec":2512,"topic":"التفسير والقرآن","era":"كربلاء المقدسة","summary":"وقفة تفسيرية مع آيات سورة الواقعة حول أصناف الناس يوم القيامة ومقام السابقين المقربين.","keyPoints":[{"time":"00:00","label":"مراتب أهل الجنة في السورة"},{"time":"17:00","label":"الأعمال الموجبة للقرب الإلهي"},{"time":"31:45","label":"موعظة وختام المجلس"}],"youtubeId":"0bQEz4_MX3Q","youtubeSearchUrl":"https://www.youtube.com/watch?v=0bQEz4_MX3Q","archiveUrl":"http://www.alqazwini.org"}],
+    "videoLectures": getScholarVideos("murtadha-alqazwini", "السيد مرتضى القزويني", "التفسير والقرآن", "http://www.alqazwini.org", [{"id":"qazwini-v1","title":"من وحي القرآن: تفسير سورة الواقعة","series":"مجالس التفسير في الصحن الحسيني","type":"video","duration":"41:52","durationSec":2512,"topic":"التفسير والقرآن","era":"كربلاء المقدسة","summary":"وقفة تفسيرية مع آيات سورة الواقعة حول أصناف الناس يوم القيامة ومقام السابقين المقربين.","keyPoints":[{"time":"00:00","label":"مراتب أهل الجنة في السورة"},{"time":"17:00","label":"الأعمال الموجبة للقرب الإلهي"},{"time":"31:45","label":"موعظة وختام المجلس"}],"youtubeId":"0bQEz4_MX3Q","youtubeSearchUrl":"https://www.youtube.com/watch?v=0bQEz4_MX3Q","archiveUrl":"http://www.alqazwini.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2235",
     "audioLectures": getArchivedAudio("murtadha-alqazwini", "السيد مرتضى القزويني", "التفسير والقرآن")
   },
@@ -385,7 +436,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "363 محاضرة صوتية",
     "videoCountLabel": "+310 محاضرة مرئية",
     "books": [{"title":"التدبر في القرآن","category":"التفسير والتربية","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"الرسول الأعظم قدوة وأسوة","category":"السيرة النبوية","platformName":"شبكة رافد","platformUrl":"https://rafed.net"}],
-    "videoLectures": [{"id":"shirazi-v1","title":"ومضات — كيف نكون من الموفقين؟","series":"سلسلة ومضات التربوية","type":"video","duration":"1:01:50","durationSec":3710,"topic":"التربية والأخلاق","era":"أرشيف مرئي موثق","summary":"محاضرة تربوية شاملة تبين أسباب التوفيق في العلم والعمل والعبادة، بدءاً من بر الوالدين وحسن الظن بالله.","keyPoints":[{"time":"00:00","label":"مفتاح التوفيق: النية الخالصة"},{"time":"24:50","label":"أثر الدعاء ورضا الوالدين"},{"time":"45:10","label":"تنظيم الوقت والعمل الصالح"}],"youtubeId":"tXOXoBXvLCQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=tXOXoBXvLCQ","archiveUrl":"https://alshirazi.net"}],
+    "videoLectures": getScholarVideos("mohammad-reza-alshirazi", "السيد محمد رضا الشيرازي", "الأخلاق والسلوك", "https://alshirazi.net", [{"id":"shirazi-v1","title":"ومضات — كيف نكون من الموفقين؟","series":"سلسلة ومضات التربوية","type":"video","duration":"1:01:50","durationSec":3710,"topic":"التربية والأخلاق","era":"أرشيف مرئي موثق","summary":"محاضرة تربوية شاملة تبين أسباب التوفيق في العلم والعمل والعبادة، بدءاً من بر الوالدين وحسن الظن بالله.","keyPoints":[{"time":"00:00","label":"مفتاح التوفيق: النية الخالصة"},{"time":"24:50","label":"أثر الدعاء ورضا الوالدين"},{"time":"45:10","label":"تنظيم الوقت والعمل الصالح"}],"youtubeId":"tXOXoBXvLCQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=tXOXoBXvLCQ","archiveUrl":"https://alshirazi.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-953",
     "audioLectures": getArchivedAudio("mohammad-reza-alshirazi", "السيد محمد رضا الشيرازي", "الأخلاق والسلوك")
   },
@@ -410,7 +461,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "872 محاضرة صوتية",
     "videoCountLabel": "+390 محاضرة مرئية",
     "books": [{"title":"القواعد الفقهية وتطبيقاتها","category":"الفقه والأصول","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"malki-v1","title":"محاضرة ليلة السادس من محرم الحرام — القيم الحسينية","series":"مجالس محرم الحرام","type":"video","duration":"1:05:42","durationSec":3942,"topic":"السيرة والفقه","era":"أرشيف مرئي","summary":"دراسة منبرية حول الأبعاد الحضارية والأخلاقية في مواقف أنصار الإمام الحسين عليه السلام.","keyPoints":[{"time":"00:00","label":"دلالات الثبات على الحق"},{"time":"25:15","label":"مقام الشباب في كربلاء"},{"time":"48:30","label":"الخلاصة الوجدانية"}],"youtubeId":"e_fz0HnytWY","youtubeSearchUrl":"https://www.youtube.com/watch?v=e_fz0HnytWY","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("fadhel-almalki", "الشيخ فاضل المالكي", "الفقه والأصول", "https://www.instagram.com/fadhil_al_maliki", [{"id":"malki-v1","title":"محاضرة ليلة السادس من محرم الحرام — القيم الحسينية","series":"مجالس محرم الحرام","type":"video","duration":"1:05:42","durationSec":3942,"topic":"السيرة والفقه","era":"أرشيف مرئي","summary":"دراسة منبرية حول الأبعاد الحضارية والأخلاقية في مواقف أنصار الإمام الحسين عليه السلام.","keyPoints":[{"time":"00:00","label":"دلالات الثبات على الحق"},{"time":"25:15","label":"مقام الشباب في كربلاء"},{"time":"48:30","label":"الخلاصة الوجدانية"}],"youtubeId":"e_fz0HnytWY","youtubeSearchUrl":"https://www.youtube.com/watch?v=e_fz0HnytWY","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-313",
     "audioLectures": getArchivedAudio("fadhel-almalki", "الشيخ فاضل المالكي", "الفقه والأصول")
   },
@@ -435,7 +486,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "65 محاضرة صوتية",
     "videoCountLabel": "+280 حلقة مرئية",
     "books": [{"title":"نفحات الأزهار في خلاصة عبقات الأنوار","category":"علم الكلام والحديث","platformName":"مركز الأبحاث العقائدية","platformUrl":"https://www.aqaed.com"},{"title":"تحقيقات في الإمامة والغدير","category":"العقائد","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"milani-v1","title":"مجلس ومحاضرة الليالي الفاطمية — جمادى الأولى","series":"الدروس العقائدية والتاريخية","type":"video","duration":"1:06:12","durationSec":3972,"topic":"العقائد والتاريخ","era":"دروس مرئية","summary":"تحقيق تاريخي وروائي حول سيرة الصديقة الطاهرة فاطمة الزهراء عليها السلام ومصادر توثيقها.","keyPoints":[{"time":"00:00","label":"الروايات التاريخية الموثقة"},{"time":"25:50","label":"مضامين الخطبة الفدكية"},{"time":"48:10","label":"الخلاصة العلمية"}],"youtubeId":"diY4O45P9lM","youtubeSearchUrl":"https://www.youtube.com/watch?v=diY4O45P9lM","archiveUrl":"https://al-milani.com"}],
+    "videoLectures": getScholarVideos("ali-almilani", "السيد علي الميلاني", "العقائد والفكر", "https://al-milani.com", [{"id":"milani-v1","title":"مجلس ومحاضرة الليالي الفاطمية — جمادى الأولى","series":"الدروس العقائدية والتاريخية","type":"video","duration":"1:06:12","durationSec":3972,"topic":"العقائد والتاريخ","era":"دروس مرئية","summary":"تحقيق تاريخي وروائي حول سيرة الصديقة الطاهرة فاطمة الزهراء عليها السلام ومصادر توثيقها.","keyPoints":[{"time":"00:00","label":"الروايات التاريخية الموثقة"},{"time":"25:50","label":"مضامين الخطبة الفدكية"},{"time":"48:10","label":"الخلاصة العلمية"}],"youtubeId":"diY4O45P9lM","youtubeSearchUrl":"https://www.youtube.com/watch?v=diY4O45P9lM","archiveUrl":"https://al-milani.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-305",
     "audioLectures": getArchivedAudio("ali-almilani", "السيد علي الميلاني", "العقائد والفكر")
   },
@@ -460,7 +511,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "548 محاضرة صوتية",
     "videoCountLabel": "+490 حلقة مرئية",
     "books": [{"title":"إضاءات من سورة يوسف","category":"التدبر القرآني","platformName":"مكتبة الكفيل","platformUrl":"https://alkafeel.net"}],
-    "videoLectures": [{"id":"hasnawi-v1","title":"سلسلة محاضرات: الرحمة الإلهية","series":"مجالس 1444هـ","type":"video","duration":"54:18","durationSec":3258,"topic":"العرفان والأخلاق","era":"أرشيف مرئي","summary":"بيان سعة الرحمة الإلهية في القرآن والأدعية وكيفية تجلي الرحمة في تعامل المؤمن مع الخلق.","keyPoints":[{"time":"00:00","label":"كتب ربكم على نفسه الرحمة"},{"time":"22:15","label":"التراحم الأسري والاجتماعي"},{"time":"40:40","label":"مناجاة الرجاء"}],"youtubeId":"xYBY7dlnjLg","youtubeSearchUrl":"https://www.youtube.com/watch?v=xYBY7dlnjLg","archiveUrl":"https://www.instagram.com/zamanalhasnawi"}],
+    "videoLectures": getScholarVideos("zaman-alhasnawi", "الشيخ زمان الحسناوي", "التفسير والقرآن", "https://www.instagram.com/zamanalhasnawi", [{"id":"hasnawi-v1","title":"سلسلة محاضرات: الرحمة الإلهية","series":"مجالس 1444هـ","type":"video","duration":"54:18","durationSec":3258,"topic":"العرفان والأخلاق","era":"أرشيف مرئي","summary":"بيان سعة الرحمة الإلهية في القرآن والأدعية وكيفية تجلي الرحمة في تعامل المؤمن مع الخلق.","keyPoints":[{"time":"00:00","label":"كتب ربكم على نفسه الرحمة"},{"time":"22:15","label":"التراحم الأسري والاجتماعي"},{"time":"40:40","label":"مناجاة الرجاء"}],"youtubeId":"xYBY7dlnjLg","youtubeSearchUrl":"https://www.youtube.com/watch?v=xYBY7dlnjLg","archiveUrl":"https://www.instagram.com/zamanalhasnawi"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-1538",
     "audioLectures": getArchivedAudio("zaman-alhasnawi", "الشيخ زمان الحسناوي", "التفسير والقرآن")
   },
@@ -485,7 +536,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "413 محاضرة صوتية",
     "videoCountLabel": "+650 حلقة مرئية",
     "books": [{"title":"كيف تبني مستقبلك؟","category":"التنمية والتربية","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"من هدى القرآن","category":"التفسير","platformName":"مكتبة يعسوب الدين","platformUrl":"https://yasoob.com"}],
-    "videoLectures": [{"id":"modarresi-v1","title":"الأخلاق الحسنة — قصص وعبر واقعية","series":"لقاءات فكرية وتربوية","type":"video","duration":"54:07","durationSec":3247,"topic":"الأخلاق والتربية","era":"حلقات مرئية","summary":"مجموعة من القصص والشواهد المؤثرة حول أثر حسن الخلق والصفح في إصلاح القلوب والمجتمع.","keyPoints":[{"time":"00:00","label":"قوة الكلمة الطيبة"},{"time":"21:40","label":"مواقف من سيرة النبي وأهل البيت"},{"time":"39:20","label":"وصايا عملية للشباب"}],"youtubeId":"JSd91KQg1zk","youtubeSearchUrl":"https://www.youtube.com/watch?v=JSd91KQg1zk","archiveUrl":"https://www.modarresi.org"}],
+    "videoLectures": getScholarVideos("hadi-almodarresi", "السيد هادي المدرسي", "التفسير والقرآن", "https://www.modarresi.org", [{"id":"modarresi-v1","title":"الأخلاق الحسنة — قصص وعبر واقعية","series":"لقاءات فكرية وتربوية","type":"video","duration":"54:07","durationSec":3247,"topic":"الأخلاق والتربية","era":"حلقات مرئية","summary":"مجموعة من القصص والشواهد المؤثرة حول أثر حسن الخلق والصفح في إصلاح القلوب والمجتمع.","keyPoints":[{"time":"00:00","label":"قوة الكلمة الطيبة"},{"time":"21:40","label":"مواقف من سيرة النبي وأهل البيت"},{"time":"39:20","label":"وصايا عملية للشباب"}],"youtubeId":"JSd91KQg1zk","youtubeSearchUrl":"https://www.youtube.com/watch?v=JSd91KQg1zk","archiveUrl":"https://www.modarresi.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-319",
     "audioLectures": getArchivedAudio("hadi-almodarresi", "السيد هادي المدرسي", "التفسير والقرآن")
   },
@@ -510,7 +561,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "68 محاضرة صوتية",
     "videoCountLabel": "+420 محاضرة مرئية",
     "books": [{"title":"أجوبة المسائل الفقهية والشرعية","category":"الفقه","platformName":"موقع المقاوم","platformUrl":"https://almuqawim.net"},{"title":"دروس في التفسير والعقيدة","category":"العقائد والقرآن","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"isa-v1","title":"خطبة الجمعة من جامع الإمام الصادق (ع) — معاني التقوى والثبات","series":"الأرشيف المرئي للخطب","type":"video","duration":"33:21","durationSec":2001,"topic":"الأخلاق والفقه","era":"البحرين","summary":"تسجيل مرئي لخطبة الجمعة يتضمن مواعظ قرآنية حول الصبر والتقوى ووحدة الكلمة.","keyPoints":[{"time":"00:00","label":"مقدمة الخطبة والموعظة القرآنية"},{"time":"15:20","label":"دروس من سيرة أهل البيت"},{"time":"26:00","label":"توصيات عملية للمؤمنين"}],"youtubeId":"dSimIl_2Q2I","youtubeSearchUrl":"https://www.youtube.com/watch?v=dSimIl_2Q2I","archiveUrl":"https://almuqawim.net"}],
+    "videoLectures": getScholarVideos("isa-qassim", "آية الله الشيخ عيسى قاسم", "الفقه والأصول", "https://almuqawim.net", [{"id":"isa-v1","title":"خطبة الجمعة من جامع الإمام الصادق (ع) — معاني التقوى والثبات","series":"الأرشيف المرئي للخطب","type":"video","duration":"33:21","durationSec":2001,"topic":"الأخلاق والفقه","era":"البحرين","summary":"تسجيل مرئي لخطبة الجمعة يتضمن مواعظ قرآنية حول الصبر والتقوى ووحدة الكلمة.","keyPoints":[{"time":"00:00","label":"مقدمة الخطبة والموعظة القرآنية"},{"time":"15:20","label":"دروس من سيرة أهل البيت"},{"time":"26:00","label":"توصيات عملية للمؤمنين"}],"youtubeId":"dSimIl_2Q2I","youtubeSearchUrl":"https://www.youtube.com/watch?v=dSimIl_2Q2I","archiveUrl":"https://almuqawim.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-4574",
     "audioLectures": getArchivedAudio("isa-qassim", "آية الله الشيخ عيسى قاسم", "الفقه والأصول")
   },
@@ -535,7 +586,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "60 محاضرة صوتية",
     "videoCountLabel": "+490 محاضرة مرئية",
     "books": [{"title":"المفاهيم الإسلامية في الواقع المعاصر","category":"الفكر الإسلامي","platformName":"الموقع الرسمي","platformUrl":"https://alghuraifi.org"},{"title":"قراءة في المشروع الحسيني","category":"السيرة والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"ghuraifi-v1","title":"كيف نعيش روحانية العبادة؟","series":"محاضرات جامع الإمام الصادق","type":"video","duration":"54:48","durationSec":3288,"topic":"العبادات والسلوك","era":"البحرين","summary":"محاضرة تربوية معمقة حول تحويل العبادات من طقوس آلية إلى حالة روحية حية تنعكس على القلب والخلق.","keyPoints":[{"time":"00:00","label":"أسباب الجمود الروحي في العبادة"},{"time":"22:00","label":"مفاتيح الخشوع في الصلاة والدعاء"},{"time":"40:15","label":"أثر الروحانية في التعامل مع الناس"}],"youtubeId":"2T9Rsbxs0cQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=2T9Rsbxs0cQ","archiveUrl":"https://alghuraifi.org"}],
+    "videoLectures": getScholarVideos("abdullah-alghuraifi", "السيد عبد الله الغريفي", "العقائد والفكر", "https://alghuraifi.org", [{"id":"ghuraifi-v1","title":"كيف نعيش روحانية العبادة؟","series":"محاضرات جامع الإمام الصادق","type":"video","duration":"54:48","durationSec":3288,"topic":"العبادات والسلوك","era":"البحرين","summary":"محاضرة تربوية معمقة حول تحويل العبادات من طقوس آلية إلى حالة روحية حية تنعكس على القلب والخلق.","keyPoints":[{"time":"00:00","label":"أسباب الجمود الروحي في العبادة"},{"time":"22:00","label":"مفاتيح الخشوع في الصلاة والدعاء"},{"time":"40:15","label":"أثر الروحانية في التعامل مع الناس"}],"youtubeId":"2T9Rsbxs0cQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=2T9Rsbxs0cQ","archiveUrl":"https://alghuraifi.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2689",
     "audioLectures": getArchivedAudio("abdullah-alghuraifi", "السيد عبد الله الغريفي", "العقائد والفكر")
   },
@@ -560,7 +611,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "4 محاضرة صوتية",
     "videoCountLabel": "+180 محاضرة مرئية",
     "books": [{"title":"بحوث ودروس فقهية وإرشادية في المنبر والحوزة","category":"الإرشاد والبحوث","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%86%D8%AC%D8%A7%D8%AA%D9%8A%20%D8%A8%D8%AD%D9%88%D8%AB%20%D9%88%D9%83%D8%AA%D8%A8"},{"title":"محاضرات وبيانات التوجيه الاجتماعي في البحرين","category":"الشأن العام والتوجيه","platformName":"شبكة رافد","platformUrl":"https://rafed.net"}],
-    "videoLectures": [{"id":"najati-v1","title":"محاضرة فكرية وتوثيقية — آية الله الشيخ حسين النجاتي","series":"كلمات ولقاءات علمية","type":"video","duration":"00:41","durationSec":41,"topic":"تراث وتوجيه","era":"أرشيف مرئي","summary":"مقطع مرئي تعريفي وتوثيقي من نشاطات الشيخ حسين النجاتي العلمية والاجتماعية.","keyPoints":[{"time":"00:00","label":"المداخلة والتوجيه"}],"youtubeId":"gewqqWRHCZY","youtubeSearchUrl":"https://www.youtube.com/watch?v=gewqqWRHCZY","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("hussein-alnajati", "آية الله الشيخ حسين النجاتي", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"najati-v1","title":"محاضرة فكرية وتوثيقية — آية الله الشيخ حسين النجاتي","series":"كلمات ولقاءات علمية","type":"video","duration":"00:41","durationSec":41,"topic":"تراث وتوجيه","era":"أرشيف مرئي","summary":"مقطع مرئي تعريفي وتوثيقي من نشاطات الشيخ حسين النجاتي العلمية والاجتماعية.","keyPoints":[{"time":"00:00","label":"المداخلة والتوجيه"}],"youtubeId":"gewqqWRHCZY","youtubeSearchUrl":"https://www.youtube.com/watch?v=gewqqWRHCZY","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2132",
     "audioLectures": ([{"id":"najati-a1","title":"وقفة مع مضامين روايات البداء","series":"المحاضرات العقائدية التخصصية","type":"audio","duration":"34:59","durationSec":2099,"topic":"علم الكلام والعقائد","era":"البحرين","summary":"تحليل علمي وعقدي لمعنى البداء في مدرسة أهل البيت عليهم السلام وتنزيه علم الله الأزلي.","keyPoints":[{"time":"00:00","label":"التعريف اللغوي والاصطلاحي للبداء"},{"time":"14:15","label":"الفرق بين البداء والنسخ والقدرة الإلهية"},{"time":"25:30","label":"تطبيقات قرآنية وروائية"}],"youtubeId":"A7joVUT6OFM","youtubeSearchUrl":"https://www.youtube.com/watch?v=A7joVUT6OFM","archiveUrl":"https://lib.eshia.ir","sourceUrl":"https://www.youtube.com/watch?v=A7joVUT6OFM","sourceName":"أرشيف المحاضرات · يوتيوب"}] as ScholarLecture[]).concat(getArchivedAudio("hussein-alnajati", "آية الله الشيخ حسين النجاتي", "الفقه والأصول"))
   },
@@ -585,7 +636,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "113 محاضرة صوتية",
     "videoCountLabel": "+290 مجلساً مرئياً",
     "books": [{"title":"دروس من منبر أهل البيت في البحرين","category":"السيرة والخطابة","platformName":"صوت الشيعة","platformUrl":"https://shiavoice.com"}],
-    "videoLectures": [{"id":"juffairi-v1","title":"مجلس شهادة أمير المؤمنين (ع) — دروس في الإخلاص والثبات","series":"الأرشيف المرئي — البحرين","type":"video","duration":"32:25","durationSec":1945,"topic":"السيرة والتربية","era":"البحرين","summary":"مجلس مرئي يستحضر سيرة الإمام علي عليه السلام في المحراب ووصيته الخالدة لأبنائه والأمة.","keyPoints":[{"time":"00:00","label":"عظمة اللحظات الأخيرة في حياة الإمام"},{"time":"14:30","label":"وصية تقوى الله ونظم الأمر"},{"time":"26:00","label":"الختام الحسيني"}],"youtubeId":"ebUxvK7dih4","youtubeSearchUrl":"https://www.youtube.com/watch?v=ebUxvK7dih4","archiveUrl":"https://shiavoice.com"}],
+    "videoLectures": getScholarVideos("ali-aljuffairi", "الشيخ علي الجفيري", "المنبر الحسيني والسيرة", "https://shiavoice.com", [{"id":"juffairi-v1","title":"مجلس شهادة أمير المؤمنين (ع) — دروس في الإخلاص والثبات","series":"الأرشيف المرئي — البحرين","type":"video","duration":"32:25","durationSec":1945,"topic":"السيرة والتربية","era":"البحرين","summary":"مجلس مرئي يستحضر سيرة الإمام علي عليه السلام في المحراب ووصيته الخالدة لأبنائه والأمة.","keyPoints":[{"time":"00:00","label":"عظمة اللحظات الأخيرة في حياة الإمام"},{"time":"14:30","label":"وصية تقوى الله ونظم الأمر"},{"time":"26:00","label":"الختام الحسيني"}],"youtubeId":"ebUxvK7dih4","youtubeSearchUrl":"https://www.youtube.com/watch?v=ebUxvK7dih4","archiveUrl":"https://shiavoice.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-13082",
     "audioLectures": getArchivedAudio("ali-aljuffairi", "الشيخ علي الجفيري", "المنبر الحسيني والسيرة")
   },
@@ -610,7 +661,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+260 مجلساً صوتياً",
     "videoCountLabel": "+210 مجالس مرئية",
     "books": [{"title":"إضاءات من سيرة أنصار الحسين (ع)","category":"السيرة الحسينية","platformName":"شبكة رافد","platformUrl":"https://rafed.net"}],
-    "videoLectures": [{"id":"sitri-v1","title":"محاضرة في سيرة السيدة أم البنين (ع) والتربية الصالحة","series":"المناسبات الدينية","type":"video","duration":"49:00","durationSec":2940,"topic":"السيرة والتربية","era":"أرشيف مرئي","summary":"تأمل في دور المرأة الصالحة في تنشئة جيل التضحية والوفاء من خلال سيرة السيدة أم البنين عليها السلام.","keyPoints":[{"time":"00:00","label":"مكانة السيدة أم البنين في بيت النبوة"},{"time":"21:10","label":"تربية الأبناء على القيم والعقيدة"},{"time":"38:00","label":"شواهد من الوفاء الحسيني"}],"youtubeId":"5usJMWQ8Izg","youtubeSearchUrl":"https://www.youtube.com/watch?v=5usJMWQ8Izg","archiveUrl":"https://shiavoice.com"}],
+    "videoLectures": getScholarVideos("fadhel-alsitri", "الشيخ فاضل الستري", "المنبر الحسيني والسيرة", "https://shiavoice.com", [{"id":"sitri-v1","title":"محاضرة في سيرة السيدة أم البنين (ع) والتربية الصالحة","series":"المناسبات الدينية","type":"video","duration":"49:00","durationSec":2940,"topic":"السيرة والتربية","era":"أرشيف مرئي","summary":"تأمل في دور المرأة الصالحة في تنشئة جيل التضحية والوفاء من خلال سيرة السيدة أم البنين عليها السلام.","keyPoints":[{"time":"00:00","label":"مكانة السيدة أم البنين في بيت النبوة"},{"time":"21:10","label":"تربية الأبناء على القيم والعقيدة"},{"time":"38:00","label":"شواهد من الوفاء الحسيني"}],"youtubeId":"5usJMWQ8Izg","youtubeSearchUrl":"https://www.youtube.com/watch?v=5usJMWQ8Izg","archiveUrl":"https://shiavoice.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A",
     "audioLectures": [{"id":"sitri-a1","title":"مجلس حسيني في مأتم دار الحسين (ع) — معاني الوفاء","series":"المجالس العاشورائية","type":"audio","duration":"37:33","durationSec":2253,"topic":"السيرة الحسينية","era":"البحرين","summary":"قراءة في قيم الوفاء والإيثار والتربية الأسرية في مدرسة كربلاء الخالدة.","keyPoints":[{"time":"00:00","label":"قيمة الوفاء في التراث الإسلامي"},{"time":"16:40","label":"دروس في الثبات الأسري"},{"time":"29:00","label":"الختام الوجداني"}],"youtubeId":"ihBewVSCTKk","youtubeSearchUrl":"https://www.youtube.com/watch?v=ihBewVSCTKk","archiveUrl":"https://shiavoice.com","sourceUrl":"https://www.youtube.com/watch?v=ihBewVSCTKk","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -635,7 +686,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "13 محاضرة صوتية",
     "videoCountLabel": "+95 تسجيل مرئي",
     "books": [{"title":"ملامح الفكر الإصلاحي والقضائي","category":"الفقه والقضاء","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"jamri-v1","title":"كلمة أرشيفية في جامع الإمام الصادق (ع) بالدراز — 2001م","series":"الأرشيف التاريخي البحريني","type":"video","duration":"00:48","durationSec":48,"topic":"تاريخ وخطابة","era":"2001م — البحرين","summary":"توثيق مرئي نادر لبداية كلمة الشيخ عبد الأمير الجمري في جامع الإمام الصادق بالدراز.","keyPoints":[{"time":"00:00","label":"مطلع الكلمة التاريخية"}],"youtubeId":"LV97uqs13V8","youtubeSearchUrl":"https://www.youtube.com/watch?v=LV97uqs13V8","archiveUrl":"https://alfeker.net"}],
+    "videoLectures": getScholarVideos("abdulamir-aljamri", "الشيخ عبد الأمير الجمري", "الفقه والأصول", "https://alfeker.net", [{"id":"jamri-v1","title":"كلمة أرشيفية في جامع الإمام الصادق (ع) بالدراز — 2001م","series":"الأرشيف التاريخي البحريني","type":"video","duration":"00:48","durationSec":48,"topic":"تاريخ وخطابة","era":"2001م — البحرين","summary":"توثيق مرئي نادر لبداية كلمة الشيخ عبد الأمير الجمري في جامع الإمام الصادق بالدراز.","keyPoints":[{"time":"00:00","label":"مطلع الكلمة التاريخية"}],"youtubeId":"LV97uqs13V8","youtubeSearchUrl":"https://www.youtube.com/watch?v=LV97uqs13V8","archiveUrl":"https://alfeker.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-4535",
     "audioLectures": getArchivedAudio("abdulamir-aljamri", "الشيخ عبد الأمير الجمري", "الفقه والأصول")
   },
@@ -658,9 +709,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://lib.eshia.ir",
     "officialArchiveName": "موسوعة الحدائق الناضرة — مدرسة الفقاهة",
     "audioCountLabel": "موسوعات وشروح دراسية",
-    "videoCountLabel": "ندوات في منهجه الفقهي",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"الحدائق الناضرة في أحكام العترة الطاهرة (25 مجلداً)","category":"الفقه الاستدلالي","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"لؤلؤة البحرين في الإجازة لقرة العينين","category":"الرجال والتراجم","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"الكشكول (أنيس المسافر وجليس الحاضر)","category":"الأدب والتاريخ","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"yusuf-v1","title":"قصة تأليف كتاب الحدائق الناضرة — سيرة الشيخ يوسف البحراني","series":"سيرة أعلام البحرين","type":"video","duration":"01:28","durationSec":88,"topic":"السيرة العلمية","era":"تراث العلماء","summary":"إضاءة سريعة على رحلة الشيخ يوسف البحراني العلمية من البحرين إلى شيراز وكربلاء وتأليفه للحدائق الناضرة.","keyPoints":[{"time":"00:00","label":"الظروف التاريخية للتأليف"},{"time":"00:45","label":"الإخلاص والعطاء العلمي في كربلاء"}],"youtubeId":"uuC9__E900E","youtubeSearchUrl":"https://www.youtube.com/watch?v=uuC9__E900E","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("yusuf-albahrani", "المحقق الشيخ يوسف البحراني", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"yusuf-v1","title":"قصة تأليف كتاب الحدائق الناضرة — سيرة الشيخ يوسف البحراني","series":"سيرة أعلام البحرين","type":"video","duration":"01:28","durationSec":88,"topic":"السيرة العلمية","era":"تراث العلماء","summary":"إضاءة سريعة على رحلة الشيخ يوسف البحراني العلمية من البحرين إلى شيراز وكربلاء وتأليفه للحدائق الناضرة.","keyPoints":[{"time":"00:00","label":"الظروف التاريخية للتأليف"},{"time":"00:45","label":"الإخلاص والعطاء العلمي في كربلاء"}],"youtubeId":"uuC9__E900E","youtubeSearchUrl":"https://www.youtube.com/watch?v=uuC9__E900E","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-JyLcU",
     "audioLectures": [{"id":"yusuf-albahrani-sv-1","title":"من سيرة المحقق الشيخ يوسف البحراني · الشيخ ياسين الجمري","series":"تراث علماء البحرين · صوت الشيعة","type":"audio","duration":"3:51","durationSec":231,"topic":"أصول الفقه والتاريخ","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج المحقق الشيخ يوسف البحراني.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"01:17","label":"محور البحث: من سيرة المحقق الشيخ يوسف البحراني ·"},{"time":"02:34","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"48l4ZN1naOY","youtubeSearchUrl":"https://www.youtube.com/watch?v=48l4ZN1naOY","archiveUrl":"https://shiavoice.com/play-JyLcU","audioStreamUrl":"https://shiavoice.com/stream-JyLcU","sourceUrl":"https://shiavoice.com/play-JyLcU","sourceName":"موقع صوت الشيعة"}]
   },
@@ -683,9 +734,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://lib.eshia.ir",
     "officialArchiveName": "المكتبة الشيعية — شروح نهج البلاغة",
     "audioCountLabel": "شروح مسجلة لنهج البلاغة",
-    "videoCountLabel": "دراسات في تراثه الفلسفي",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"شرح نهج البلاغة (الشرح الكبير والوسيط)","category":"الفلسفة والبلاغة","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"قواعد المرام في علم الكلام","category":"العقائد والكلام","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"maytham-v1","title":"مكانة شرح ابن ميثم البحراني مقارنة بشروح نهج البلاغة","series":"إضاءات تراثية","type":"video","duration":"07:40","durationSec":460,"topic":"التراث والكلام","era":"البحرين","summary":"مقارنة علمية تبرز الخصائص الكلامية والفلسفية التي تميز بها شرح ابن ميثم البحراني.","keyPoints":[{"time":"00:00","label":"خصائص شرح ابن ميثم"},{"time":"04:00","label":"الجمع بين الحكمة والبيان"}],"youtubeId":"kFW2heBag28","youtubeSearchUrl":"https://www.youtube.com/watch?v=kFW2heBag28","archiveUrl":"https://shiaonlinelibrary.com"}],
+    "videoLectures": getScholarVideos("maytham-albahrani", "كمال الدين ميثم البحراني", "العقائد والفكر", "https://lib.eshia.ir", [{"id":"maytham-v1","title":"مكانة شرح ابن ميثم البحراني مقارنة بشروح نهج البلاغة","series":"إضاءات تراثية","type":"video","duration":"07:40","durationSec":460,"topic":"التراث والكلام","era":"البحرين","summary":"مقارنة علمية تبرز الخصائص الكلامية والفلسفية التي تميز بها شرح ابن ميثم البحراني.","keyPoints":[{"time":"00:00","label":"خصائص شرح ابن ميثم"},{"time":"04:00","label":"الجمع بين الحكمة والبيان"}],"youtubeId":"kFW2heBag28","youtubeSearchUrl":"https://www.youtube.com/watch?v=kFW2heBag28","archiveUrl":"https://shiaonlinelibrary.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D9%83%D9%85%D8%A7%D9%84%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A",
     "audioLectures": [{"id":"maytham-a1","title":"مقدمة تمهيدية في شرح ابن ميثم البحراني لنهج البلاغة","series":"دراسات في نهج البلاغة","type":"audio","duration":"32:00","durationSec":1920,"topic":"الفلسفة والبلاغة","era":"دراسات تراثية","summary":"التعريف بمكانة كمال الدين ميثم البحراني ومنهجيته الفلسفية والبيانية في شرح خطب ورسائل نهج البلاغة.","keyPoints":[{"time":"00:00","label":"البيئة العلمية في البحرين بالقرن السابع"},{"time":"14:00","label":"منهجية الشرح الكبير لنهج البلاغة"},{"time":"24:00","label":"الأثر الفكري في الحوزات الإسلامية"}],"youtubeId":"1H9nYwbZKtQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=1H9nYwbZKtQ","archiveUrl":"https://shiaonlinelibrary.com","sourceUrl":"https://www.youtube.com/watch?v=1H9nYwbZKtQ","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -708,9 +759,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://www.sistani.org",
     "officialArchiveName": "الموقع الرسمي لمكتب سماحة السيد السيستاني",
     "audioCountLabel": "أبحاث فقهية ووصايا موثقة",
-    "videoCountLabel": "توثيق وتوجيهات المرجعية",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"منهاج الصالحين (العبادات والمعاملات)","category":"الفقه العملي","platformName":"الموقع الرسمي","platformUrl":"https://www.sistani.org"},{"title":"الفقه للمغتربين","category":"فقه الجاليات","platformName":"الموقع الرسمي","platformUrl":"https://www.sistani.org"},{"title":"قاعدة لا ضرر ولا ضرار","category":"أصول الفقه","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"sistani-v1","title":"توثيق لقاء الحوار الإنساني التاريخي في النجف الأشرف","series":"التوثيق التاريخي للمرجعية","type":"video","duration":"00:28","durationSec":28,"topic":"السلم والتعايش","era":"النجف الأشرف","summary":"توثيق للقاء التاريخي الذي دعا فيه سماحة السيد السيستاني إلى السلام والتعايش وحماية كرامة الإنسان.","keyPoints":[{"time":"00:00","label":"الاستقبال الرسمي في النجف الأشرف"}],"youtubeId":"qDXXmJCEqmM","youtubeSearchUrl":"https://www.youtube.com/watch?v=qDXXmJCEqmM","archiveUrl":"https://www.sistani.org"}],
+    "videoLectures": getScholarVideos("ali-alsistani", "السيد علي الحسيني السيستاني", "الفقه والأصول", "https://www.sistani.org", [{"id":"sistani-v1","title":"توثيق لقاء الحوار الإنساني التاريخي في النجف الأشرف","series":"التوثيق التاريخي للمرجعية","type":"video","duration":"00:28","durationSec":28,"topic":"السلم والتعايش","era":"النجف الأشرف","summary":"توثيق للقاء التاريخي الذي دعا فيه سماحة السيد السيستاني إلى السلام والتعايش وحماية كرامة الإنسان.","keyPoints":[{"time":"00:00","label":"الاستقبال الرسمي في النجف الأشرف"}],"youtubeId":"qDXXmJCEqmM","youtubeSearchUrl":"https://www.youtube.com/watch?v=qDXXmJCEqmM","archiveUrl":"https://www.sistani.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-x2yX9",
     "audioLectures": [{"id":"ali-alsistani-sv-1","title":"يوصيكم السيستاني بمعرفة التوحيد عن طريق الدليل العقلي · الشيخ علي الدهنين","series":"توجيهات المرجعية · موقع صوت الشيعة","type":"audio","duration":"4:16","durationSec":256,"topic":"الأخلاق والفقه","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج السيد علي الحسيني السيستاني.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"01:25","label":"محور البحث: يوصيكم السيستاني بمعرفة التوحيد عن ط"},{"time":"02:50","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"pM3GFl-CxvY","youtubeSearchUrl":"https://www.youtube.com/watch?v=pM3GFl-CxvY","archiveUrl":"https://shiavoice.com/play-x2yX9","audioStreamUrl":"https://shiavoice.com/stream-x2yX9","sourceUrl":"https://shiavoice.com/play-x2yX9","sourceName":"موقع صوت الشيعة"}]
   },
@@ -733,9 +784,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://alfeker.net",
     "officialArchiveName": "مؤلفات الشهيد الصدر — شبكة الفكر",
     "audioCountLabel": "44 محاضرة صوتية",
-    "videoCountLabel": "موسوعات صوتية ومرئية",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"فلسفتنا","category":"الفلسفة الإسلامية","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"اقتصادنا","category":"الاقتصاد الإسلامي","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"المدرسة القرآنية — التفسير الموضوعي","category":"علوم القرآن","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"baqer-sadr-v1","title":"السنن التاريخية في القرآن الكريم — السلسلة الكاملة","series":"المدرسة القرآنية","type":"video","duration":"4:36:24","durationSec":16584,"topic":"التفسير الموضوعي","era":"أرشيف المدرسة القرآنية","summary":"السلسلة الشهيرة في التفسير الموضوعي التي تكشف القوانين الإلهية الحاكمة لحركة التاريخ والمجتمعات البشرية.","keyPoints":[{"time":"00:00","label":"الفرق بين التفسير التجزيئي والموضوعي"},{"time":"1:30:00","label":"خصائص السنن التاريخية في القرآن"},{"time":"3:00:00","label":"التأصيل القرآني لحركة المجتمع"}],"youtubeId":"Ocw0ooM50pE","youtubeSearchUrl":"https://www.youtube.com/watch?v=Ocw0ooM50pE","archiveUrl":"https://alfeker.net"}],
+    "videoLectures": getScholarVideos("baqer-alsadr", "المرجع الشهيد السيد محمد باقر الصدر", "العقائد والفكر", "https://alfeker.net", [{"id":"baqer-sadr-v1","title":"السنن التاريخية في القرآن الكريم — السلسلة الكاملة","series":"المدرسة القرآنية","type":"video","duration":"4:36:24","durationSec":16584,"topic":"التفسير الموضوعي","era":"أرشيف المدرسة القرآنية","summary":"السلسلة الشهيرة في التفسير الموضوعي التي تكشف القوانين الإلهية الحاكمة لحركة التاريخ والمجتمعات البشرية.","keyPoints":[{"time":"00:00","label":"الفرق بين التفسير التجزيئي والموضوعي"},{"time":"1:30:00","label":"خصائص السنن التاريخية في القرآن"},{"time":"3:00:00","label":"التأصيل القرآني لحركة المجتمع"}],"youtubeId":"Ocw0ooM50pE","youtubeSearchUrl":"https://www.youtube.com/watch?v=Ocw0ooM50pE","archiveUrl":"https://alfeker.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2455",
     "audioLectures": getArchivedAudio("baqer-alsadr", "المرجع الشهيد السيد محمد باقر الصدر", "العقائد والفكر")
   },
@@ -760,7 +811,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "21 محاضرة صوتية",
     "videoCountLabel": "+45 خطبة مرئية في الكوفة",
     "books": [{"title":"موسوعة الإمام المهدي (عج) — 4 أجزاء","category":"العقائد والمهدوية","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"ما وراء الفقه (10 مجلدات)","category":"الفقه المقارن","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"msadr-v1","title":"خطبة الجمعة التاسعة في مسجد الكوفة المعظم (17 صفر 1419هـ)","series":"خطب مسجد الكوفة الموثقة","type":"video","duration":"37:26","durationSec":2246,"topic":"الفقه والتوجيه","era":"1998م — الكوفة","summary":"التسجيل المرئي الكامل لإحدى خطب الجمعة التاريخية في مسجد الكوفة وما تضمنته من توجيهات أخلاقية وعقائدية.","keyPoints":[{"time":"00:00","label":"الخطبة الأولى: التزكية والتقوى"},{"time":"18:00","label":"الخطبة الثانية: الإرشادات الاجتماعية"}],"youtubeId":"eJJoG5dyBeU","youtubeSearchUrl":"https://www.youtube.com/watch?v=eJJoG5dyBeU","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("muhammad-alsadr", "المرجع الشهيد السيد محمد محمد صادق الصدر", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"msadr-v1","title":"خطبة الجمعة التاسعة في مسجد الكوفة المعظم (17 صفر 1419هـ)","series":"خطب مسجد الكوفة الموثقة","type":"video","duration":"37:26","durationSec":2246,"topic":"الفقه والتوجيه","era":"1998م — الكوفة","summary":"التسجيل المرئي الكامل لإحدى خطب الجمعة التاريخية في مسجد الكوفة وما تضمنته من توجيهات أخلاقية وعقائدية.","keyPoints":[{"time":"00:00","label":"الخطبة الأولى: التزكية والتقوى"},{"time":"18:00","label":"الخطبة الثانية: الإرشادات الاجتماعية"}],"youtubeId":"eJJoG5dyBeU","youtubeSearchUrl":"https://www.youtube.com/watch?v=eJJoG5dyBeU","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-4576",
     "audioLectures": getArchivedAudio("muhammad-alsadr", "المرجع الشهيد السيد محمد محمد صادق الصدر", "الفقه والأصول")
   },
@@ -783,9 +834,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://www.alhakeem.com",
     "officialArchiveName": "الموقع الرسمي لمكتب المرجع السيد محمد سعيد الحكيم",
     "audioCountLabel": "موسوعات فقهية وأصولية",
-    "videoCountLabel": "وصايا ولقاءات حوزوية",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"المحكم في أصول الفقه (6 مجلدات)","category":"أصول الفقه","platformName":"الموقع الرسمي","platformUrl":"https://www.alhakeem.com"},{"title":"منهاج الصالحين والمرشد للمغترب","category":"الفقه العملي","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"hakim-v1","title":"مقتطفات من سيرة ومكانة الفقيه السيد محمد سعيد الحكيم","series":"الأرشيف النجفي","type":"video","duration":"01:17","durationSec":77,"topic":"تراث المرجعية","era":"النجف الأشرف","summary":"شهادات حوزوية حول العلم والتقوى والمسيرة التدريسية للفقيه الراحل السيد محمد سعيد الحكيم.","keyPoints":[{"time":"00:00","label":"الشهادة العلمية الحوزوية"}],"youtubeId":"Z43QJ9joNtc","youtubeSearchUrl":"https://www.youtube.com/watch?v=Z43QJ9joNtc","archiveUrl":"https://www.alhakeem.com"}],
+    "videoLectures": getScholarVideos("saeed-alhakim", "السيد محمد سعيد الطباطبائي الحكيم", "الفقه والأصول", "https://www.alhakeem.com", [{"id":"hakim-v1","title":"مقتطفات من سيرة ومكانة الفقيه السيد محمد سعيد الحكيم","series":"الأرشيف النجفي","type":"video","duration":"01:17","durationSec":77,"topic":"تراث المرجعية","era":"النجف الأشرف","summary":"شهادات حوزوية حول العلم والتقوى والمسيرة التدريسية للفقيه الراحل السيد محمد سعيد الحكيم.","keyPoints":[{"time":"00:00","label":"الشهادة العلمية الحوزوية"}],"youtubeId":"Z43QJ9joNtc","youtubeSearchUrl":"https://www.youtube.com/watch?v=Z43QJ9joNtc","archiveUrl":"https://www.alhakeem.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-ypOYe",
     "audioLectures": [{"id":"saeed-alhakim-sv-1","title":"شذرات من سيرة المرجع السيد محمد سعيد الحكيم · الشيخ عبدالله اليوسف","series":"تراجم وسير المراجع · صوت الشيعة","type":"audio","duration":"25:20","durationSec":1520,"topic":"الشعائر والفقه","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج السيد محمد سعيد الطباطبائي الحكيم.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"08:26","label":"محور البحث: شذرات من سيرة المرجع السيد محمد سعيد"},{"time":"16:53","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"N1WK0wV8ZtI","youtubeSearchUrl":"https://www.youtube.com/watch?v=N1WK0wV8ZtI","archiveUrl":"https://shiavoice.com/play-ypOYe","audioStreamUrl":"https://shiavoice.com/stream-ypOYe","sourceUrl":"https://shiavoice.com/play-ypOYe","sourceName":"موقع صوت الشيعة"},{"id":"saeed-alhakim-sv-2","title":"آية الله العظمى السيد محمد سعيد الحكيم · السيد عبدالله الموسوي","series":"تراجم وسير المراجع · صوت الشيعة","type":"audio","duration":"24:15","durationSec":1455,"topic":"الشعائر والفقه","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج السيد محمد سعيد الطباطبائي الحكيم.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"08:05","label":"محور البحث: آية الله العظمى السيد محمد سعيد الحك"},{"time":"16:10","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"N1WK0wV8ZtI","youtubeSearchUrl":"https://www.youtube.com/watch?v=N1WK0wV8ZtI","archiveUrl":"https://shiavoice.com/play-PyPVe","audioStreamUrl":"https://shiavoice.com/stream-PyPVe","sourceUrl":"https://shiavoice.com/play-PyPVe","sourceName":"موقع صوت الشيعة"}]
   },
@@ -810,7 +861,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "95 محاضرة صوتية",
     "videoCountLabel": "+880 حلقة مرئية",
     "books": [{"title":"تقريرات ودروس البحث الخارج وكفاية الأصول","category":"الفقه والأصول","platformName":"شبكة رافد","platformUrl":"https://rafed.net"},{"title":"سلسلة الإرشاد الأسري والفقهي المعاصر","category":"الفقه والأسرة","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B1%D8%B4%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B4%D8%A7%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D9%8A%20%D9%88%D8%A7%D9%84%D9%81%D9%82%D9%87%D9%8A"}],
-    "videoLectures": [{"id":"rasheed-v1","title":"برنامج الفقه حياة — وقفات تربوية وأخلاقية عملية","series":"برنامج الفقه حياة","type":"video","duration":"55:44","durationSec":3344,"topic":"الفقه والاجتماع","era":"أرشيف تلفزيوني","summary":"حلقة متكاملة من برنامج الفقه حياة تتناول ضوابط العلاقات الاجتماعية وحفظ اللسان والقلب.","keyPoints":[{"time":"00:00","label":"مقدمة الحلقة الفقهية"},{"time":"22:00","label":"أسئلة المتصلين والإجابات الشرعية"},{"time":"44:10","label":"خلاصة التوجيه الأخلاقي"}],"youtubeId":"Y7LQ4uL4lRE","youtubeSearchUrl":"https://www.youtube.com/watch?v=Y7LQ4uL4lRE","archiveUrl":"https://almojib.com"}],
+    "videoLectures": getScholarVideos("rasheed-alhusseini", "السيد رشيد الحسيني", "الفقه والأصول", "https://almojib.com", [{"id":"rasheed-v1","title":"برنامج الفقه حياة — وقفات تربوية وأخلاقية عملية","series":"برنامج الفقه حياة","type":"video","duration":"55:44","durationSec":3344,"topic":"الفقه والاجتماع","era":"أرشيف تلفزيوني","summary":"حلقة متكاملة من برنامج الفقه حياة تتناول ضوابط العلاقات الاجتماعية وحفظ اللسان والقلب.","keyPoints":[{"time":"00:00","label":"مقدمة الحلقة الفقهية"},{"time":"22:00","label":"أسئلة المتصلين والإجابات الشرعية"},{"time":"44:10","label":"خلاصة التوجيه الأخلاقي"}],"youtubeId":"Y7LQ4uL4lRE","youtubeSearchUrl":"https://www.youtube.com/watch?v=Y7LQ4uL4lRE","archiveUrl":"https://almojib.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-7069",
     "audioLectures": getArchivedAudio("rasheed-alhusseini", "السيد رشيد الحسيني", "الفقه والأصول")
   },
@@ -835,7 +886,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "215 محاضرة صوتية",
     "videoCountLabel": "+1,200 درس مرئي",
     "books": [{"title":"دروس تمهيدية في الفقه الاستدلالي على المذهب الجعفري","category":"الفقه الاستدلالي","platformName":"شبكة رافد","platformUrl":"https://rafed.net"},{"title":"شرح الحلقة الثالثة في أسلوبها الثاني","category":"أصول الفقه","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"دروس تمهيدية في القواعد الرجالية","category":"علم الرجال","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"irawani-v1","title":"منار الهدى — أسباب دوام النعمة على المؤمن","series":"برنامج منار الهدى","type":"video","duration":"28:25","durationSec":1705,"topic":"الأخلاق والرواية","era":"النجف الأشرف","summary":"شرح روائي وتربوي لشكر النعم الإلهية وأداء حقوق المحتاجين لحفظ البركة ودوام الفضل.","keyPoints":[{"time":"00:00","label":"قراءة الحديث الشريف"},{"time":"12:00","label":"معنى شكر النعمة بالعمل"},{"time":"22:00","label":"ثمرات الإحسان"}],"youtubeId":"y9D5ALy4KMI","youtubeSearchUrl":"https://www.youtube.com/watch?v=y9D5ALy4KMI","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("baqer-alirawani", "آية الله الشيخ محمد باقر الإيرواني", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"irawani-v1","title":"منار الهدى — أسباب دوام النعمة على المؤمن","series":"برنامج منار الهدى","type":"video","duration":"28:25","durationSec":1705,"topic":"الأخلاق والرواية","era":"النجف الأشرف","summary":"شرح روائي وتربوي لشكر النعم الإلهية وأداء حقوق المحتاجين لحفظ البركة ودوام الفضل.","keyPoints":[{"time":"00:00","label":"قراءة الحديث الشريف"},{"time":"12:00","label":"معنى شكر النعمة بالعمل"},{"time":"22:00","label":"ثمرات الإحسان"}],"youtubeId":"y9D5ALy4KMI","youtubeSearchUrl":"https://www.youtube.com/watch?v=y9D5ALy4KMI","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-306",
     "audioLectures": getArchivedAudio("baqer-alirawani", "آية الله الشيخ محمد باقر الإيرواني", "الفقه والأصول")
   },
@@ -860,7 +911,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "197 محاضرة صوتية",
     "videoCountLabel": "+500 مجلساً مرئياً",
     "books": [{"title":"ديوان نفحات الولاء في رثاء ومدح أهل البيت (ع)","category":"الأدب والشعر الحسيني","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%AF%D9%8A%D9%88%D8%A7%D9%86%20%D9%86%D9%81%D8%AD%D8%A7%D8%AA%20%D8%A7%D9%84%D9%88%D9%84%D8%A7%D8%A1%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"},{"title":"ديوان الدر النضيد في مراثي السبط الشهيد","category":"الشعر والرثاء","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"tuwairjawi-v1","title":"مجلس السيد جاسم الطويرجاوي في الروضة الحسينية المقدسة","series":"مجالس الصحن الحسيني","type":"video","duration":"57:25","durationSec":3445,"topic":"السيرة الحسينية","era":"كربلاء المقدسة — محرم 1435هـ","summary":"مجلس مرئي حاشد من داخل الحرم الحسيني الشريف يتناول التوبة وصدق اللجوء إلى الله في مدرسة كربلاء.","keyPoints":[{"time":"00:00","label":"الاستهلال بالقرآن والأدب"},{"time":"25:30","label":"دروس في الإخلاص والتضحية"},{"time":"45:00","label":"نعي واقعة الطف"}],"youtubeId":"dj09zYmkp18","youtubeSearchUrl":"https://www.youtube.com/watch?v=dj09zYmkp18","archiveUrl":"https://imamhussain.org"}],
+    "videoLectures": getScholarVideos("jasim-altuwairjawi", "السيد جاسم الطويرجاوي", "المنبر الحسيني والسيرة", "https://imamhussain.org", [{"id":"tuwairjawi-v1","title":"مجلس السيد جاسم الطويرجاوي في الروضة الحسينية المقدسة","series":"مجالس الصحن الحسيني","type":"video","duration":"57:25","durationSec":3445,"topic":"السيرة الحسينية","era":"كربلاء المقدسة — محرم 1435هـ","summary":"مجلس مرئي حاشد من داخل الحرم الحسيني الشريف يتناول التوبة وصدق اللجوء إلى الله في مدرسة كربلاء.","keyPoints":[{"time":"00:00","label":"الاستهلال بالقرآن والأدب"},{"time":"25:30","label":"دروس في الإخلاص والتضحية"},{"time":"45:00","label":"نعي واقعة الطف"}],"youtubeId":"dj09zYmkp18","youtubeSearchUrl":"https://www.youtube.com/watch?v=dj09zYmkp18","archiveUrl":"https://imamhussain.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2050",
     "audioLectures": getArchivedAudio("jasim-altuwairjawi", "السيد جاسم الطويرجاوي", "المنبر الحسيني والسيرة")
   },
@@ -885,7 +936,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "465 محاضرة صوتية",
     "videoCountLabel": "+510 محاضرات مرئية",
     "books": [{"title":"فتيات: طرق نحو السعادة","category":"الأسرة والشباب","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%81%D8%AA%D9%8A%D8%A7%D8%AA%20%D8%B7%D8%B1%D9%82%20%D9%86%D8%AD%D9%88%20%D8%A7%D9%84%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%20%D9%85%D8%B9%D8%A7%D8%B4"},{"title":"مصباح الزجاجة في الأخلاق والتربية","category":"الأخلاق والسلوك","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%85%D8%B5%D8%A8%D8%A7%D8%AD%20%D8%A7%D9%84%D8%B2%D8%AC%D8%A7%D8%AC%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%20%D9%85%D8%B9%D8%A7%D8%B4"},{"title":"مقتل السيدة فاطمة الزهراء (عليها السلام)","category":"التاريخ والسيرة","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"maash-v1","title":"إدارة الذات قبل إدارة الوقت — ابدأ حياتك من جديد","series":"سلسلة قضايا الشباب","type":"video","duration":"1:09:07","durationSec":4147,"topic":"التنمية والأخلاق","era":"محاضرات مرئية","summary":"منهج عملي لضبط الأولويات الشخصية وبناء العادات الناجحة في ضوء تعاليم أهل البيت عليهم السلام.","keyPoints":[{"time":"00:00","label":"تشخيص تشتت الطاقة البشرية"},{"time":"28:00","label":"ركائز التخطيط الحياتي"},{"time":"51:30","label":"الموعظة الختامية"}],"youtubeId":"9Jejv810GPY","youtubeSearchUrl":"https://www.youtube.com/watch?v=9Jejv810GPY","archiveUrl":"https://alkafeel.net"}],
+    "videoLectures": getScholarVideos("abdulridha-maash", "الشيخ عبد الرضا معاش", "الأخلاق والسلوك", "https://www.youtube.com/@maash313", [{"id":"maash-v1","title":"إدارة الذات قبل إدارة الوقت — ابدأ حياتك من جديد","series":"سلسلة قضايا الشباب","type":"video","duration":"1:09:07","durationSec":4147,"topic":"التنمية والأخلاق","era":"محاضرات مرئية","summary":"منهج عملي لضبط الأولويات الشخصية وبناء العادات الناجحة في ضوء تعاليم أهل البيت عليهم السلام.","keyPoints":[{"time":"00:00","label":"تشخيص تشتت الطاقة البشرية"},{"time":"28:00","label":"ركائز التخطيط الحياتي"},{"time":"51:30","label":"الموعظة الختامية"}],"youtubeId":"9Jejv810GPY","youtubeSearchUrl":"https://www.youtube.com/watch?v=9Jejv810GPY","archiveUrl":"https://alkafeel.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-141",
     "audioLectures": getArchivedAudio("abdulridha-maash", "الشيخ عبد الرضا معاش", "الأخلاق والسلوك")
   },
@@ -908,9 +959,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://www.al-khoei.org",
     "officialArchiveName": "مؤسسة الإمام الخوئي الخيرية",
     "audioCountLabel": "24 محاضرة صوتية",
-    "videoCountLabel": "مقاطع درس النجف التاريخية",
+    "videoCountLabel": "29 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"معجم رجال الحديث وتفصيل طبقات الرواة (24 مجلداً)","category":"علم الرجال والحديث","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"البيان في تفسير القرآن","category":"علوم القرآن","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"محاضرات في أصول الفقه ومصباح الأصول","category":"أصول الفقه","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"khoei-v1","title":"لماذا علّق السيد الخوئي درس الأصول في النجف؟ — دراسة تاريخية","series":"تاريخ الحوزة النجفية","type":"video","duration":"01:00","durationSec":60,"topic":"تاريخ الحوزة","era":"إضاءة علمية","summary":"إشارة موجزة إلى التحولات المنهجية والمواقف العلمية في مسيرة الإمام الخوئي قدس سره.","keyPoints":[{"time":"00:00","label":"سياق المرحلة العلمية"}],"youtubeId":"ZXTprtoJ2t8","youtubeSearchUrl":"https://www.youtube.com/watch?v=ZXTprtoJ2t8","archiveUrl":"https://www.al-khoei.org"}],
+    "videoLectures": getScholarVideos("abulqasim-alkhoei", "السيد أبو القاسم الخوئي", "الفقه والأصول", "https://www.al-khoei.org", [{"id":"khoei-v1","title":"لماذا علّق السيد الخوئي درس الأصول في النجف؟ — دراسة تاريخية","series":"تاريخ الحوزة النجفية","type":"video","duration":"01:00","durationSec":60,"topic":"تاريخ الحوزة","era":"إضاءة علمية","summary":"إشارة موجزة إلى التحولات المنهجية والمواقف العلمية في مسيرة الإمام الخوئي قدس سره.","keyPoints":[{"time":"00:00","label":"سياق المرحلة العلمية"}],"youtubeId":"ZXTprtoJ2t8","youtubeSearchUrl":"https://www.youtube.com/watch?v=ZXTprtoJ2t8","archiveUrl":"https://www.al-khoei.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-259",
     "audioLectures": ([{"id":"abulqasim-alkhoei-sv-1","title":"صيانة القران من التحريف، تصريحات أعلام الإمامية بعدم التحريف","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"1:46:50","durationSec":6410,"topic":"الفقه والأصول","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالسيد أبو القاسم الخوئي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"35:36","label":"محور البحث: صيانة القران من التحريف، تصريحات أعل"},{"time":"71:13","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"EeGBN3wf7E0","youtubeSearchUrl":"https://www.youtube.com/watch?v=EeGBN3wf7E0","archiveUrl":"https://shiavoice.com/play-zuRUN","audioStreamUrl":"https://shiavoice.com/stream-zuRUN","sourceUrl":"https://shiavoice.com/play-zuRUN","sourceName":"موقع صوت الشيعة"},{"id":"abulqasim-alkhoei-sv-2","title":"تفسير فاتحة الكتاب - الجزء الثالث","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"1:32:56","durationSec":5576,"topic":"الفقه والأصول","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالسيد أبو القاسم الخوئي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"30:58","label":"محور البحث: تفسير فاتحة الكتاب - الجزء الثالث"},{"time":"61:57","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"EeGBN3wf7E0","youtubeSearchUrl":"https://www.youtube.com/watch?v=EeGBN3wf7E0","archiveUrl":"https://shiavoice.com/play-9IsN1","audioStreamUrl":"https://shiavoice.com/stream-9IsN1","sourceUrl":"https://shiavoice.com/play-9IsN1","sourceName":"موقع صوت الشيعة"},{"id":"abulqasim-alkhoei-sv-3","title":"تتمة بحث النسخ في القران، مناقشة الآيات المدعى نسخها وإثبات أنها محكمة، فما استمتعتم بِه منهن","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"1:10:26","durationSec":4226,"topic":"الفقه والأصول","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالسيد أبو القاسم الخوئي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"23:28","label":"محور البحث: تتمة بحث النسخ في القران، مناقشة الآ"},{"time":"46:57","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"EeGBN3wf7E0","youtubeSearchUrl":"https://www.youtube.com/watch?v=EeGBN3wf7E0","archiveUrl":"https://shiavoice.com/play-aAAf8","audioStreamUrl":"https://shiavoice.com/stream-aAAf8","sourceUrl":"https://shiavoice.com/play-aAAf8","sourceName":"موقع صوت الشيعة"}] as ScholarLecture[]).concat(getArchivedAudio("abulqasim-alkhoei", "السيد أبو القاسم الخوئي", "الفقه والأصول"))
   },
@@ -933,9 +984,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://lib.eshia.ir",
     "officialArchiveName": "تفسير الميزان — مدرسة الفقاهة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "بحوث في منهجه التفسيري",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"الميزان في تفسير القرآن (20 مجلداً)","category":"التفسير والقرآن","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"بداية الحكمة ونهاية الحكمة","category":"الفلسفة الإسلامية","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"},{"title":"الشيعة في الإسلام","category":"العقائد والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"tabatabaei-v1","title":"مميزات تفسير الميزان للعلامة الطباطبائي","series":"دراسات في علوم القرآن","type":"video","duration":"13:09","durationSec":789,"topic":"مناهج التفسير","era":"أرشيف معرفي","summary":"إضاءة علمية حول الفصول الفلسفية والاجتماعية والروائية في موسوعة الميزان للعلامة الطباطبائي.","keyPoints":[{"time":"00:00","label":"أقسام البحث في الميزان"},{"time":"07:00","label":"أثر الميزان في الدراسات القرآنية المعاصرة"}],"youtubeId":"q039tAoJIwk","youtubeSearchUrl":"https://www.youtube.com/watch?v=q039tAoJIwk","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("mohammad-tabatabaei", "العلامة السيد محمد حسين الطباطبائي", "التفسير والقرآن", "https://lib.eshia.ir", [{"id":"tabatabaei-v1","title":"مميزات تفسير الميزان للعلامة الطباطبائي","series":"دراسات في علوم القرآن","type":"video","duration":"13:09","durationSec":789,"topic":"مناهج التفسير","era":"أرشيف معرفي","summary":"إضاءة علمية حول الفصول الفلسفية والاجتماعية والروائية في موسوعة الميزان للعلامة الطباطبائي.","keyPoints":[{"time":"00:00","label":"أقسام البحث في الميزان"},{"time":"07:00","label":"أثر الميزان في الدراسات القرآنية المعاصرة"}],"youtubeId":"q039tAoJIwk","youtubeSearchUrl":"https://www.youtube.com/watch?v=q039tAoJIwk","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2822",
     "audioLectures": getArchivedAudio("mohammad-tabatabaei", "العلامة السيد محمد حسين الطباطبائي", "التفسير والقرآن")
   },
@@ -960,7 +1011,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+3,000 درس وتفسير",
     "videoCountLabel": "+1,500 حلقة مرئية",
     "books": [{"title":"تسنيم في تفسير القرآن الكريم","category":"التفسير والقرآن","platformName":"مؤسسة إسراء","platformUrl":"https://esra.ir"},{"title":"مفاتيح الحياة (سلسلة الأخلاق والأسرة)","category":"الأخلاق والسلوك","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"jawadi-v1","title":"حوار خاص حول العرفان الإسلامي والمعرفة الإلهية — الشيخ جوادي آملي","series":"سلسلة حيرة — حوارات فكرية","type":"video","duration":"54:27","durationSec":3267,"topic":"العرفان والفلسفة","era":"حوار مرئي مترجم","summary":"مقابلة فكرية عميقة تتناول السير والسلوك إلى الله وعلاقة العقل بالوحي والعرفان الأصيل.","keyPoints":[{"time":"00:00","label":"تعريف العرفان الإسلامي الأصيل"},{"time":"25:00","label":"دور القرآن في تهذيب الباطن"},{"time":"42:00","label":"مسؤولية العالم والمثقف"}],"youtubeId":"VwxRtFH86rY","youtubeSearchUrl":"https://www.youtube.com/watch?v=VwxRtFH86rY","archiveUrl":"https://esra.ir"}],
+    "videoLectures": getScholarVideos("jawadi-amoli", "آية الله الشيخ عبد الله جوادي آملي", "التفسير والقرآن", "https://esra.ir", [{"id":"jawadi-v1","title":"حوار خاص حول العرفان الإسلامي والمعرفة الإلهية — الشيخ جوادي آملي","series":"سلسلة حيرة — حوارات فكرية","type":"video","duration":"54:27","durationSec":3267,"topic":"العرفان والفلسفة","era":"حوار مرئي مترجم","summary":"مقابلة فكرية عميقة تتناول السير والسلوك إلى الله وعلاقة العقل بالوحي والعرفان الأصيل.","keyPoints":[{"time":"00:00","label":"تعريف العرفان الإسلامي الأصيل"},{"time":"25:00","label":"دور القرآن في تهذيب الباطن"},{"time":"42:00","label":"مسؤولية العالم والمثقف"}],"youtubeId":"VwxRtFH86rY","youtubeSearchUrl":"https://www.youtube.com/watch?v=VwxRtFH86rY","archiveUrl":"https://esra.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-tRG69",
     "audioLectures": [{"id":"jawadi-amoli-sv-1","title":"آية الله العظمى الشيخ عبدالله جوادي آملي · السيد عبدالله الموسوي","series":"أعلام الفلسفة والتفسير · صوت الشيعة","type":"audio","duration":"27:26","durationSec":1646,"topic":"التفسير والفقه","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج آية الله الشيخ عبد الله جوادي آملي.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"09:08","label":"محور البحث: آية الله العظمى الشيخ عبدالله جوادي "},{"time":"18:17","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"B_Wxl6xa9_E","youtubeSearchUrl":"https://www.youtube.com/watch?v=B_Wxl6xa9_E","archiveUrl":"https://shiavoice.com/play-tRG69","audioStreamUrl":"https://shiavoice.com/stream-tRG69","sourceUrl":"https://shiavoice.com/play-tRG69","sourceName":"موقع صوت الشيعة"},{"id":"jawadi-amoli-sv-2","title":"رسالة الشيخ جوادي آملي الفلسفية · السيد عادل العلوي","series":"مواقف العلماء · صوت الشيعة","type":"audio","duration":"2:33","durationSec":153,"topic":"التفسير والفقه","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج آية الله الشيخ عبد الله جوادي آملي.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"00:51","label":"محور البحث: رسالة الشيخ جوادي آملي الفلسفية · ال"},{"time":"01:42","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"B_Wxl6xa9_E","youtubeSearchUrl":"https://www.youtube.com/watch?v=B_Wxl6xa9_E","archiveUrl":"https://shiavoice.com/play-Kwu4R","audioStreamUrl":"https://shiavoice.com/stream-Kwu4R","sourceUrl":"https://shiavoice.com/play-Kwu4R","sourceName":"موقع صوت الشيعة"}]
   },
@@ -985,7 +1036,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "7 محاضرة صوتية",
     "videoCountLabel": "+600 مقطع ودرس مرئي",
     "books": [{"title":"الأمثل في تفسير كتاب الله المنزل (20 مجلداً)","category":"التفسير والقرآن","platformName":"الموقع الرسمي","platformUrl":"https://makarem.ir"},{"title":"نفحات القرآن ونفحات الولاية","category":"العقائد والتفسير","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"makarem-v1","title":"منهجية الشيخ مكارم الشيرازي في تفسير الأمثل (عرض وتوثيق)","series":"دراسات في التفسير المعاصر","type":"video","duration":"17:39","durationSec":1059,"topic":"التفسير","era":"دراسة مرئية","summary":"استعراض لمنهج التفسير التحليلي لدى سماحة الشيخ مكارم الشيرازي في تفسير الآيات المكية والمدنية.","keyPoints":[{"time":"00:00","label":"أسلوب تفسير الأمثل"},{"time":"09:00","label":"النماذج التطبيقية"}],"youtubeId":"Qdd6hcBU90M","youtubeSearchUrl":"https://www.youtube.com/watch?v=Qdd6hcBU90M","archiveUrl":"https://makarem.ir"}],
+    "videoLectures": getScholarVideos("makarem-shirazi", "آية الله الشيخ ناصر مكارم الشيرازي", "التفسير والقرآن", "https://makarem.ir", [{"id":"makarem-v1","title":"منهجية الشيخ مكارم الشيرازي في تفسير الأمثل (عرض وتوثيق)","series":"دراسات في التفسير المعاصر","type":"video","duration":"17:39","durationSec":1059,"topic":"التفسير","era":"دراسة مرئية","summary":"استعراض لمنهج التفسير التحليلي لدى سماحة الشيخ مكارم الشيرازي في تفسير الآيات المكية والمدنية.","keyPoints":[{"time":"00:00","label":"أسلوب تفسير الأمثل"},{"time":"09:00","label":"النماذج التطبيقية"}],"youtubeId":"Qdd6hcBU90M","youtubeSearchUrl":"https://www.youtube.com/watch?v=Qdd6hcBU90M","archiveUrl":"https://makarem.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-8913",
     "audioLectures": getArchivedAudio("makarem-shirazi", "آية الله الشيخ ناصر مكارم الشيرازي", "التفسير والقرآن")
   },
@@ -1010,7 +1061,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+1,100 درس وخطبة",
     "videoCountLabel": "+780 تسجيلاً مترجماً وعربياً",
     "books": [{"title":"روح التوحيد ورفض عبودية غير الله","category":"العقائد والفكر","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"انسان بعمر 250 سنة (سيرة الأئمة المعصومين)","category":"السيرة والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"khamenei-v1","title":"مناجاة وتوجه إلى الإمام المهدي (عجل الله فرجه) — مترجم","series":"المواعظ الروحانية","type":"video","duration":"02:17","durationSec":137,"topic":"المهدوية والروحانيات","era":"مقطع مرئي مترجم","summary":"كلمة روحانية موجزة حول الارتباط الوجداني والعملي بإمام العصر والزمان عجل الله تعالى فرجه.","keyPoints":[{"time":"00:00","label":"حقيقة الانتظار الإيجابي"}],"youtubeId":"KeeGH0Opk3Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=KeeGH0Opk3Y","archiveUrl":"https://khamenei.ir"}],
+    "videoLectures": getScholarVideos("ali-khamenei", "السيد علي الحسيني الخامنئي", "العقائد والفكر", "https://khamenei.ir", [{"id":"khamenei-v1","title":"مناجاة وتوجه إلى الإمام المهدي (عجل الله فرجه) — مترجم","series":"المواعظ الروحانية","type":"video","duration":"02:17","durationSec":137,"topic":"المهدوية والروحانيات","era":"مقطع مرئي مترجم","summary":"كلمة روحانية موجزة حول الارتباط الوجداني والعملي بإمام العصر والزمان عجل الله تعالى فرجه.","keyPoints":[{"time":"00:00","label":"حقيقة الانتظار الإيجابي"}],"youtubeId":"KeeGH0Opk3Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=KeeGH0Opk3Y","archiveUrl":"https://khamenei.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-syBO9",
     "audioLectures": [{"id":"ali-khamenei-sv-1","title":"قراءة في السيرة العلمية للسيد علي الخامنئي · السيد عبدالله الموسوي","series":"أعلام الفكر الإسلامي · صوت الشيعة","type":"audio","duration":"29:12","durationSec":1752,"topic":"الفكر الشبابي","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج السيد علي الحسيني الخامنئي.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"09:44","label":"محور البحث: قراءة في السيرة العلمية للسيد علي ال"},{"time":"19:28","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"aKiJzimHssA","youtubeSearchUrl":"https://www.youtube.com/watch?v=aKiJzimHssA","archiveUrl":"https://shiavoice.com/play-syBO9","audioStreamUrl":"https://shiavoice.com/stream-syBO9","sourceUrl":"https://shiavoice.com/play-syBO9","sourceName":"موقع صوت الشيعة"},{"id":"ali-khamenei-sv-2","title":"علاقة السيد الخامنئي مع الكتاب والمطالعة · الشيخ حسن الصفار","series":"محاضرات ثقافية · صوت الشيعة","type":"audio","duration":"2:06","durationSec":126,"topic":"الفكر الشبابي","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج السيد علي الحسيني الخامنئي.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"00:42","label":"محور البحث: علاقة السيد الخامنئي مع الكتاب والمط"},{"time":"01:24","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"aKiJzimHssA","youtubeSearchUrl":"https://www.youtube.com/watch?v=aKiJzimHssA","archiveUrl":"https://shiavoice.com/play-3MBmf","audioStreamUrl":"https://shiavoice.com/stream-3MBmf","sourceUrl":"https://shiavoice.com/play-3MBmf","sourceName":"موقع صوت الشيعة"}]
   },
@@ -1035,7 +1086,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+1,500 حلقة في التفسير",
     "videoCountLabel": "+1,200 درس مرئي",
     "books": [{"title":"تفسير نور (12 مجلداً)","category":"التفسير والقرآن","platformName":"الموقع الرسمي","platformUrl":"https://gharaati.ir"},{"title":"دروس في أسرار الصلاة","category":"الأخلاق والعبادة","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"qaraati-v1","title":"قصة الشيخ محسن قرائتي وأثر الأمانة والتقوى (مترجم)","series":"دروس تربوية ميسرة","type":"video","duration":"02:21","durationSec":141,"topic":"الوعظ والتربية","era":"مترجم للعربية","summary":"قصة واقعية بأسلوب الشيخ قرائتي المشوّق حول المراقبة الإلهية والصدق في المعاملات.","keyPoints":[{"time":"00:00","label":"الدرس العملي في الأمانة"}],"youtubeId":"0D5JiwrswBg","youtubeSearchUrl":"https://www.youtube.com/watch?v=0D5JiwrswBg","archiveUrl":"https://gharaati.ir"}],
+    "videoLectures": getScholarVideos("mohsen-qaraati", "الشيخ محسن قرائتي", "التفسير والقرآن", "https://gharaati.ir", [{"id":"qaraati-v1","title":"قصة الشيخ محسن قرائتي وأثر الأمانة والتقوى (مترجم)","series":"دروس تربوية ميسرة","type":"video","duration":"02:21","durationSec":141,"topic":"الوعظ والتربية","era":"مترجم للعربية","summary":"قصة واقعية بأسلوب الشيخ قرائتي المشوّق حول المراقبة الإلهية والصدق في المعاملات.","keyPoints":[{"time":"00:00","label":"الدرس العملي في الأمانة"}],"youtubeId":"0D5JiwrswBg","youtubeSearchUrl":"https://www.youtube.com/watch?v=0D5JiwrswBg","archiveUrl":"https://gharaati.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D9%82%D8%B1%D8%A7%D8%A6%D8%AA%D9%8A",
     "audioLectures": [{"id":"qaraati-a1","title":"علامات الحسد وعلاجه في القرآن — مترجم للعربية","series":"دروس من القرآن والأخلاق","type":"audio","duration":"01:30","durationSec":90,"topic":"الأخلاق القرآنية","era":"مترجم للعربية","summary":"إشارة تربوية سريعة وواضحة إلى مظاهر الحسد وأثر صفاء النية في حياة المؤمن.","keyPoints":[{"time":"00:00","label":"المثال التربوي القرآني"}],"youtubeId":"UQhnlQXtskI","youtubeSearchUrl":"https://www.youtube.com/watch?v=UQhnlQXtskI","archiveUrl":"https://gharaati.ir","sourceUrl":"https://www.youtube.com/watch?v=UQhnlQXtskI","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1058,9 +1109,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://alfeker.net",
     "officialArchiveName": "مؤلفات الشهيد مطهري — شبكة الفكر",
     "audioCountLabel": "دروس ومحاضرات فكرية مسجلة",
-    "videoCountLabel": "ندوات في مشروعه الفكري",
+    "videoCountLabel": "8 محاضرات ومقاطع مرئية",
     "books": [{"title":"العدل الإلهي","category":"علم الكلام والفلسفة","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"الملحمة الحسينية (3 أجزاء)","category":"الفكر الحسيني","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"معرفة القرآن والدوافع نحو المادية","category":"العقائد","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"motahhari-v1","title":"الشيخ مرتضى مطهري ومنطق الإيمان والعلم","series":"إضاءات فكرية","type":"video","duration":"02:15","durationSec":135,"topic":"الفلسفة والإيمان","era":"مقتطف مترجم","summary":"مقطع يسلط الضوء على أسلوب الشهيد مطهري في تقريب المفاهيم الفلسفية العميقة بلغة واضحة.","keyPoints":[{"time":"00:00","label":"مثال الآلة والعلة الغائية"}],"youtubeId":"wuWBp2QXpXk","youtubeSearchUrl":"https://www.youtube.com/watch?v=wuWBp2QXpXk","archiveUrl":"https://alfeker.net"}],
+    "videoLectures": getScholarVideos("morteza-motahhari", "الشهيد الشيخ مرتضى مطهري", "العقائد والفكر", "https://alfeker.net", [{"id":"motahhari-v1","title":"الشيخ مرتضى مطهري ومنطق الإيمان والعلم","series":"إضاءات فكرية","type":"video","duration":"02:15","durationSec":135,"topic":"الفلسفة والإيمان","era":"مقتطف مترجم","summary":"مقطع يسلط الضوء على أسلوب الشهيد مطهري في تقريب المفاهيم الفلسفية العميقة بلغة واضحة.","keyPoints":[{"time":"00:00","label":"مثال الآلة والعلة الغائية"}],"youtubeId":"wuWBp2QXpXk","youtubeSearchUrl":"https://www.youtube.com/watch?v=wuWBp2QXpXk","archiveUrl":"https://alfeker.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-VT3Sq",
     "audioLectures": [{"id":"morteza-motahhari-sv-1","title":"الشهيد المطهري رائد البناء الفكري الجديد · السيد محمد رضا السلمان","series":"قراءات في الفكر الإسلامي · صوت الشيعة","type":"audio","duration":"37:17","durationSec":2237,"topic":"الفكر والعقائد","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج الشهيد الشيخ مرتضى مطهري.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"12:25","label":"محور البحث: الشهيد المطهري رائد البناء الفكري ال"},{"time":"24:51","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"vbVbRvKN7zw","youtubeSearchUrl":"https://www.youtube.com/watch?v=vbVbRvKN7zw","archiveUrl":"https://shiavoice.com/play-VT3Sq","audioStreamUrl":"https://shiavoice.com/stream-VT3Sq","sourceUrl":"https://shiavoice.com/play-VT3Sq","sourceName":"موقع صوت الشيعة"},{"id":"morteza-motahhari-sv-2","title":"قراءة في فكر الشهيد مطهري · الشيخ حسن الصفار","series":"الفكر الفلسفي المعاصر · صوت الشيعة","type":"audio","duration":"3:26","durationSec":206,"topic":"الفكر والعقائد","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج الشهيد الشيخ مرتضى مطهري.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"01:08","label":"محور البحث: قراءة في فكر الشهيد مطهري · الشيخ حس"},{"time":"02:17","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"vbVbRvKN7zw","youtubeSearchUrl":"https://www.youtube.com/watch?v=vbVbRvKN7zw","archiveUrl":"https://shiavoice.com/play-wZcXU","audioStreamUrl":"https://shiavoice.com/stream-wZcXU","sourceUrl":"https://shiavoice.com/play-wZcXU","sourceName":"موقع صوت الشيعة"}]
   },
@@ -1085,7 +1136,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "582 محاضرة صوتية",
     "videoCountLabel": "+900 محاضرة مرئية",
     "books": [{"title":"التعددية والحرية في الإسلام","category":"الفكر والمجتمع","platformName":"موقع الشيخ حسن الصفار","platformUrl":"https://www.saffar.org"},{"title":"التنوع والتعايش","category":"الحوار والوحدة","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%AA%D9%86%D9%88%D8%B9%20%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%8A%D8%B4%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%D8%B1"},{"title":"السياسة النبوية ودولة اللاعنف","category":"السيرة النبوية","platformName":"موقع الشيخ حسن الصفار","platformUrl":"https://www.saffar.org"}],
-    "videoLectures": [{"id":"saffar-v1","title":"الوعي الاجتماعي وبناء المواطنة الصالحة","series":"خطب ومحاضرات القطيف","type":"video","duration":"56:26","durationSec":3386,"topic":"الفكر والاجتماع","era":"أرشيف مرئي","summary":"محاضرة شاملة حول أهمية الوعي بالقوانين، الشفافية، والمشاركة الإيجابية في خدمة المجتمع.","keyPoints":[{"time":"00:00","label":"الوعي كقيمة دينية"},{"time":"26:00","label":"مسؤولية التوجيه الثقافي"}],"youtubeId":"ka0ijX5CjTc","youtubeSearchUrl":"https://www.youtube.com/watch?v=ka0ijX5CjTc","archiveUrl":"https://www.saffar.org"}],
+    "videoLectures": getScholarVideos("hassan-alsaffar", "الشيخ حسن موسى الصفار", "العقائد والفكر", "https://www.saffar.org", [{"id":"saffar-v1","title":"الوعي الاجتماعي وبناء المواطنة الصالحة","series":"خطب ومحاضرات القطيف","type":"video","duration":"56:26","durationSec":3386,"topic":"الفكر والاجتماع","era":"أرشيف مرئي","summary":"محاضرة شاملة حول أهمية الوعي بالقوانين، الشفافية، والمشاركة الإيجابية في خدمة المجتمع.","keyPoints":[{"time":"00:00","label":"الوعي كقيمة دينية"},{"time":"26:00","label":"مسؤولية التوجيه الثقافي"}],"youtubeId":"ka0ijX5CjTc","youtubeSearchUrl":"https://www.youtube.com/watch?v=ka0ijX5CjTc","archiveUrl":"https://www.saffar.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-1119",
     "audioLectures": getArchivedAudio("hassan-alsaffar", "الشيخ حسن موسى الصفار", "العقائد والفكر")
   },
@@ -1110,7 +1161,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "492 محاضرة صوتية",
     "videoCountLabel": "+160 خطبة مرئية",
     "books": [{"title":"مرافعة كرامة (النص الموثق)","category":"الفكر والوثائق","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%85%D8%B1%D8%A7%D9%81%D8%B9%D8%A9%20%D9%83%D8%B1%D8%A7%D9%85%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D9%85%D8%B1%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"},{"title":"مجموع الخطب والدروس وبحوث مجلة البصائر","category":"الفكر الإسلامي","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D9%85%D8%B1%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1%20%D9%85%D8%AC%D9%84%D8%A9%20%D8%A7%D9%84%D8%A8%D8%B5%D8%A7%D8%A6%D8%B1"}],
-    "videoLectures": [{"id":"nimr-v1","title":"محاضرة عقدية في الولاية والطاعة الشرعية","series":"دروس ومحاضرات العوامية","type":"video","duration":"29:49","durationSec":1789,"topic":"العقائد والفقه","era":"أرشيف مرئي","summary":"عرض عقائدي لمفهوم الطاعة في القرآن الكريم وحدود الولاية الشرعية في الإسلام.","keyPoints":[{"time":"00:00","label":"التأصيل القرآني للطاعة"},{"time":"14:00","label":"مقام العدل في القيادة الشرعية"}],"youtubeId":"IfwfIlOiTPM","youtubeSearchUrl":"https://www.youtube.com/watch?v=IfwfIlOiTPM","archiveUrl":"https://shiaonlinelibrary.com"}],
+    "videoLectures": getScholarVideos("nimr-alnimr", "آية الله الشيخ نمر باقر النمر", "الفقه والأصول", "https://alfeker.net", [{"id":"nimr-v1","title":"محاضرة عقدية في الولاية والطاعة الشرعية","series":"دروس ومحاضرات العوامية","type":"video","duration":"29:49","durationSec":1789,"topic":"العقائد والفقه","era":"أرشيف مرئي","summary":"عرض عقائدي لمفهوم الطاعة في القرآن الكريم وحدود الولاية الشرعية في الإسلام.","keyPoints":[{"time":"00:00","label":"التأصيل القرآني للطاعة"},{"time":"14:00","label":"مقام العدل في القيادة الشرعية"}],"youtubeId":"IfwfIlOiTPM","youtubeSearchUrl":"https://www.youtube.com/watch?v=IfwfIlOiTPM","archiveUrl":"https://shiaonlinelibrary.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-2592",
     "audioLectures": getArchivedAudio("nimr-alnimr", "آية الله الشيخ نمر باقر النمر", "الفقه والأصول")
   },
@@ -1135,7 +1186,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "980 محاضرة صوتية",
     "videoCountLabel": "+420 محاضرة مرئية",
     "books": [{"title":"سلسلة في رحاب الرسول والأئمة (عليهم السلام)","category":"السيرة النبوية والأئمة","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"رسالة الحقوق: مشروع الإمام السجاد لبناء الإنسان","category":"الأخلاق والحقوق","platformName":"موقع الشيخ فوزي آل سيف","platformUrl":"https://www.al-saif.net"},{"title":"شيعة القطيف والأحساء: عراقة الماضي وتطلعات المستقبل","category":"التاريخ المعاصر","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%B4%D9%8A%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81%20%D9%88%D8%A7%D9%84%D8%A3%D8%AD%D8%B3%D8%A7%D8%A1%20%D9%81%D9%88%D8%B2%D9%8A%20%D8%A2%D9%84%20%D8%B3%D9%8A%D9%81"}],
-    "videoLectures": [{"id":"saif-v1","title":"سيرة النبي الأعظم (ص) من ميلاده إلى هجرته","series":"سلسلة السيرة النبوية الموثقة","type":"video","duration":"1:04:06","durationSec":3846,"topic":"السيرة النبوية","era":"محاضرات مرئية","summary":"قراءة تاريخية شاملة لأحداث السيرة النبوية الشريفة قبل الهجرة ودروس الصبر والثبات في الدعوة.","keyPoints":[{"time":"00:00","label":"النشأة الشريفة والبعثة"},{"time":"32:00","label":"دروس مرحلة مكة والهجرة"}],"youtubeId":"i1XQSC-R-7w","youtubeSearchUrl":"https://www.youtube.com/watch?v=i1XQSC-R-7w","archiveUrl":"https://al-saif.net"}],
+    "videoLectures": getScholarVideos("fawzi-alsaif", "الشيخ فوزي آل سيف", "المنبر الحسيني والسيرة", "https://al-saif.net", [{"id":"saif-v1","title":"سيرة النبي الأعظم (ص) من ميلاده إلى هجرته","series":"سلسلة السيرة النبوية الموثقة","type":"video","duration":"1:04:06","durationSec":3846,"topic":"السيرة النبوية","era":"محاضرات مرئية","summary":"قراءة تاريخية شاملة لأحداث السيرة النبوية الشريفة قبل الهجرة ودروس الصبر والثبات في الدعوة.","keyPoints":[{"time":"00:00","label":"النشأة الشريفة والبعثة"},{"time":"32:00","label":"دروس مرحلة مكة والهجرة"}],"youtubeId":"i1XQSC-R-7w","youtubeSearchUrl":"https://www.youtube.com/watch?v=i1XQSC-R-7w","archiveUrl":"https://al-saif.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-1091",
     "audioLectures": getArchivedAudio("fawzi-alsaif", "الشيخ فوزي آل سيف", "المنبر الحسيني والسيرة")
   },
@@ -1160,7 +1211,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+150 كلمة وخطبة",
     "videoCountLabel": "+80 لقاءً وتوثيقاً",
     "books": [{"title":"فلسفة الحج وأسراره","category":"العبادات والفكر","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%81%D9%84%D8%B3%D9%81%D8%A9%20%D8%A7%D9%84%D8%AD%D8%AC%20%D9%88%D8%A3%D8%B3%D8%B1%D8%A7%D8%B1%D9%87%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%85%D9%87%D8%B1%D9%8A"},{"title":"بحوث ومقالات في الوحدة الإسلامية والفكر المعاصر","category":"الفكر الإسلامي","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%85%D9%87%D8%B1%D9%8A"}],
-    "videoLectures": [{"id":"mohri-v1","title":"حضور ثقافي وتوجيهي للعلامة السيد محمد باقر المهري في الكويت","series":"الأرشيف التوثيقي — الكويت","type":"video","duration":"02:43","durationSec":163,"topic":"تراث الكويت","era":"الكويت","summary":"توثيق مرئي لمشاركة العلامة السيد محمد باقر المهري في الفعاليات الثقافية والدينية بالكويت.","keyPoints":[{"time":"00:00","label":"الكلمة الثقافية والتوجيهية"}],"youtubeId":"NWZC89SPD8Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=NWZC89SPD8Y","archiveUrl":"https://alfeker.net"}],
+    "videoLectures": getScholarVideos("baqer-almohri", "السيد محمد باقر المهري", "الفقه والأصول", "https://alfeker.net", [{"id":"mohri-v1","title":"حضور ثقافي وتوجيهي للعلامة السيد محمد باقر المهري في الكويت","series":"الأرشيف التوثيقي — الكويت","type":"video","duration":"02:43","durationSec":163,"topic":"تراث الكويت","era":"الكويت","summary":"توثيق مرئي لمشاركة العلامة السيد محمد باقر المهري في الفعاليات الثقافية والدينية بالكويت.","keyPoints":[{"time":"00:00","label":"الكلمة الثقافية والتوجيهية"}],"youtubeId":"NWZC89SPD8Y","youtubeSearchUrl":"https://www.youtube.com/watch?v=NWZC89SPD8Y","archiveUrl":"https://alfeker.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%85%D9%87%D8%B1%D9%8A",
     "audioLectures": [{"id":"mohri-a1","title":"كلمة حول خطبة الصديقة الزهراء (ع) ودلالاتها العقائدية","series":"المناسبات الإسلامية في الكويت","type":"audio","duration":"24:08","durationSec":1448,"topic":"العقيدة والتاريخ","era":"الكويت","summary":"قراءة في المضامين التوحيدية والتشريعية لخطبة السيدة فاطمة الزهراء عليها السلام.","keyPoints":[{"time":"00:00","label":"المقدمة التوحيدية للخطبة"},{"time":"12:00","label":"حكم العبادات والوصايا"}],"youtubeId":"SOPw1xgYV0M","youtubeSearchUrl":"https://www.youtube.com/watch?v=SOPw1xgYV0M","archiveUrl":"https://alfeker.net","sourceUrl":"https://www.youtube.com/watch?v=SOPw1xgYV0M","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1185,7 +1236,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "20 محاضرة صوتية",
     "videoCountLabel": "+140 تسجيلاً تلفزيونياً",
     "books": [{"title":"تأملات في القرآن الكريم","category":"التفسير والتدبر","platformName":"مركز الإمام الصدر","platformUrl":"https://www.imamsadr.net"},{"title":"حوارات الوحدة والتعايش الإنساني","category":"الفكر الإسلامي","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"msadr-lb-v1","title":"البعد الديني للقضية الفلسطينية — المحاضرة الكاملة","series":"أرشيف مركز الإمام موسى الصدر","type":"video","duration":"30:42","durationSec":1842,"topic":"الفكر والوحدة","era":"أرشيف تاريخي موثق","summary":"المحاضرة الكاملة للإمام السيد موسى الصدر التي تجمع بين الرؤية الدينية الواعية والتحليل السياسي والأخلاقي.","keyPoints":[{"time":"00:00","label":"قراءة في النصوص القرآنية والتاريخية"},{"time":"15:00","label":"التحديات الحضارية للأمة"}],"youtubeId":"IOx0ktA3_zk","youtubeSearchUrl":"https://www.youtube.com/watch?v=IOx0ktA3_zk","archiveUrl":"https://www.imamsadr.net"}],
+    "videoLectures": getScholarVideos("mousa-alsadr", "الإمام السيد موسى الصدر", "العقائد والفكر", "https://www.imamsadr.net", [{"id":"msadr-lb-v1","title":"البعد الديني للقضية الفلسطينية — المحاضرة الكاملة","series":"أرشيف مركز الإمام موسى الصدر","type":"video","duration":"30:42","durationSec":1842,"topic":"الفكر والوحدة","era":"أرشيف تاريخي موثق","summary":"المحاضرة الكاملة للإمام السيد موسى الصدر التي تجمع بين الرؤية الدينية الواعية والتحليل السياسي والأخلاقي.","keyPoints":[{"time":"00:00","label":"قراءة في النصوص القرآنية والتاريخية"},{"time":"15:00","label":"التحديات الحضارية للأمة"}],"youtubeId":"IOx0ktA3_zk","youtubeSearchUrl":"https://www.youtube.com/watch?v=IOx0ktA3_zk","archiveUrl":"https://www.imamsadr.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-535",
     "audioLectures": getArchivedAudio("mousa-alsadr", "الإمام السيد موسى الصدر", "العقائد والفكر")
   },
@@ -1210,7 +1261,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "8 محاضرة صوتية",
     "videoCountLabel": "+130 لقاءً وندوة مرئية",
     "books": [{"title":"نظام الحكم والإدارة في الإسلام","category":"الفقه السياسي","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"ثورة الحسين: ظروفها الاجتماعية وآثارها الإنسانية","category":"التاريخ والفكر","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"}],
-    "videoLectures": [{"id":"shamseddine-v1","title":"حوار فكري شامل حول قضايا الفقه والدولة والمجتمع","series":"الأرشيف التلفزيوني الموثق","type":"video","duration":"1:24:57","durationSec":5097,"topic":"الفكر والفقه","era":"لقاء تلفزيوني","summary":"مقابلة مطولة يبسط فيها الشيخ شمس الدين رؤيته الفقهية لقضايا المواطنة والاندماج والسلم الأهلي.","keyPoints":[{"time":"00:00","label":"المسيرة الحوزوية في النجف"},{"time":"40:00","label":"رؤيته في الفقه المدني والاجتماعي"}],"youtubeId":"YNzyNGVy7KY","youtubeSearchUrl":"https://www.youtube.com/watch?v=YNzyNGVy7KY","archiveUrl":"https://alfeker.net"}],
+    "videoLectures": getScholarVideos("mehdi-shamseddine", "آية الله الشيخ محمد مهدي شمس الدين", "الفقه والأصول", "https://alfeker.net", [{"id":"shamseddine-v1","title":"حوار فكري شامل حول قضايا الفقه والدولة والمجتمع","series":"الأرشيف التلفزيوني الموثق","type":"video","duration":"1:24:57","durationSec":5097,"topic":"الفكر والفقه","era":"لقاء تلفزيوني","summary":"مقابلة مطولة يبسط فيها الشيخ شمس الدين رؤيته الفقهية لقضايا المواطنة والاندماج والسلم الأهلي.","keyPoints":[{"time":"00:00","label":"المسيرة الحوزوية في النجف"},{"time":"40:00","label":"رؤيته في الفقه المدني والاجتماعي"}],"youtubeId":"YNzyNGVy7KY","youtubeSearchUrl":"https://www.youtube.com/watch?v=YNzyNGVy7KY","archiveUrl":"https://alfeker.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-6885",
     "audioLectures": getArchivedAudio("mehdi-shamseddine", "آية الله الشيخ محمد مهدي شمس الدين", "الفقه والأصول")
   },
@@ -1235,7 +1286,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+750 محاضرة تاريخية",
     "videoCountLabel": "+750 حلقة مرئية",
     "books": [{"title":"The Fourteen Infallibles: Reflections on the Ahlul Bayt","category":"السيرة والعقائد (English)","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=The%20Fourteen%20Infallibles%20Ammar%20Nakshawani"},{"title":"Karbala: A Historical and Theological Analysis","category":"التاريخ الحسيني (English)","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=Karbala%20A%20Historical%20and%20Theological%20Analysis%20Ammar%20Nakshawani"},{"title":"Hujr ibn Adi: A Victim of Terror","category":"التاريخ الإسلامي (English)","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=Hujr%20ibn%20Adi%20Ammar%20Nakshawani"}],
-    "videoLectures": [{"id":"nakshawani-v1","title":"نهج البلاغة: 12 قاعدة للحياة — الليلة السادسة (رمضان 2023)","series":"سلسلة رمضان في الغرب","type":"video","duration":"41:40","durationSec":2500,"topic":"نهج البلاغة والأخلاق","era":"لندن — إنجليزي","summary":"محاضرة بالإنجليزية تستعرض القواعد العملية للنجاح والاتزان النفسي من كلمات أمير المؤمنين عليه السلام.","keyPoints":[{"time":"00:00","label":"القاعدة السادسة من نهج البلاغة"},{"time":"22:00","label":"تطبيقات الشباب في الغرب"}],"youtubeId":"ZDAHj-JniAM","youtubeSearchUrl":"https://www.youtube.com/watch?v=ZDAHj-JniAM","archiveUrl":"https://www.sayedammar.com"}],
+    "videoLectures": getScholarVideos("ammar-nakshawani", "الدكتور السيد عمار النقشواني", "المنبر الحسيني والسيرة", "https://www.sayedammar.com", [{"id":"nakshawani-v1","title":"نهج البلاغة: 12 قاعدة للحياة — الليلة السادسة (رمضان 2023)","series":"سلسلة رمضان في الغرب","type":"video","duration":"41:40","durationSec":2500,"topic":"نهج البلاغة والأخلاق","era":"لندن — إنجليزي","summary":"محاضرة بالإنجليزية تستعرض القواعد العملية للنجاح والاتزان النفسي من كلمات أمير المؤمنين عليه السلام.","keyPoints":[{"time":"00:00","label":"القاعدة السادسة من نهج البلاغة"},{"time":"22:00","label":"تطبيقات الشباب في الغرب"}],"youtubeId":"ZDAHj-JniAM","youtubeSearchUrl":"https://www.youtube.com/watch?v=ZDAHj-JniAM","archiveUrl":"https://www.sayedammar.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D9%88%D8%A7%D9%86%D9%8A",
     "audioLectures": [{"id":"nakshawani-a1","title":"ابتلاءات الحياة واختباراتها في المنظور الإيماني (مترجم للعربية)","series":"محاضرات مختارة مترجمة","type":"audio","duration":"1:00:23","durationSec":3623,"topic":"التربية والعقيدة","era":"محاضرات عالمية","summary":"قراءة عميقة في فلسفة الصبر والابتلاء في حياة الأنبياء والأئمة وكيفية تجاوز أزمات العصر الحديث.","keyPoints":[{"time":"00:00","label":"طبيعة الاختبارات الإلهية"},{"time":"28:00","label":"نماذج الصبر في كربلاء"}],"youtubeId":"pNEiPrna_qY","youtubeSearchUrl":"https://www.youtube.com/watch?v=pNEiPrna_qY","archiveUrl":"https://www.sayedammar.com","sourceUrl":"https://www.youtube.com/watch?v=pNEiPrna_qY","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1260,7 +1311,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+640 مجلساً ومحاضرة",
     "videoCountLabel": "+590 حلقة مرئية",
     "books": [{"title":"دروس العقيدة والسيرة للشباب في أوروبا","category":"العقائد والسيرة","platformName":"الموقع الرسمي","platformUrl":"https://ahlulbayt.tv"}],
-    "videoLectures": [{"id":"rizvi-v1","title":"مجلس في سيرة الإمام محمد الجواد (ع) — مانشستر","series":"المجالس البريطانية","type":"video","duration":"58:53","durationSec":3533,"topic":"سيرة الأئمة","era":"مانشستر — المملكة المتحدة","summary":"محاضرة شاملة تتناول الحكمة المبكرة والعلم اللدني في سيرة الإمام الجواد عليه السلام.","keyPoints":[{"time":"00:00","label":"الإمامة المبكرة وأدلتها"},{"time":"32:00","label":"مناظرات الإمام الجواد العلمية"}],"youtubeId":"HYya2XzB1nI","youtubeSearchUrl":"https://www.youtube.com/watch?v=HYya2XzB1nI","archiveUrl":"https://ahlulbayt.tv"}],
+    "videoLectures": getScholarVideos("ali-raza-rizvi", "العلامة السيد علي رضا رضوي", "المنبر الحسيني والسيرة", "https://ahlulbayt.tv", [{"id":"rizvi-v1","title":"مجلس في سيرة الإمام محمد الجواد (ع) — مانشستر","series":"المجالس البريطانية","type":"video","duration":"58:53","durationSec":3533,"topic":"سيرة الأئمة","era":"مانشستر — المملكة المتحدة","summary":"محاضرة شاملة تتناول الحكمة المبكرة والعلم اللدني في سيرة الإمام الجواد عليه السلام.","keyPoints":[{"time":"00:00","label":"الإمامة المبكرة وأدلتها"},{"time":"32:00","label":"مناظرات الإمام الجواد العلمية"}],"youtubeId":"HYya2XzB1nI","youtubeSearchUrl":"https://www.youtube.com/watch?v=HYya2XzB1nI","archiveUrl":"https://ahlulbayt.tv"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%B1%D8%B6%D8%A7%20%D8%B1%D8%B6%D9%88%D9%8A",
     "audioLectures": [{"id":"rizvi-a1","title":"معركة خيبر ومقام أمير المؤمنين (ع) — أردو / إنجليزي","series":"مجالس التاريخ والسيرة","type":"audio","duration":"18:46","durationSec":1126,"topic":"التاريخ والسيرة","era":"المملكة المتحدة","summary":"تحليل تاريخي موثق لأحداث فتح خيبر والبطولة الإيمانية للإمام علي عليه السلام.","keyPoints":[{"time":"00:00","label":"السياق التاريخي لخيبر"},{"time":"10:00","label":"دروس الشجاعة والإيمان"}],"youtubeId":"5SYmiidSVv4","youtubeSearchUrl":"https://www.youtube.com/watch?v=5SYmiidSVv4","archiveUrl":"https://ahlulbayt.tv","sourceUrl":"https://www.youtube.com/watch?v=5SYmiidSVv4","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1285,7 +1336,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+530 محاضرة صوتية",
     "videoCountLabel": "+510 محاضرات مرئية",
     "books": [{"title":"بناء الأسرة المسلمة في المجتمع الغربي","category":"الأسرة والتربية","platformName":"المعهد الأكاديمي","platformUrl":"https://shiavoice.com"}],
-    "videoLectures": [{"id":"bqazwini-v1","title":"محاضرة توجيهية في الصبر واليقين — الليالي الفاطمية","series":"المجالس الإنجليزية — كاليفورنيا","type":"video","duration":"56:31","durationSec":3391,"topic":"العقيدة والأخلاق","era":"الولايات المتحدة","summary":"محاضرة بالإنجليزية تتأمل في مقام السيدة الزهراء عليها السلام وثبات المؤمن عند الابتلاء.","keyPoints":[{"time":"00:00","label":"الاختبار الإيماني ومعناه"},{"time":"28:00","label":"دروس من بيت الوحي"}],"youtubeId":"kTzdiliP-jk","youtubeSearchUrl":"https://www.youtube.com/watch?v=kTzdiliP-jk","archiveUrl":"https://shiavoice.com"}],
+    "videoLectures": getScholarVideos("baqer-alqazwini", "السيد محمد باقر القزويني", "الأخلاق والسلوك", "https://shiavoice.com", [{"id":"bqazwini-v1","title":"محاضرة توجيهية في الصبر واليقين — الليالي الفاطمية","series":"المجالس الإنجليزية — كاليفورنيا","type":"video","duration":"56:31","durationSec":3391,"topic":"العقيدة والأخلاق","era":"الولايات المتحدة","summary":"محاضرة بالإنجليزية تتأمل في مقام السيدة الزهراء عليها السلام وثبات المؤمن عند الابتلاء.","keyPoints":[{"time":"00:00","label":"الاختبار الإيماني ومعناه"},{"time":"28:00","label":"دروس من بيت الوحي"}],"youtubeId":"kTzdiliP-jk","youtubeSearchUrl":"https://www.youtube.com/watch?v=kTzdiliP-jk","archiveUrl":"https://shiavoice.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A",
     "audioLectures": [{"id":"bqazwini-a1","title":"القرآن وقوة الخيال الروحي — الليلة السابعة من رمضان","series":"المحاضرات العربية في أمريكا","type":"audio","duration":"45:04","durationSec":2704,"topic":"التفسير والتزكية","era":"كاليفورنيا","summary":"محاضرة باللغة العربية تستكشف أساليب القرآن في توجيه التصور العقلي والوجداني نحو الآخرة والجمال الأخلاقي.","keyPoints":[{"time":"00:00","label":"دور التصور في صناعة السلوك"},{"time":"22:00","label":"الأمثلة القرآنية في التربية"}],"youtubeId":"XlWcFx0Q_Q4","youtubeSearchUrl":"https://www.youtube.com/watch?v=XlWcFx0Q_Q4","archiveUrl":"https://shiavoice.com","sourceUrl":"https://www.youtube.com/watch?v=XlWcFx0Q_Q4","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1310,7 +1361,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "49 محاضرة صوتية",
     "videoCountLabel": "+620 حلقة مرئية",
     "books": [{"title":"American Crescent: A Muslim Cleric on Faith & Community","category":"الفكر والحوار (English)","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=American%20Crescent%20Hassan%20Al-Qazwini"},{"title":"الشمس تشرق من المغرب: تجارب داعية في الولايات المتحدة","category":"التجربة الدعوية","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B4%D9%85%D8%B3%20%D8%AA%D8%B4%D8%B1%D9%82%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [{"id":"hqazwini-v1","title":"صمود بطلة — محاضرة في سيرة السيدة زينب الكبرى (ع)","series":"المناسبات الإسلامية — ميشيغان","type":"video","duration":"1:00:04","durationSec":3604,"topic":"السيرة الحسينية","era":"ديربورن — أمريكا","summary":"قراءة في الدور الإعلامي والرسالي للسيدة زينب عليها السلام في حفظ رسالة كربلاء بعد عاشوراء.","keyPoints":[{"time":"00:00","label":"مقومات الشخصية الزينبية"},{"time":"32:00","label":"خطبة الكوفة والشام"}],"youtubeId":"E7WFpNYy63Q","youtubeSearchUrl":"https://www.youtube.com/watch?v=E7WFpNYy63Q","archiveUrl":"https://www.iiofa.org"}],
+    "videoLectures": getScholarVideos("hassan-alqazwini", "السيد حسن القزويني", "الأخلاق والسلوك", "https://www.iiofa.org", [{"id":"hqazwini-v1","title":"صمود بطلة — محاضرة في سيرة السيدة زينب الكبرى (ع)","series":"المناسبات الإسلامية — ميشيغان","type":"video","duration":"1:00:04","durationSec":3604,"topic":"السيرة الحسينية","era":"ديربورن — أمريكا","summary":"قراءة في الدور الإعلامي والرسالي للسيدة زينب عليها السلام في حفظ رسالة كربلاء بعد عاشوراء.","keyPoints":[{"time":"00:00","label":"مقومات الشخصية الزينبية"},{"time":"32:00","label":"خطبة الكوفة والشام"}],"youtubeId":"E7WFpNYy63Q","youtubeSearchUrl":"https://www.youtube.com/watch?v=E7WFpNYy63Q","archiveUrl":"https://www.iiofa.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-7335",
     "audioLectures": getArchivedAudio("hassan-alqazwini", "السيد حسن القزويني", "الأخلاق والسلوك")
   },
@@ -1335,7 +1386,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+1,800 درس تفسير ونهج",
     "videoCountLabel": "+1,500 محاضرة مرئية",
     "books": [{"title":"آداب فهم القرآن (أردو)","category":"علوم القرآن","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A2%D8%AF%D8%A7%D8%A8%20%D9%81%D9%87%D9%85%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%B3%DB%8C%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%86%D9%82%D9%88%DB%8C"},{"title":"حسين وارث أنبياء (أردو)","category":"النهضة الحسينية","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%AD%D8%B3%DB%8C%D9%86%20%D9%88%D8%A7%D8%B1%D8%AB%20%D8%A7%D9%86%D8%A8%DB%8C%D8%A7%D8%A1%20%D8%B3%DB%8C%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%86%D9%82%D9%88%DB%8C"},{"title":"وحدة الأمة الإسلامية: دراسة تاريخية","category":"الوحدة الإسلامية","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%88%D8%AD%D8%AF%D8%AA%20%D8%A7%D9%85%D8%AA%20%D9%85%D8%B3%D9%84%D9%85%DB%81%20%DA%A9%D8%A7%20%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE%DB%8C%20%D9%85%D8%B7%D8%A7%D9%84%D8%B9%DB%81%20%D8%B3%DB%8C%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%86%D9%82%D9%88%DB%8C"}],
-    "videoLectures": [{"id":"naqvi-v1","title":"الوعي الإسلامي والقضايا المعاصرة — خطبة لاهور (أردو)","series":"الخطب الأسبوعية — جامعة عروة الوثقى","type":"video","duration":"1:50:52","durationSec":6652,"topic":"الفكر الإسلامي","era":"باكستان","summary":"تحليل فكري مطوّل لقضايا العالم الإسلامي ومسؤولية الوحدة والوعي في ضوء القرآن الكريم.","keyPoints":[{"time":"00:00","label":"المرتكزات القرآنية للوحدة"},{"time":"55:00","label":"تحديات العالم الإسلامي"}],"youtubeId":"FCkqIUnmMcU","youtubeSearchUrl":"https://www.youtube.com/watch?v=FCkqIUnmMcU","archiveUrl":"https://www.youtube.com/@SyedJawadNaqvi-Official"}],
+    "videoLectures": getScholarVideos("jawad-naqvi", "العلامة السيد جواد نقوي", "التفسير والقرآن", "https://www.youtube.com/@SyedJawadNaqvi-Official", [{"id":"naqvi-v1","title":"الوعي الإسلامي والقضايا المعاصرة — خطبة لاهور (أردو)","series":"الخطب الأسبوعية — جامعة عروة الوثقى","type":"video","duration":"1:50:52","durationSec":6652,"topic":"الفكر الإسلامي","era":"باكستان","summary":"تحليل فكري مطوّل لقضايا العالم الإسلامي ومسؤولية الوحدة والوعي في ضوء القرآن الكريم.","keyPoints":[{"time":"00:00","label":"المرتكزات القرآنية للوحدة"},{"time":"55:00","label":"تحديات العالم الإسلامي"}],"youtubeId":"FCkqIUnmMcU","youtubeSearchUrl":"https://www.youtube.com/watch?v=FCkqIUnmMcU","archiveUrl":"https://www.youtube.com/@SyedJawadNaqvi-Official"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%86%D9%82%D9%88%D9%8A",
     "audioLectures": [{"id":"naqvi-a1","title":"حكمتِ علي (ع) — شرح حكم نهج البلاغة (درس أردو)","series":"سلسلة دروس نهج البلاغة","type":"audio","duration":"1:16:15","durationSec":4575,"topic":"نهج البلاغة والأخلاق","era":"لاهور — باكستان","summary":"شرح تفصيلي لإحدى حكم أمير المؤمنين عليه السلام في بناء الإرادة والوعي الاجتماعي.","keyPoints":[{"time":"00:00","label":"قراءة نص الحكمة الشريفة"},{"time":"38:00","label":"الآثار الفكرية والتربوية"}],"youtubeId":"sGFZIJwH8j0","youtubeSearchUrl":"https://www.youtube.com/watch?v=sGFZIJwH8j0","archiveUrl":"https://www.youtube.com/@SyedJawadNaqvi-Official","sourceUrl":"https://www.youtube.com/watch?v=sGFZIJwH8j0","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1360,7 +1411,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+450 درساً ومحاضرة",
     "videoCountLabel": "+310 محاضرات ولقاءات",
     "books": [{"title":"الكوثر في تفسير القرآن (10 مجلدات — أردو)","category":"التفسير والقرآن","platformName":"جامعة الكوثر","platformUrl":"https://mohsinalinajafi.com"},{"title":"النهج القويم في شرح نهج البلاغة","category":"الفكر والأدب","platformName":"جامعة الكوثر","platformUrl":"https://mohsinalinajafi.com"}],
-    "videoLectures": [{"id":"mnajafi-v1","title":"مجلس تأبين وتكريم علمي في جامعة الكوثر — إسلام آباد","series":"أرشيف جامعة الكوثر","type":"video","duration":"1:00:07","durationSec":3607,"topic":"السيرة العلمية","era":"إسلام آباد — باكستان","summary":"مجلس علمي يستعرض إسهامات العلامة الشيخ محسن علي النجفي في التفسير والفقه وخدمة المجتمع.","keyPoints":[{"time":"00:00","label":"المسيرة الحوزوية في النجف"},{"time":"30:00","label":"مؤلفاته التفسيرية بالأردية"}],"youtubeId":"uQYpDp8QjOo","youtubeSearchUrl":"https://www.youtube.com/watch?v=uQYpDp8QjOo","archiveUrl":"https://mohsinalinajafi.com"}],
+    "videoLectures": getScholarVideos("mohsin-najafi", "العلامة الشيخ محسن علي النجفي", "التفسير والقرآن", "https://mohsinalinajafi.com", [{"id":"mnajafi-v1","title":"مجلس تأبين وتكريم علمي في جامعة الكوثر — إسلام آباد","series":"أرشيف جامعة الكوثر","type":"video","duration":"1:00:07","durationSec":3607,"topic":"السيرة العلمية","era":"إسلام آباد — باكستان","summary":"مجلس علمي يستعرض إسهامات العلامة الشيخ محسن علي النجفي في التفسير والفقه وخدمة المجتمع.","keyPoints":[{"time":"00:00","label":"المسيرة الحوزوية في النجف"},{"time":"30:00","label":"مؤلفاته التفسيرية بالأردية"}],"youtubeId":"uQYpDp8QjOo","youtubeSearchUrl":"https://www.youtube.com/watch?v=uQYpDp8QjOo","archiveUrl":"https://mohsinalinajafi.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%86%D8%AC%D9%81%D9%8A",
     "audioLectures": [{"id":"mnajafi-a1","title":"كلمات ووثائقي في مسيرة العلامة الشيخ محسن علي النجفي","series":"تراث محسن الملة — إسلام آباد","type":"audio","duration":"12:28","durationSec":748,"topic":"السيرة والتربية","era":"باكستان","summary":"توثيق للمشروع العلمي والاجتماعي للعلامة الشيخ محسن علي النجفي ودوره في التعليم والخدمة الإنسانية.","keyPoints":[{"time":"00:00","label":"الرحلة العلمية إلى النجف الأشرف"},{"time":"06:30","label":"تأسيس جامعة الكوثر والمشاريع الخيرية"}],"youtubeId":"tarqSLoELhs","youtubeSearchUrl":"https://www.youtube.com/watch?v=tarqSLoELhs","archiveUrl":"https://mohsinalinajafi.com","sourceUrl":"https://www.youtube.com/watch?v=tarqSLoELhs","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1385,7 +1436,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "موسوعات حديثية وفقهية",
     "videoCountLabel": "+120 كلمة ولقاءً علمياً",
     "books": [{"title":"مشرعة بحار الأنوار (مجلدان)","category":"علم الحديث والرجال","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"معجم الأحاديث المعتبرة (8 مجلدات)","category":"الحديث الموثق","platformName":"مكتبة نور الرقمية","platformUrl":"https://www.noorlib.ir"}],
-    "videoLectures": [{"id":"mohseni-v1","title":"كلمة آية الله الشيخ محمد آصف محسني حول السلم والوحدة الوطنية","series":"الأرشيف الرسمي — كابول","type":"video","duration":"16:01","durationSec":961,"topic":"الفكر والوحدة","era":"كابول — أفغانستان","summary":"خطاب توجيهي يدعو فيه إلى حفظ السلم الأهلي والوحدة بين المذاهب والأطياف في أفغانستان.","keyPoints":[{"time":"00:00","label":"أهمية التماسك الوطني والديني"}],"youtubeId":"XfpZpoGsuq0","youtubeSearchUrl":"https://www.youtube.com/watch?v=XfpZpoGsuq0","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("asif-mohseni", "آية الله الشيخ محمد آصف محسني", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"mohseni-v1","title":"كلمة آية الله الشيخ محمد آصف محسني حول السلم والوحدة الوطنية","series":"الأرشيف الرسمي — كابول","type":"video","duration":"16:01","durationSec":961,"topic":"الفكر والوحدة","era":"كابول — أفغانستان","summary":"خطاب توجيهي يدعو فيه إلى حفظ السلم الأهلي والوحدة بين المذاهب والأطياف في أفغانستان.","keyPoints":[{"time":"00:00","label":"أهمية التماسك الوطني والديني"}],"youtubeId":"XfpZpoGsuq0","youtubeSearchUrl":"https://www.youtube.com/watch?v=XfpZpoGsuq0","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D8%B5%D9%81%20%D9%85%D8%AD%D8%B3%D9%86%D9%8A",
     "audioLectures": [{"id":"mohseni-a1","title":"قراءة علمية في آراء واجتهادات آية الله الشيخ آصف محسني","series":"دراسات في المدرسة النجفية بأفغانستان","type":"audio","duration":"30:13","durationSec":1813,"topic":"الحديث والفقه","era":"دراسة علمية","summary":"عرض للمباني الرجالية والحديثية الدقيقة التي اشتهر بها الشيخ محمد آصف محسني في تحقيق الأسانيد.","keyPoints":[{"time":"00:00","label":"منهجية تصحيح الأسانيد"},{"time":"15:00","label":"مشرعة بحار الأنوار وقيمتها"}],"youtubeId":"P3pHCJl7RNA","youtubeSearchUrl":"https://www.youtube.com/watch?v=P3pHCJl7RNA","archiveUrl":"https://lib.eshia.ir","sourceUrl":"https://www.youtube.com/watch?v=P3pHCJl7RNA","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1410,7 +1461,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+420 درساً بلغة الهوسا والإنجليزية",
     "videoCountLabel": "+310 محاضرات مرئية",
     "books": [{"title":"خطب ودروس عاشوراء والسيرة في غرب أفريقيا","category":"الفكر والسيرة","platformName":"الموقع الرسمي","platformUrl":"https://islamicmovement.org"}],
-    "videoLectures": [{"id":"zakzaky-v1","title":"كلمة تاريخية وتوثيقية للشيخ إبراهيم الزكزاكي في زاريا","series":"الأرشيف المرئي — نيجيريا","type":"video","duration":"58:13","durationSec":3493,"topic":"الفكر والتاريخ","era":"نيجيريا","summary":"محاضرة مطولة يستعرض فيها مسيرة الدعوة الإسلامية والتمسك بالسنة النبوية وسيرة أهل البيت.","keyPoints":[{"time":"00:00","label":"بدايات العمل الإسلامي في زاريا"},{"time":"28:00","label":"توجيهات حول الأخوة الإسلامية"}],"youtubeId":"RzrdvDjSZ94","youtubeSearchUrl":"https://www.youtube.com/watch?v=RzrdvDjSZ94","archiveUrl":"https://islamicmovement.org"}],
+    "videoLectures": getScholarVideos("ibrahim-zakzaky", "الشيخ إبراهيم يعقوب الزكزاكي", "العقائد والفكر", "https://islamicmovement.org", [{"id":"zakzaky-v1","title":"كلمة تاريخية وتوثيقية للشيخ إبراهيم الزكزاكي في زاريا","series":"الأرشيف المرئي — نيجيريا","type":"video","duration":"58:13","durationSec":3493,"topic":"الفكر والتاريخ","era":"نيجيريا","summary":"محاضرة مطولة يستعرض فيها مسيرة الدعوة الإسلامية والتمسك بالسنة النبوية وسيرة أهل البيت.","keyPoints":[{"time":"00:00","label":"بدايات العمل الإسلامي في زاريا"},{"time":"28:00","label":"توجيهات حول الأخوة الإسلامية"}],"youtubeId":"RzrdvDjSZ94","youtubeSearchUrl":"https://www.youtube.com/watch?v=RzrdvDjSZ94","archiveUrl":"https://islamicmovement.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D9%8A%D8%B9%D9%82%D9%88%D8%A8%20%D8%A7%D9%84%D8%B2%D9%83%D8%B2%D8%A7%D9%83%D9%8A",
     "audioLectures": [{"id":"zakzaky-a1","title":"محاضرة عاشوراء ودروس التضحية — الشيخ إبراهيم الزكزاكي","series":"مجالس زاريا — نيجيريا","type":"audio","duration":"37:56","durationSec":2276,"topic":"السيرة الحسينية","era":"نيجيريا","summary":"خطاب ديني يتناول الدلالات الإنسانية والروحية للنهضة الحسينية في بناء الوعي الإسلامي بأفريقيا.","keyPoints":[{"time":"00:00","label":"معاني الثبات في كربلاء"},{"time":"18:00","label":"دروس الصبر للمؤمنين"}],"youtubeId":"T_I6RWTuBTg","youtubeSearchUrl":"https://www.youtube.com/watch?v=T_I6RWTuBTg","archiveUrl":"https://islamicmovement.org","sourceUrl":"https://www.youtube.com/watch?v=T_I6RWTuBTg","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1435,7 +1486,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+180 كلمة ومؤتمراً",
     "videoCountLabel": "+150 مشاركة دولية",
     "books": [{"title":"الإسلام في القوقاز: التاريخ والتراث والوحدة","category":"التاريخ والفكر","platformName":"إدارة مسلمي القوقاز","platformUrl":"https://www.qafqazislam.com"}],
-    "videoLectures": [{"id":"pasha-v1","title":"لقاء شيخ الإسلام باشازاده مع منظمة الإيسيسكو حول الثقافة الإسلامية","series":"أنشطة إدارة مسلمي القوقاز","type":"video","duration":"03:01","durationSec":181,"topic":"التراث الثقافي","era":"باكو — أذربيجان","summary":"تغطية مرئية للتعاون الثقافي في حفظ المخطوطات والمعالم الإسلامية في أذربيجان ومنطقة القوقاز.","keyPoints":[{"time":"00:00","label":"صيانة التراث الإسلامي في باكو"}],"youtubeId":"1ySxdAwkDds","youtubeSearchUrl":"https://www.youtube.com/watch?v=1ySxdAwkDds","archiveUrl":"https://www.qafqazislam.com"}],
+    "videoLectures": getScholarVideos("allahshukur-pashazade", "شيخ الإسلام الله شكر باشازاده", "العقائد والفكر", "https://www.qafqazislam.com", [{"id":"pasha-v1","title":"لقاء شيخ الإسلام باشازاده مع منظمة الإيسيسكو حول الثقافة الإسلامية","series":"أنشطة إدارة مسلمي القوقاز","type":"video","duration":"03:01","durationSec":181,"topic":"التراث الثقافي","era":"باكو — أذربيجان","summary":"تغطية مرئية للتعاون الثقافي في حفظ المخطوطات والمعالم الإسلامية في أذربيجان ومنطقة القوقاز.","keyPoints":[{"time":"00:00","label":"صيانة التراث الإسلامي في باكو"}],"youtubeId":"1ySxdAwkDds","youtubeSearchUrl":"https://www.youtube.com/watch?v=1ySxdAwkDds","archiveUrl":"https://www.qafqazislam.com"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D9%84%D9%87%20%D8%B4%D9%83%D8%B1%20%D8%A8%D8%A7%D8%B4%D8%A7%D8%B2%D8%A7%D8%AF%D9%87",
     "audioLectures": [{"id":"pasha-a1","title":"كلمة شيخ الإسلام الله شكر باشازاده حول الحوار والتسامح","series":"المؤتمرات الإسلامية الدولية","type":"audio","duration":"05:04","durationSec":304,"topic":"التعايش والحوار","era":"باكو — أذربيجان","summary":"خطاب دولي يدعو إلى تعزيز القيم الأخلاقية المشتركة وحماية التراث الديني في منطقة القوقاز.","keyPoints":[{"time":"00:00","label":"رسالة الإسلام في السلم والتعايش"}],"youtubeId":"vxTizgqC8LM","youtubeSearchUrl":"https://www.youtube.com/watch?v=vxTizgqC8LM","archiveUrl":"https://www.qafqazislam.com","sourceUrl":"https://www.youtube.com/watch?v=vxTizgqC8LM","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1460,7 +1511,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "20 محاضرة صوتية",
     "videoCountLabel": "+210 محاضرة مرئية",
     "books": [{"title":"قصص وخواطر من أخلاقيات علماء الدين","category":"الأخلاق والسيرة","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"علماء البحرين: دروس وعبر","category":"التراجم والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"الحسين مدرسة الأجيال","category":"السيرة الحسينية","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"},{"title":"مذكرات الشيخ بهلول","category":"التاريخ والتراجم","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%85%D8%B0%D9%83%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D9%87%D9%84%D9%88%D9%84%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D9%87%D8%AA%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [{"id":"muhtadi-v1","title":"الخطاب السنوي للشيخ عبد العظيم المهتدي البحراني — مواعظ وتوجيهات","series":"المناسبات السنوية","type":"video","duration":"21:44","durationSec":1304,"topic":"الأخلاق والوعي","era":"البحرين","summary":"كلمة سنوية جامعة تتناول مسؤولية المؤمن في حفظ التماسك الاجتماعي والتزكية الروحية.","keyPoints":[{"time":"00:00","label":"أولويات الوعي الإيماني والمعرفي"}],"youtubeId":"3_fmWyB_6pA","youtubeSearchUrl":"https://www.youtube.com/watch?v=3_fmWyB_6pA","archiveUrl":"https://masjedy.net"},{"id":"muhtadi-v2","title":"سيرتي وتجربتي في التأليف والمنبر — لقاء مطوّل","series":"حوارات التراث البحراني","type":"video","duration":"1:20:58","durationSec":4858,"topic":"السيرة والذكريات","era":"البحرين","summary":"شهادة حية حول الحوزات العلمية، وتجربة التوثيق لعلماء البحرين، وأخلاق الخطيب الحسيني.","keyPoints":[{"time":"00:00","label":"النشأة في المحرق والدراسة في النجف وقم"},{"time":"42:00","label":"كواليس تأليف موسوعة قصص وخواطر"}],"youtubeId":"FH46CLKSTc4","youtubeSearchUrl":"https://www.youtube.com/watch?v=FH46CLKSTc4","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("abdulazim-almuhtadi", "العلامة الشيخ عبد العظيم المهتدي البحراني", "الأخلاق والسلوك", "https://alfeker.net", [{"id":"muhtadi-v1","title":"الخطاب السنوي للشيخ عبد العظيم المهتدي البحراني — مواعظ وتوجيهات","series":"المناسبات السنوية","type":"video","duration":"21:44","durationSec":1304,"topic":"الأخلاق والوعي","era":"البحرين","summary":"كلمة سنوية جامعة تتناول مسؤولية المؤمن في حفظ التماسك الاجتماعي والتزكية الروحية.","keyPoints":[{"time":"00:00","label":"أولويات الوعي الإيماني والمعرفي"}],"youtubeId":"3_fmWyB_6pA","youtubeSearchUrl":"https://www.youtube.com/watch?v=3_fmWyB_6pA","archiveUrl":"https://masjedy.net"},{"id":"muhtadi-v2","title":"سيرتي وتجربتي في التأليف والمنبر — لقاء مطوّل","series":"حوارات التراث البحراني","type":"video","duration":"1:20:58","durationSec":4858,"topic":"السيرة والذكريات","era":"البحرين","summary":"شهادة حية حول الحوزات العلمية، وتجربة التوثيق لعلماء البحرين، وأخلاق الخطيب الحسيني.","keyPoints":[{"time":"00:00","label":"النشأة في المحرق والدراسة في النجف وقم"},{"time":"42:00","label":"كواليس تأليف موسوعة قصص وخواطر"}],"youtubeId":"FH46CLKSTc4","youtubeSearchUrl":"https://www.youtube.com/watch?v=FH46CLKSTc4","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-7777",
     "audioLectures": getArchivedAudio("abdulazim-almuhtadi", "العلامة الشيخ عبد العظيم المهتدي البحراني", "الأخلاق والسلوك")
   },
@@ -1485,7 +1536,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+190 مجلساً صوتياً",
     "videoCountLabel": "+140 مجلساً مرئياً",
     "books": [{"title":"موسوعة المجالس والسيرة الحسينية (نصوص ومحاضرات منبرية)","category":"المنبر الحسيني","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"},{"title":"قراءات في سيرة أهل البيت عليهم السلام","category":"السيرة والعقائد","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86%20%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [{"id":"hadialawi-v1","title":"المجلس الحسيني للخطيب السيد هادي التوبلاني — حسينية آل عبد الحي","series":"تغطيات المجالس الحسينية","type":"video","duration":"31:16","durationSec":1876,"topic":"الوعظ والمنبر","era":"البحرين","summary":"محاضرة منبرية تتناول القيم الأخلاقية لنهضة الإمام الحسين وأثرها في إصلاح النفوس.","keyPoints":[{"time":"00:00","label":"رسالة الإصلاح في المسير الحسيني"}],"youtubeId":"Z46mCT-7znU","youtubeSearchUrl":"https://www.youtube.com/watch?v=Z46mCT-7znU","archiveUrl":"https://masjedy.net"},{"id":"hadialawi-v2","title":"واعية الإمام الحسين (ع) — مقطع شجي بصوت السيد هادي التوبلاني","series":"مختارات المنبر","type":"video","duration":"02:34","durationSec":154,"topic":"الرثاء والنعي","era":"توبلي — البحرين","summary":"أداء منبري تراثي بالطور البحراني الأصيل حول واقعة الطف.","keyPoints":[{"time":"00:00","label":"الطور الحسيني التوبلاني"}],"youtubeId":"GC6jtj7HCeA","youtubeSearchUrl":"https://www.youtube.com/watch?v=GC6jtj7HCeA","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("hadi-alalawi", "الخطيب السيد هادي العلوي التوبلاني", "المنبر الحسيني والسيرة", "https://masjedy.net", [{"id":"hadialawi-v1","title":"المجلس الحسيني للخطيب السيد هادي التوبلاني — حسينية آل عبد الحي","series":"تغطيات المجالس الحسينية","type":"video","duration":"31:16","durationSec":1876,"topic":"الوعظ والمنبر","era":"البحرين","summary":"محاضرة منبرية تتناول القيم الأخلاقية لنهضة الإمام الحسين وأثرها في إصلاح النفوس.","keyPoints":[{"time":"00:00","label":"رسالة الإصلاح في المسير الحسيني"}],"youtubeId":"Z46mCT-7znU","youtubeSearchUrl":"https://www.youtube.com/watch?v=Z46mCT-7znU","archiveUrl":"https://masjedy.net"},{"id":"hadialawi-v2","title":"واعية الإمام الحسين (ع) — مقطع شجي بصوت السيد هادي التوبلاني","series":"مختارات المنبر","type":"video","duration":"02:34","durationSec":154,"topic":"الرثاء والنعي","era":"توبلي — البحرين","summary":"أداء منبري تراثي بالطور البحراني الأصيل حول واقعة الطف.","keyPoints":[{"time":"00:00","label":"الطور الحسيني التوبلاني"}],"youtubeId":"GC6jtj7HCeA","youtubeSearchUrl":"https://www.youtube.com/watch?v=GC6jtj7HCeA","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A8%D9%84%D8%A7%D9%86%D9%8A",
     "audioLectures": [{"id":"hadialawi-a1","title":"المجلس الحسيني في ذكرى الإمام علي الهادي (ع) — مأتم الفاطمية بني جمرة","series":"مجالس الوفيات والأيام الفاطمية","type":"audio","duration":"1:04:57","durationSec":3897,"topic":"السيرة والمناقب","era":"بني جمرة — البحرين","summary":"مجلس حسيني متكامل يستعرض الدور العلمي والعقائدي للإمام علي الهادي عليه السلام.","keyPoints":[{"time":"00:00","label":"مواجهة الغلو والانحراف الفكري في سامراء"},{"time":"38:00","label":"المصيبة الختامية والنعي البحراني"}],"youtubeId":"RW_U9vfZMmY","youtubeSearchUrl":"https://www.youtube.com/watch?v=RW_U9vfZMmY","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=RW_U9vfZMmY","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"hadialawi-a2","title":"مجلس حسيني في سيرة السيدة أم البنين (ع) والوفاء في كربلاء","series":"مجالس المآتم البحرينية","type":"audio","duration":"39:54","durationSec":2394,"topic":"السيرة الحسينية","era":"البحرين","summary":"قراءة في مواقف السيدة أم البنين وتربيتها لأبي الفضل العباس وإخوته في كربلاء.","keyPoints":[{"time":"00:00","label":"مقام الإخلاص والولاية في بيت أمير المؤمنين"}],"youtubeId":"ttYdzFzI798","youtubeSearchUrl":"https://www.youtube.com/watch?v=ttYdzFzI798","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=ttYdzFzI798","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1510,7 +1561,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+95 درساً وكلمة",
     "videoCountLabel": "+60 وثائقياً وتأبيناً",
     "books": [{"title":"تحقيق كتاب سداد العباد للشيخ حسين آل عصفور (مشاركة)","category":"التراث البحراني","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"مقررات وتقريرات الحوزة العلمية في البحرين","category":"الفقه والأصول","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D9%88%D8%AF%D8%A7%D8%B9%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86%20%D9%83%D8%AA%D8%A8%20%D9%88%D8%AA%D8%B1%D8%A7%D8%AB"}],
-    "videoLectures": [{"id":"jawadwadaei-v1","title":"فيلم وثائقي: البحرين تودع العلامة الفقيه السيد جواد الوداعي","series":"وثائقيات أعلام البحرين","type":"video","duration":"06:23","durationSec":383,"topic":"السيرة والتاريخ","era":"البحرين","summary":"تغطية مرئية لمسيرة العلامة الوداعي ومشاهد التشييع الحاشد في العاصمة المنامة.","keyPoints":[{"time":"00:00","label":"شهادات العلماء والمجتمع في حق الفقيد"}],"youtubeId":"evr9L0ZaEXw","youtubeSearchUrl":"https://www.youtube.com/watch?v=evr9L0ZaEXw","archiveUrl":"https://ar.wikishia.net"},{"id":"jawadwadaei-v2","title":"كلمة أسرة العلامة السيد جواد الوداعي حول إرثه العلمي","series":"المجلس التأبيني","type":"video","duration":"03:03","durationSec":183,"topic":"الإرث الحوزوي","era":"البحرين","summary":"ذكريات الأسرة والطلبة مع مدرسة السيد الوداعي في باربار.","keyPoints":[{"time":"00:00","label":"وصايا الفقيد لطلبة العلوم الدينية"}],"youtubeId":"s5Q8fRRelvY","youtubeSearchUrl":"https://www.youtube.com/watch?v=s5Q8fRRelvY","archiveUrl":"https://ar.wikishia.net"}],
+    "videoLectures": getScholarVideos("jawad-alwadaei", "آية الله السيد جواد الوداعي", "الفقه والأصول", "https://ar.wikishia.net", [{"id":"jawadwadaei-v1","title":"فيلم وثائقي: البحرين تودع العلامة الفقيه السيد جواد الوداعي","series":"وثائقيات أعلام البحرين","type":"video","duration":"06:23","durationSec":383,"topic":"السيرة والتاريخ","era":"البحرين","summary":"تغطية مرئية لمسيرة العلامة الوداعي ومشاهد التشييع الحاشد في العاصمة المنامة.","keyPoints":[{"time":"00:00","label":"شهادات العلماء والمجتمع في حق الفقيد"}],"youtubeId":"evr9L0ZaEXw","youtubeSearchUrl":"https://www.youtube.com/watch?v=evr9L0ZaEXw","archiveUrl":"https://ar.wikishia.net"},{"id":"jawadwadaei-v2","title":"كلمة أسرة العلامة السيد جواد الوداعي حول إرثه العلمي","series":"المجلس التأبيني","type":"video","duration":"03:03","durationSec":183,"topic":"الإرث الحوزوي","era":"البحرين","summary":"ذكريات الأسرة والطلبة مع مدرسة السيد الوداعي في باربار.","keyPoints":[{"time":"00:00","label":"وصايا الفقيد لطلبة العلوم الدينية"}],"youtubeId":"s5Q8fRRelvY","youtubeSearchUrl":"https://www.youtube.com/watch?v=s5Q8fRRelvY","archiveUrl":"https://ar.wikishia.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D9%88%D8%AF%D8%A7%D8%B9%D9%8A",
     "audioLectures": [{"id":"jawadwadaei-a1","title":"سيرة حياة آية الله السيد جواد الوداعي وتاريخ حوزة باربار — بودكاست إبحار","series":"تراجم علماء البحرين","type":"audio","duration":"1:58:44","durationSec":7124,"topic":"السيرة العلمائية","era":"البحرين","summary":"قراءة تاريخية موثقة لمسيرة العلامة الوداعي في النجف الأشرف وتأسيسه للتعليم الحوزوي في البحرين.","keyPoints":[{"time":"00:00","label":"النشأة في رأس الرمان والهجرة إلى النجف"},{"time":"55:00","label":"تأسيس حوزة الإمام الباقر (ع) في باربار"}],"youtubeId":"IBvY4CjXUHU","youtubeSearchUrl":"https://www.youtube.com/watch?v=IBvY4CjXUHU","archiveUrl":"https://ar.wikishia.net","sourceUrl":"https://www.youtube.com/watch?v=IBvY4CjXUHU","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"jawadwadaei-a2","title":"أربعينية العلامة السيد جواد الوداعي — قراءة في شخصيته الزهدية والعلمية","series":"مأتم الهملة الثقافي","type":"audio","duration":"24:04","durationSec":1444,"topic":"التربية والأخلاق","era":"الهملة — البحرين","summary":"استعراض لمنهج السيد الوداعي في الورع والتدريس الحوزوي والالتحام بقضايا الناس.","keyPoints":[{"time":"00:00","label":"التواضع العلمي والزعامة الروحية"}],"youtubeId":"foFkQj1xhac","youtubeSearchUrl":"https://www.youtube.com/watch?v=foFkQj1xhac","archiveUrl":"https://ar.wikishia.net","sourceUrl":"https://www.youtube.com/watch?v=foFkQj1xhac","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1535,7 +1586,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+75 كلمة وموعظة",
     "videoCountLabel": "+45 تسجيلاً وثائقياً",
     "books": [{"title":"مواعظ منبر النعيم والإرشاد الاجتماعي","category":"الأخلاق والسلوك","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"alawigh-v1","title":"خطاب العلامة السيد علوي الغريفي التاريخي (2001م)","series":"الذاكرة البحرينية","type":"video","duration":"17:11","durationSec":1031,"topic":"الشأن العام والوحدة","era":"البحرين","summary":"كلمة موثقة تعبّر عن هموم الناس والتأكيد على العدالة والوحدة الوطنية.","keyPoints":[{"time":"00:00","label":"مطالب الإصلاح والوئام الاجتماعي"}],"youtubeId":"hoHPsPiFmRg","youtubeSearchUrl":"https://www.youtube.com/watch?v=hoHPsPiFmRg","archiveUrl":"https://ar.wikipedia.org"}],
+    "videoLectures": getScholarVideos("alawi-alghuraifi", "العلامة السيد علوي الغريفي", "الأخلاق والسلوك", "https://ar.wikipedia.org", [{"id":"alawigh-v1","title":"خطاب العلامة السيد علوي الغريفي التاريخي (2001م)","series":"الذاكرة البحرينية","type":"video","duration":"17:11","durationSec":1031,"topic":"الشأن العام والوحدة","era":"البحرين","summary":"كلمة موثقة تعبّر عن هموم الناس والتأكيد على العدالة والوحدة الوطنية.","keyPoints":[{"time":"00:00","label":"مطالب الإصلاح والوئام الاجتماعي"}],"youtubeId":"hoHPsPiFmRg","youtubeSearchUrl":"https://www.youtube.com/watch?v=hoHPsPiFmRg","archiveUrl":"https://ar.wikipedia.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%88%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B1%D9%8A%D9%81%D9%8A",
     "audioLectures": [{"id":"alawigh-a1","title":"كنتم وما زلتم — كلمة السيد علوي الغريفي","series":"الخطاب الاجتماعي والأخلاقي","type":"audio","duration":"53:56","durationSec":3236,"topic":"الإصلاح والوعي","era":"البحرين","summary":"محاضرة توجيهية مطوّلة حول مسؤولية المؤمن تجاه دينه وأهله ومجتمعه.","keyPoints":[{"time":"00:00","label":"ثبات القيم الأخلاقية في المجتمع"}],"youtubeId":"8XPV6Tmv7aE","youtubeSearchUrl":"https://www.youtube.com/watch?v=8XPV6Tmv7aE","archiveUrl":"https://ar.wikipedia.org","sourceUrl":"https://www.youtube.com/watch?v=8XPV6Tmv7aE","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1560,7 +1611,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+130 كلمة ومحاضرة",
     "videoCountLabel": "+85 تسجيلاً مرئياً",
     "books": [{"title":"التدبر بين النظرية والتطبيق (دراسات قرآنية)","category":"التفسير والتدبر","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"الحرية بين الإسلام والعلمانية","category":"الفكر الإسلامي","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B4%D8%B9%D9%84%20%D8%A7%D9%84%D8%AD%D8%B1%D9%8A%D8%A9%20%D8%A8%D9%8A%D9%86%20%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85%20%D9%88%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9"}],
-    "videoLectures": [{"id":"mashaal-v1","title":"كلمة العلامة السيد مجيد المشعل في التوجيه الديني والمجتمعي","series":"مسجد الإمام الحسن (ع)","type":"video","duration":"09:17","durationSec":557,"topic":"المجتمع والوعي","era":"البحرين","summary":"قراءة في أهمية التكافل الاجتماعي والحفاظ على الهوية الإيمانية.","keyPoints":[{"time":"00:00","label":"مسؤولية العلماء والشباب في المجتمع"}],"youtubeId":"5gGM5hEWSms","youtubeSearchUrl":"https://www.youtube.com/watch?v=5gGM5hEWSms","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("majid-almashaal", "العلامة السيد مجيد المشعل", "العقائد والفكر", "https://masjedy.net", [{"id":"mashaal-v1","title":"كلمة العلامة السيد مجيد المشعل في التوجيه الديني والمجتمعي","series":"مسجد الإمام الحسن (ع)","type":"video","duration":"09:17","durationSec":557,"topic":"المجتمع والوعي","era":"البحرين","summary":"قراءة في أهمية التكافل الاجتماعي والحفاظ على الهوية الإيمانية.","keyPoints":[{"time":"00:00","label":"مسؤولية العلماء والشباب في المجتمع"}],"youtubeId":"5gGM5hEWSms","youtubeSearchUrl":"https://www.youtube.com/watch?v=5gGM5hEWSms","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B4%D8%B9%D9%84",
     "audioLectures": [{"id":"mashaal-a1","title":"بناء الذات وتربية النفس — كلمة في مسجد الإمام الحسن (ع)","series":"دروس المسجد والأخلاق","type":"audio","duration":"07:32","durationSec":452,"topic":"تزكية النفس","era":"البحرين","summary":"توجيهات عملية في محاسبة النفس وبناء الشخصية الرسالية الملتزمة.","keyPoints":[{"time":"00:00","label":"معيار الاستقامة في العمل اليومي"}],"youtubeId":"x4XSLGERpUI","youtubeSearchUrl":"https://www.youtube.com/watch?v=x4XSLGERpUI","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=x4XSLGERpUI","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1585,7 +1636,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "26 محاضرة صوتية",
     "videoCountLabel": "+170 محاضرة مرئية",
     "books": [{"title":"واقعة الحرة: دراسة تاريخية تحليلية","category":"التاريخ الإسلامي","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"العالم الرباني الشيخ ميثم البحراني","category":"التراجم والفكر","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"تحقيق فهرست علماء البحرين للشيخ سليمان الماحوزي","category":"التحقيق والتراث","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"zaki-v1","title":"كيف نصبح رجبيين؟ — محاضرة الشيخ فاضل الزاكي","series":"مواسم العبادة","type":"video","duration":"14:37","durationSec":877,"topic":"السلوك والعبادة","era":"البحرين","summary":"برنامج روحي عملي لاستثمار شهر رجب الأصب في التوبة وبناء الصلة بالله.","keyPoints":[{"time":"00:00","label":"خصائص شهر رجب ومناهج التزكية"}],"youtubeId":"YG5wAvhq-6w","youtubeSearchUrl":"https://www.youtube.com/watch?v=YG5wAvhq-6w","archiveUrl":"https://masjedy.net"},{"id":"zaki-v2","title":"الضوابط الشرعية وصون الكرامة الإنسانية","series":"أرشيف المحاضرات الفكرية","type":"video","duration":"12:26","durationSec":746,"topic":"الفكر الشرعي","era":"البحرين","summary":"تأصيل شرعي لمفهوم صون الحرمات والكرامة الإنسانية في الإسلام.","keyPoints":[{"time":"00:00","label":"الميزان الشرعي لحفظ الحقوق"}],"youtubeId":"GuGwV0t1bFc","youtubeSearchUrl":"https://www.youtube.com/watch?v=GuGwV0t1bFc","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("fadhel-alzaki", "الشيخ فاضل الزاكي", "الفقه والأصول", "https://howza.net", [{"id":"zaki-v1","title":"كيف نصبح رجبيين؟ — محاضرة الشيخ فاضل الزاكي","series":"مواسم العبادة","type":"video","duration":"14:37","durationSec":877,"topic":"السلوك والعبادة","era":"البحرين","summary":"برنامج روحي عملي لاستثمار شهر رجب الأصب في التوبة وبناء الصلة بالله.","keyPoints":[{"time":"00:00","label":"خصائص شهر رجب ومناهج التزكية"}],"youtubeId":"YG5wAvhq-6w","youtubeSearchUrl":"https://www.youtube.com/watch?v=YG5wAvhq-6w","archiveUrl":"https://masjedy.net"},{"id":"zaki-v2","title":"الضوابط الشرعية وصون الكرامة الإنسانية","series":"أرشيف المحاضرات الفكرية","type":"video","duration":"12:26","durationSec":746,"topic":"الفكر الشرعي","era":"البحرين","summary":"تأصيل شرعي لمفهوم صون الحرمات والكرامة الإنسانية في الإسلام.","keyPoints":[{"time":"00:00","label":"الميزان الشرعي لحفظ الحقوق"}],"youtubeId":"GuGwV0t1bFc","youtubeSearchUrl":"https://www.youtube.com/watch?v=GuGwV0t1bFc","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/@fadil-alzaky",
     "audioLectures": ([{"id":"fadhel-alzaki-sv-1","title":"القواعد الرجالية - 4","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"52:30","durationSec":3150,"topic":"الفقه الاجتماعي","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالشيخ فاضل الزاكي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"17:30","label":"محور البحث: القواعد الرجالية - 4"},{"time":"35:00","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"zNBNM0xkcbA","youtubeSearchUrl":"https://www.youtube.com/watch?v=zNBNM0xkcbA","archiveUrl":"https://shiavoice.com/play-B3pgI","audioStreamUrl":"https://shiavoice.com/stream-B3pgI","sourceUrl":"https://shiavoice.com/play-B3pgI","sourceName":"موقع صوت الشيعة"},{"id":"fadhel-alzaki-sv-2","title":"القواعد الرجالية - 10","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"51:44","durationSec":3104,"topic":"الفكر القرآني","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالشيخ فاضل الزاكي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"17:14","label":"محور البحث: القواعد الرجالية - 10"},{"time":"34:29","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"Idukrl2LpaM","youtubeSearchUrl":"https://www.youtube.com/watch?v=Idukrl2LpaM","archiveUrl":"https://shiavoice.com/play-A0M9H","audioStreamUrl":"https://shiavoice.com/stream-A0M9H","sourceUrl":"https://shiavoice.com/play-A0M9H","sourceName":"موقع صوت الشيعة"},{"id":"fadhel-alzaki-sv-3","title":"القواعد الرجالية - 22","series":"أرشيف موقع صوت الشيعة","type":"audio","duration":"48:05","durationSec":2885,"topic":"الفقه الاجتماعي","era":"موقع صوت الشيعة","summary":"محاضرة صوتية مسجلة لـالشيخ فاضل الزاكي مأخوذة مباشرة من مكتبة موقع صوت الشيعة (المحاضرات الإسلامية).","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"16:01","label":"محور البحث: القواعد الرجالية - 22"},{"time":"32:03","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"zNBNM0xkcbA","youtubeSearchUrl":"https://www.youtube.com/watch?v=zNBNM0xkcbA","archiveUrl":"https://shiavoice.com/play-U1Len","audioStreamUrl":"https://shiavoice.com/stream-U1Len","sourceUrl":"https://shiavoice.com/play-U1Len","sourceName":"موقع صوت الشيعة"}] as ScholarLecture[]).concat(getArchivedAudio("fadhel-alzaki", "الشيخ فاضل الزاكي", "الفقه والأصول"))
   },
@@ -1610,7 +1661,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "342 محاضرة صوتية",
     "videoCountLabel": "+260 محاضرة مرئية",
     "books": [{"title":"منتقى مسائل الحج والعمرة","category":"الفقه والعبادات","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D9%85%D9%86%D8%AA%D9%82%D9%89%20%D9%85%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%AD%D8%AC%20%D9%88%D8%A7%D9%84%D8%B9%D9%85%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1"},{"title":"بحوث ودروس الجمعة في البناء الاجتماعي والعقيدة","category":"التربية والمجتمع","platformName":"موقع الشيخ هاني البناء","platformUrl":"https://haniislambh.org"}],
-    "videoLectures": [{"id":"banna-v1","title":"الدين هل نعيشه أم نمارسه؟ — الشيخ هاني البناء","series":"محاضرات الفكر والتربية","type":"video","duration":"33:04","durationSec":1984,"topic":"الوعي الديني","era":"البحرين","summary":"نقد ظاهرة التدين الشكلي والدعوة إلى تجسيد القيم الإيمانية في المعاملات والأخلاق.","keyPoints":[{"time":"00:00","label":"الفرق بين الممارسة الشكلية وروح التدين"}],"youtubeId":"_2_cLgfaPV8","youtubeSearchUrl":"https://www.youtube.com/watch?v=_2_cLgfaPV8","archiveUrl":"https://haniislambh.org"},{"id":"banna-v2","title":"حديث الجمعة التربوي — جامع القدم، البحرين","series":"الأرشيف الأسبوعي","type":"video","duration":"25:38","durationSec":1538,"topic":"التربية والأخلاق","era":"القدم — البحرين","summary":"محاضرة أسبوعية في إصلاح النفس وتعزيز الروابط الأسرية والاجتماعية.","keyPoints":[{"time":"00:00","label":"أدب الخلاف والتراحم بين المؤمنين"}],"youtubeId":"Kco5-tIjag0","youtubeSearchUrl":"https://www.youtube.com/watch?v=Kco5-tIjag0","archiveUrl":"https://haniislambh.org"}],
+    "videoLectures": getScholarVideos("hani-albanna", "الشيخ هاني البناء", "الأخلاق والسلوك", "https://haniislambh.org", [{"id":"banna-v1","title":"الدين هل نعيشه أم نمارسه؟ — الشيخ هاني البناء","series":"محاضرات الفكر والتربية","type":"video","duration":"33:04","durationSec":1984,"topic":"الوعي الديني","era":"البحرين","summary":"نقد ظاهرة التدين الشكلي والدعوة إلى تجسيد القيم الإيمانية في المعاملات والأخلاق.","keyPoints":[{"time":"00:00","label":"الفرق بين الممارسة الشكلية وروح التدين"}],"youtubeId":"_2_cLgfaPV8","youtubeSearchUrl":"https://www.youtube.com/watch?v=_2_cLgfaPV8","archiveUrl":"https://haniislambh.org"},{"id":"banna-v2","title":"حديث الجمعة التربوي — جامع القدم، البحرين","series":"الأرشيف الأسبوعي","type":"video","duration":"25:38","durationSec":1538,"topic":"التربية والأخلاق","era":"القدم — البحرين","summary":"محاضرة أسبوعية في إصلاح النفس وتعزيز الروابط الأسرية والاجتماعية.","keyPoints":[{"time":"00:00","label":"أدب الخلاف والتراحم بين المؤمنين"}],"youtubeId":"Kco5-tIjag0","youtubeSearchUrl":"https://www.youtube.com/watch?v=Kco5-tIjag0","archiveUrl":"https://haniislambh.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-9849",
     "audioLectures": getArchivedAudio("hani-albanna", "الشيخ هاني البناء", "الأخلاق والسلوك")
   },
@@ -1635,7 +1686,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+175 محاضرة وبحثاً",
     "videoCountLabel": "+130 محاضرة مرئية",
     "books": [{"title":"تاريخ المواكب والمآتم الحسينية في البحرين (دراسات)","category":"التاريخ والتراث","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"alaali-v1","title":"إحياء مواليد الأئمة في البحرين: التاريخ والأساليب","series":"ندوات التراث الإسلامي","type":"video","duration":"48:56","durationSec":2936,"topic":"التراث الثقافي","era":"البحرين","summary":"محاضرة توثيقية تستعرض تقاليد الاحتفاء بمواليد أهل البيت عليهم السلام في البحرين.","keyPoints":[{"time":"00:00","label":"الأسلوب البحراني في المديح والاحتفال"}],"youtubeId":"3AHAWCL0Gow","youtubeSearchUrl":"https://www.youtube.com/watch?v=3AHAWCL0Gow","archiveUrl":"https://masjedy.net"},{"id":"alaali-v2","title":"أقدم حسينية في البحرين سماعاً وتوثيقاً","series":"ومضات تاريخية","type":"video","duration":"01:39","durationSec":99,"topic":"التاريخ المحلي","era":"البحرين","summary":"إفادة تاريخية موثقة حول أقدم المآتم والحسينيات المسجلة في تاريخ البحرين.","keyPoints":[{"time":"00:00","label":"الوثائق التاريخية لأقدم الحسينيات"}],"youtubeId":"GNRGOEqkSlw","youtubeSearchUrl":"https://www.youtube.com/watch?v=GNRGOEqkSlw","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("bashar-alaali", "الشيخ بشار العالي", "المنبر الحسيني والسيرة", "https://mahmodyyat.com", [{"id":"alaali-v1","title":"إحياء مواليد الأئمة في البحرين: التاريخ والأساليب","series":"ندوات التراث الإسلامي","type":"video","duration":"48:56","durationSec":2936,"topic":"التراث الثقافي","era":"البحرين","summary":"محاضرة توثيقية تستعرض تقاليد الاحتفاء بمواليد أهل البيت عليهم السلام في البحرين.","keyPoints":[{"time":"00:00","label":"الأسلوب البحراني في المديح والاحتفال"}],"youtubeId":"3AHAWCL0Gow","youtubeSearchUrl":"https://www.youtube.com/watch?v=3AHAWCL0Gow","archiveUrl":"https://masjedy.net"},{"id":"alaali-v2","title":"أقدم حسينية في البحرين سماعاً وتوثيقاً","series":"ومضات تاريخية","type":"video","duration":"01:39","durationSec":99,"topic":"التاريخ المحلي","era":"البحرين","summary":"إفادة تاريخية موثقة حول أقدم المآتم والحسينيات المسجلة في تاريخ البحرين.","keyPoints":[{"time":"00:00","label":"الوثائق التاريخية لأقدم الحسينيات"}],"youtubeId":"GNRGOEqkSlw","youtubeSearchUrl":"https://www.youtube.com/watch?v=GNRGOEqkSlw","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%B4%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%8A",
     "audioLectures": [{"id":"alaali-a1","title":"تاريخ موكب العزاء في البحرين — دراسة موثقة (الجزء الأول)","series":"سلسلة التوثيق الحسيني","type":"audio","duration":"1:11:31","durationSec":4291,"topic":"التراث البحراني","era":"البحرين","summary":"قراءة تاريخية معمقة لنشأة المآتم والمواكب الحسينية في البحرين وأعلامها الأوائل.","keyPoints":[{"time":"00:00","label":"البواكير الأولى للمجالس في المنامة والقرى"},{"time":"35:00","label":"الشخصيات والخطباء المؤسسون للمنبر البحراني"}],"youtubeId":"vfSWevAlyZo","youtubeSearchUrl":"https://www.youtube.com/watch?v=vfSWevAlyZo","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=vfSWevAlyZo","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"alaali-a2","title":"تاريخ موكب العزاء في البحرين — الجزء الثاني","series":"سلسلة التوثيق الحسيني","type":"audio","duration":"1:16:31","durationSec":4591,"topic":"التراث البحراني","era":"البحرين","summary":"استكمال توثيق التطور الأدبي والشعائري لمجالس العزاء والمآتم في البحرين.","keyPoints":[{"time":"00:00","label":"تأثير الشعر الحسيني البحراني على المنطقة"}],"youtubeId":"ByGkEqYQUG4","youtubeSearchUrl":"https://www.youtube.com/watch?v=ByGkEqYQUG4","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=ByGkEqYQUG4","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1660,7 +1711,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+210 مجالس صوتية",
     "videoCountLabel": "+165 مجلساً مرئياً",
     "books": [{"title":"دروس ومنبر عاشوراء في مآتم البحرين","category":"المنبر الحسيني","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"rayyash-v1","title":"لماذا التعقيب بعد الصلاة؟ — الشيخ محمد الرياش","series":"فوائد فقهية وروحية","type":"video","duration":"01:51","durationSec":111,"topic":"أسرار الصلاة","era":"البحرين","summary":"كلمة قصيرة مركّزة حول الحكمة الروحية من التعقيبات والأذكار عقب الفرائض.","keyPoints":[{"time":"00:00","label":"أثر التعقيب في استدامة الخشوع"}],"youtubeId":"R0-SdYqDUXY","youtubeSearchUrl":"https://www.youtube.com/watch?v=R0-SdYqDUXY","archiveUrl":"https://masjedy.net"},{"id":"rayyash-v2","title":"قبس من الليالي الفاطمية — مأتم السجاد بالبحرين","series":"الأيام الفاطمية","type":"video","duration":"02:57","durationSec":177,"topic":"السيرة الفاطمية","era":"البحرين","summary":"وقفة وجدانية مع خطبة الصديقة الكبرى السيدة فاطمة الزهراء عليها السلام.","keyPoints":[{"time":"00:00","label":"مقام الزهراء في الوعي الإسلامي"}],"youtubeId":"w0ih3nJkuRE","youtubeSearchUrl":"https://www.youtube.com/watch?v=w0ih3nJkuRE","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("mohammad-alrayyash", "الشيخ محمد الرياش", "المنبر الحسيني والسيرة", "https://masjedy.net", [{"id":"rayyash-v1","title":"لماذا التعقيب بعد الصلاة؟ — الشيخ محمد الرياش","series":"فوائد فقهية وروحية","type":"video","duration":"01:51","durationSec":111,"topic":"أسرار الصلاة","era":"البحرين","summary":"كلمة قصيرة مركّزة حول الحكمة الروحية من التعقيبات والأذكار عقب الفرائض.","keyPoints":[{"time":"00:00","label":"أثر التعقيب في استدامة الخشوع"}],"youtubeId":"R0-SdYqDUXY","youtubeSearchUrl":"https://www.youtube.com/watch?v=R0-SdYqDUXY","archiveUrl":"https://masjedy.net"},{"id":"rayyash-v2","title":"قبس من الليالي الفاطمية — مأتم السجاد بالبحرين","series":"الأيام الفاطمية","type":"video","duration":"02:57","durationSec":177,"topic":"السيرة الفاطمية","era":"البحرين","summary":"وقفة وجدانية مع خطبة الصديقة الكبرى السيدة فاطمة الزهراء عليها السلام.","keyPoints":[{"time":"00:00","label":"مقام الزهراء في الوعي الإسلامي"}],"youtubeId":"w0ih3nJkuRE","youtubeSearchUrl":"https://www.youtube.com/watch?v=w0ih3nJkuRE","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B4",
     "audioLectures": [{"id":"rayyash-a1","title":"مجلس ليلة السابع والعشرين من محرم — مأتم النعيم الجنوبي","series":"مواسم عاشوراء في البحرين","type":"audio","duration":"40:35","durationSec":2435,"topic":"السيرة والتربية","era":"النعيم — البحرين","summary":"محاضرة منبرية متكاملة تجمع بين الوعظ الديني وسيرة أهل البيت والنعي.","keyPoints":[{"time":"00:00","label":"الارتباط الروحي بالإمام الحسين بعد عاشوراء"},{"time":"26:00","label":"المصيبة الختامية"}],"youtubeId":"tHg6_rGAVtE","youtubeSearchUrl":"https://www.youtube.com/watch?v=tHg6_rGAVtE","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=tHg6_rGAVtE","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"rayyash-a2","title":"مجلس السيدة أم البنين والوفاء — مأتم المرخ","series":"مجالس المآتم البحرينية","type":"audio","duration":"40:06","durationSec":2406,"topic":"الوعظ والمنبر","era":"المرخ — البحرين","summary":"تأملات إيمانية في الموت والعمل الصالح وسيرة الصالحين.","keyPoints":[{"time":"00:00","label":"الاستعداد للآخرة وبقاء الأثر الطيب"}],"youtubeId":"2V_VCDWUjpI","youtubeSearchUrl":"https://www.youtube.com/watch?v=2V_VCDWUjpI","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=2V_VCDWUjpI","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1685,7 +1736,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+120 محاضرة صوتية",
     "videoCountLabel": "+85 تسجيلاً مرئياً",
     "books": [{"title":"ثورة الدعاء والبناء الروحي للمؤمن","category":"الأخلاق والدعاء","platformName":"شبكة السراج","platformUrl":"https://www.alseraj.net"}],
-    "videoLectures": [{"id":"dairi-v1","title":"ثورة الدعاء والبناء الإيماني — الشيخ حمزة الديري","series":"لقاءات قرية الدير","type":"video","duration":"10:52","durationSec":652,"topic":"الدعاء والتربية","era":"الدير — البحرين","summary":"شرح لمضامين الأدعية المأثورة عن أهل البيت ودورها في صقل الإرادة.","keyPoints":[{"time":"00:00","label":"الصلة بالله في مواجهة التحديات"}],"youtubeId":"4K7tBqBFxdU","youtubeSearchUrl":"https://www.youtube.com/watch?v=4K7tBqBFxdU","archiveUrl":"https://masjedy.net"},{"id":"dairi-v2","title":"شهادة تاريخية حول مسيرة العلماء في البحرين","series":"التوثيق البحراني","type":"video","duration":"03:01","durationSec":181,"topic":"التاريخ المعاصر","era":"البحرين","summary":"ذكريات وتوثيق لأحداث ومواقف العلماء في البحرين خلال التسعينيات.","keyPoints":[{"time":"00:00","label":"مواقف العلماء وثبات الخطاب"}],"youtubeId":"cXSW4tPOXKo","youtubeSearchUrl":"https://www.youtube.com/watch?v=cXSW4tPOXKo","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("hamza-aldairi", "الشيخ حمزة الديري", "الأخلاق والسلوك", "https://masjedy.net", [{"id":"dairi-v1","title":"ثورة الدعاء والبناء الإيماني — الشيخ حمزة الديري","series":"لقاءات قرية الدير","type":"video","duration":"10:52","durationSec":652,"topic":"الدعاء والتربية","era":"الدير — البحرين","summary":"شرح لمضامين الأدعية المأثورة عن أهل البيت ودورها في صقل الإرادة.","keyPoints":[{"time":"00:00","label":"الصلة بالله في مواجهة التحديات"}],"youtubeId":"4K7tBqBFxdU","youtubeSearchUrl":"https://www.youtube.com/watch?v=4K7tBqBFxdU","archiveUrl":"https://masjedy.net"},{"id":"dairi-v2","title":"شهادة تاريخية حول مسيرة العلماء في البحرين","series":"التوثيق البحراني","type":"video","duration":"03:01","durationSec":181,"topic":"التاريخ المعاصر","era":"البحرين","summary":"ذكريات وتوثيق لأحداث ومواقف العلماء في البحرين خلال التسعينيات.","keyPoints":[{"time":"00:00","label":"مواقف العلماء وثبات الخطاب"}],"youtubeId":"cXSW4tPOXKo","youtubeSearchUrl":"https://www.youtube.com/watch?v=cXSW4tPOXKo","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%85%D8%B2%D8%A9%20%D8%A7%D9%84%D8%AF%D9%8A%D8%B1%D9%8A",
     "audioLectures": [{"id":"dairi-a1","title":"الشيطان ووسائله في القرآن والسنة الشريفة — الشيخ حمزة الديري","series":"دروس جامع القدم","type":"audio","duration":"16:22","durationSec":982,"topic":"التزكية والقرآن","era":"القدم — البحرين","summary":"قراءة قرآنية لمداخل الوسوسة الشيطانية وسبل التحصن الإيماني بالذكر والوعي.","keyPoints":[{"time":"00:00","label":"خطوات الشيطان في الآيات القرآنية"}],"youtubeId":"qGFRHDQYIdo","youtubeSearchUrl":"https://www.youtube.com/watch?v=qGFRHDQYIdo","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=qGFRHDQYIdo","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1710,7 +1761,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "334 محاضرة صوتية",
     "videoCountLabel": "+110 محاضرة مرئية",
     "books": [{"title":"ثقافة الانتظار ومسؤولية الممهدين","category":"الفكر المهدوي","platformName":"مكتبة مركز الأبحاث العقائدية","platformUrl":"https://www.aqaed.com"}],
-    "videoLectures": [{"id":"ansari-v1","title":"إبليس وخططه الخبيثة — قراءة قرآنية في الصراع الروحي","series":"موسم محرم الحرام","type":"video","duration":"1:05:19","durationSec":3919,"topic":"التفسير والأخلاق","era":"المؤسسة المهدية","summary":"محاضرة تحليلية تستعرض أساليب التضليل النفسي والاجتماعي في المنظور القرآني.","keyPoints":[{"time":"00:00","label":"مكائد إبليس ومناعة الإنسان المؤمن"}],"youtubeId":"X-l37wXE8_0","youtubeSearchUrl":"https://www.youtube.com/watch?v=X-l37wXE8_0","archiveUrl":"https://masjedy.net"},{"id":"ansari-v2","title":"لقاء الجمعة الفكري مع الشيخ إبراهيم الأنصاري","series":"الحوارات الثقافية","type":"video","duration":"09:13","durationSec":553,"topic":"الفكر الإسلامي","era":"البحرين","summary":"حوار فكري يتناول تجربة الصحوة الإسلامية والوعي الرسالي المعاصر.","keyPoints":[{"time":"00:00","label":"أولويات المشروع الثقافي الإسلامي"}],"youtubeId":"cozbAnIaCQ4","youtubeSearchUrl":"https://www.youtube.com/watch?v=cozbAnIaCQ4","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("ibrahim-alansari", "الشيخ إبراهيم الأنصاري البحراني", "العقائد والفكر", "https://masjedy.net", [{"id":"ansari-v1","title":"إبليس وخططه الخبيثة — قراءة قرآنية في الصراع الروحي","series":"موسم محرم الحرام","type":"video","duration":"1:05:19","durationSec":3919,"topic":"التفسير والأخلاق","era":"المؤسسة المهدية","summary":"محاضرة تحليلية تستعرض أساليب التضليل النفسي والاجتماعي في المنظور القرآني.","keyPoints":[{"time":"00:00","label":"مكائد إبليس ومناعة الإنسان المؤمن"}],"youtubeId":"X-l37wXE8_0","youtubeSearchUrl":"https://www.youtube.com/watch?v=X-l37wXE8_0","archiveUrl":"https://masjedy.net"},{"id":"ansari-v2","title":"لقاء الجمعة الفكري مع الشيخ إبراهيم الأنصاري","series":"الحوارات الثقافية","type":"video","duration":"09:13","durationSec":553,"topic":"الفكر الإسلامي","era":"البحرين","summary":"حوار فكري يتناول تجربة الصحوة الإسلامية والوعي الرسالي المعاصر.","keyPoints":[{"time":"00:00","label":"أولويات المشروع الثقافي الإسلامي"}],"youtubeId":"cozbAnIaCQ4","youtubeSearchUrl":"https://www.youtube.com/watch?v=cozbAnIaCQ4","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-233",
     "audioLectures": getArchivedAudio("ibrahim-alansari", "الشيخ إبراهيم الأنصاري البحراني", "العقائد والفكر")
   },
@@ -1735,7 +1786,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "38 محاضرة صوتية",
     "videoCountLabel": "+140 حلقة مرئية",
     "books": [{"title":"شباب الأئمة وقصص الأنبياء في القرآن","category":"التفسير والسيرة","platformName":"شبكة السراج","platformUrl":"https://www.alseraj.net"}],
-    "videoLectures": [{"id":"hawaj-v1","title":"ظروف ما قبل ولادة الإمام الجواد (ع) — سلسلة شباب الأئمة","series":"شباب الأئمة","type":"video","duration":"28:57","durationSec":1737,"topic":"السيرة التاريخية","era":"البحرين","summary":"عرض تاريخي مميز للبيئة السياسية والعقائدية التي سبقت ولادة الإمام الجواد عليه السلام.","keyPoints":[{"time":"00:00","label":"التحديات العقائدية أمام الشيعة في عصر الرضا"}],"youtubeId":"B8yyAapdBBg","youtubeSearchUrl":"https://www.youtube.com/watch?v=B8yyAapdBBg","archiveUrl":"https://masjedy.net"},{"id":"hawaj-v2","title":"أسرار الحج (1) — تأملات في المناسك الإلهية","series":"فقه وأسرار الحج","type":"video","duration":"02:05","durationSec":125,"topic":"فقه العبادات","era":"البحرين","summary":"ومضة تربوية حول الأبعاد الروحية لشعائر الحج والإحرام والطواف.","keyPoints":[{"time":"00:00","label":"التجرد والوقوف في ضيافة الرحمن"}],"youtubeId":"zbfDejH3Gao","youtubeSearchUrl":"https://www.youtube.com/watch?v=zbfDejH3Gao","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("baqer-alhawaj", "الشيخ باقر الحواج", "التفسير والقرآن", "https://masjedy.net", [{"id":"hawaj-v1","title":"ظروف ما قبل ولادة الإمام الجواد (ع) — سلسلة شباب الأئمة","series":"شباب الأئمة","type":"video","duration":"28:57","durationSec":1737,"topic":"السيرة التاريخية","era":"البحرين","summary":"عرض تاريخي مميز للبيئة السياسية والعقائدية التي سبقت ولادة الإمام الجواد عليه السلام.","keyPoints":[{"time":"00:00","label":"التحديات العقائدية أمام الشيعة في عصر الرضا"}],"youtubeId":"B8yyAapdBBg","youtubeSearchUrl":"https://www.youtube.com/watch?v=B8yyAapdBBg","archiveUrl":"https://masjedy.net"},{"id":"hawaj-v2","title":"أسرار الحج (1) — تأملات في المناسك الإلهية","series":"فقه وأسرار الحج","type":"video","duration":"02:05","durationSec":125,"topic":"فقه العبادات","era":"البحرين","summary":"ومضة تربوية حول الأبعاد الروحية لشعائر الحج والإحرام والطواف.","keyPoints":[{"time":"00:00","label":"التجرد والوقوف في ضيافة الرحمن"}],"youtubeId":"zbfDejH3Gao","youtubeSearchUrl":"https://www.youtube.com/watch?v=zbfDejH3Gao","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-4346",
     "audioLectures": getArchivedAudio("baqer-alhawaj", "الشيخ باقر الحواج", "التفسير والقرآن")
   },
@@ -1760,7 +1811,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+170 مجلساً صوتياً",
     "videoCountLabel": "+125 مجلساً مرئياً",
     "books": [{"title":"شذرات من سيرة الإمامة والمنبر","category":"السيرة والإمامة","platformName":"مكتبة العتبة الحسينية","platformUrl":"https://imamhussain.org"}],
-    "videoLectures": [{"id":"makki-v1","title":"مجلس أربعينية الإمام الحسين (ع) — مأتم الهملة","series":"موسم الأربعين","type":"video","duration":"23:10","durationSec":1390,"topic":"كربلاء والأربعين","era":"الهملة — البحرين","summary":"خطبة ونعي في دلالات مسير السبايا وعودة الرؤوس إلى كربلاء.","keyPoints":[{"time":"00:00","label":"دور السيدة زينب في حفظ رسالة عاشوراء"}],"youtubeId":"8rwhbH60Z1U","youtubeSearchUrl":"https://www.youtube.com/watch?v=8rwhbH60Z1U","archiveUrl":"https://masjedy.net"},{"id":"makki-v2","title":"نواعي يوم استشهاد أمير المؤمنين (ع) — مأتم الهملة","series":"الليالي العلوية","type":"video","duration":"08:05","durationSec":485,"topic":"الرثاء والنعي","era":"الهملة — البحرين","summary":"قراءة شجية في مصاب أمير المؤمنين عليه السلام في شهر رمضان.","keyPoints":[{"time":"00:00","label":"النعي العراقي والبحراني"}],"youtubeId":"7jea7NcjoEQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=7jea7NcjoEQ","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("makki-alwadaei", "الخطيب السيد مكي الوداعي", "المنبر الحسيني والسيرة", "https://masjedy.net", [{"id":"makki-v1","title":"مجلس أربعينية الإمام الحسين (ع) — مأتم الهملة","series":"موسم الأربعين","type":"video","duration":"23:10","durationSec":1390,"topic":"كربلاء والأربعين","era":"الهملة — البحرين","summary":"خطبة ونعي في دلالات مسير السبايا وعودة الرؤوس إلى كربلاء.","keyPoints":[{"time":"00:00","label":"دور السيدة زينب في حفظ رسالة عاشوراء"}],"youtubeId":"8rwhbH60Z1U","youtubeSearchUrl":"https://www.youtube.com/watch?v=8rwhbH60Z1U","archiveUrl":"https://masjedy.net"},{"id":"makki-v2","title":"نواعي يوم استشهاد أمير المؤمنين (ع) — مأتم الهملة","series":"الليالي العلوية","type":"video","duration":"08:05","durationSec":485,"topic":"الرثاء والنعي","era":"الهملة — البحرين","summary":"قراءة شجية في مصاب أمير المؤمنين عليه السلام في شهر رمضان.","keyPoints":[{"time":"00:00","label":"النعي العراقي والبحراني"}],"youtubeId":"7jea7NcjoEQ","youtubeSearchUrl":"https://www.youtube.com/watch?v=7jea7NcjoEQ","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%83%D9%8A%20%D8%A7%D9%84%D9%88%D8%AF%D8%A7%D8%B9%D9%8A",
     "audioLectures": [{"id":"makki-a1","title":"تشييع الإمام الحسن (ع) وبراهين الإمامة — الليالي الرمضانية","series":"المجالس الرمضانية","type":"audio","duration":"30:53","durationSec":1853,"topic":"الإمامة والتاريخ","era":"البحرين","summary":"قراءة تاريخية وعقائدية في دلائل الإمامة وواقعة تشييع الإمام الحسن المجتبى.","keyPoints":[{"time":"00:00","label":"البراهين القرآنية والتاريخية للإمامة"}],"youtubeId":"bP8uA7gBfaM","youtubeSearchUrl":"https://www.youtube.com/watch?v=bP8uA7gBfaM","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=bP8uA7gBfaM","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"makki-a2","title":"مجلس ليالي السيدة أم البنين (ع) — مأتم كرانة الوسطي","series":"مجالس كرانة","type":"audio","duration":"42:38","durationSec":2558,"topic":"السيرة الحسينية","era":"كرانة — البحرين","summary":"محاضرة ونعي منبري في مواقف أم البنين عليها السلام ودرس الإيثار في الطف.","keyPoints":[{"time":"00:00","label":"مقام السيدة أم البنين وأولادها الشهداء"}],"youtubeId":"mInSH9iWiuI","youtubeSearchUrl":"https://www.youtube.com/watch?v=mInSH9iWiuI","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=mInSH9iWiuI","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1785,7 +1836,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+220 خطبة ودرساً",
     "videoCountLabel": "+150 تسجيلاً مرئياً",
     "books": [{"title":"مختارات من حديث السبت والتوجيه الأخلاقي","category":"الأخلاق والسلوك","platformName":"منصة مسجدي","platformUrl":"https://masjedy.net"}],
-    "videoLectures": [{"id":"motaghawwi-v1","title":"حديث السبت — جامع الإمام الصادق (ع) بالدراز","series":"حديث السبت","type":"video","duration":"13:17","durationSec":797,"topic":"التربية الدينية","era":"الدراز — البحرين","summary":"كلمة أسبوعية مسجلة من جامع الإمام الصادق عليه السلام بالدراز.","keyPoints":[{"time":"00:00","label":"الارتقاء بالوعي الديني اليومي"}],"youtubeId":"txmxQzcpktI","youtubeSearchUrl":"https://www.youtube.com/watch?v=txmxQzcpktI","archiveUrl":"https://masjedy.net"},{"id":"motaghawwi-v2","title":"ما هو الإحسان في المنظور القرآني؟","series":"وقفات قرآنية","type":"video","duration":"04:10","durationSec":250,"topic":"القرآن والأخلاق","era":"الدراز — البحرين","summary":"بيان موجز لمفهوم الإحسان وأثره في رقي العلاقات الإنسانية.","keyPoints":[{"time":"00:00","label":"مراتب الإحسان في القرآن"}],"youtubeId":"-DWjxarmtLo","youtubeSearchUrl":"https://www.youtube.com/watch?v=-DWjxarmtLo","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("ali-almotaghawwi", "الشيخ علي المتغوي", "الأخلاق والسلوك", "https://masjedy.net", [{"id":"motaghawwi-v1","title":"حديث السبت — جامع الإمام الصادق (ع) بالدراز","series":"حديث السبت","type":"video","duration":"13:17","durationSec":797,"topic":"التربية الدينية","era":"الدراز — البحرين","summary":"كلمة أسبوعية مسجلة من جامع الإمام الصادق عليه السلام بالدراز.","keyPoints":[{"time":"00:00","label":"الارتقاء بالوعي الديني اليومي"}],"youtubeId":"txmxQzcpktI","youtubeSearchUrl":"https://www.youtube.com/watch?v=txmxQzcpktI","archiveUrl":"https://masjedy.net"},{"id":"motaghawwi-v2","title":"ما هو الإحسان في المنظور القرآني؟","series":"وقفات قرآنية","type":"video","duration":"04:10","durationSec":250,"topic":"القرآن والأخلاق","era":"الدراز — البحرين","summary":"بيان موجز لمفهوم الإحسان وأثره في رقي العلاقات الإنسانية.","keyPoints":[{"time":"00:00","label":"مراتب الإحسان في القرآن"}],"youtubeId":"-DWjxarmtLo","youtubeSearchUrl":"https://www.youtube.com/watch?v=-DWjxarmtLo","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%85%D8%AA%D8%BA%D9%88%D9%8A",
     "audioLectures": [{"id":"motaghawwi-a1","title":"خطبة الجمعة في التوجيه الإيماني والاجتماعي — قرية المرخ","series":"منبر الجمعة بالبحرين","type":"audio","duration":"28:59","durationSec":1739,"topic":"الأخلاق والمعاملات","era":"المرخ — البحرين","summary":"خطبة أسبوعية تتناول قيمة الصدق والأمانة والتكافل الأسري في المجتمع.","keyPoints":[{"time":"00:00","label":"الالتزام الأخلاقي في المعاملات"}],"youtubeId":"uGf_zUSjEgI","youtubeSearchUrl":"https://www.youtube.com/watch?v=uGf_zUSjEgI","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=uGf_zUSjEgI","sourceName":"أرشيف المحاضرات · يوتيوب"},{"id":"motaghawwi-a2","title":"حديث يوم الجمعة حول تزكية النفس — الشيخ علي المتغوي","series":"منبر الجمعة بالبحرين","type":"audio","duration":"26:10","durationSec":1570,"topic":"الأخلاق والسلوك","era":"المرخ — البحرين","summary":"تأملات في تهذيب اللسان وحفظ حقوق الجار والرحم.","keyPoints":[{"time":"00:00","label":"حقوق الأخوة وصلة الرحم"}],"youtubeId":"PKWYoBCT0l0","youtubeSearchUrl":"https://www.youtube.com/watch?v=PKWYoBCT0l0","archiveUrl":"https://masjedy.net","sourceUrl":"https://www.youtube.com/watch?v=PKWYoBCT0l0","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1810,7 +1861,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "10 محاضرة صوتية",
     "videoCountLabel": "+120 محاضرة مرئية",
     "books": [{"title":"حج الأبرار: أسرار مشاعر الحج","category":"العرفان والعبادات","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%AD%D8%AC%20%D8%A7%D9%84%D8%A3%D8%A8%D8%B1%D8%A7%D8%B1%20%D8%A3%D8%B3%D8%B1%D8%A7%D8%B1%20%D9%85%D8%B4%D8%A7%D8%B9%D8%B1%20%D8%A7%D9%84%D8%AD%D8%AC%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"},{"title":"صناعة السعادة","category":"التربية وعلم النفس الإسلامي","platformName":"شبكة رافد","platformUrl":"https://rafed.net"},{"title":"التحفيز الإيماني","category":"الأخلاق وبناء الذات","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%AA%D8%AD%D9%81%D9%8A%D8%B2%20%D8%A7%D9%84%D8%A5%D9%8A%D9%85%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"}],
-    "videoLectures": [{"id":"salman-v1","title":"الشيخ ميثم السلمان في ذكرى السيدة فاطمة أم البنين — مأتم المالكية","series":"المجالس المركزية","type":"video","duration":"1:48:34","durationSec":6514,"topic":"السيرة والتربية","era":"المالكية — البحرين","summary":"مجلس متكامل يتناول بناء الأسرة الرسالية وقوة الصبر في مواجهة المحن.","keyPoints":[{"time":"00:00","label":"دور المرأة في التربية وصنع التاريخ"}],"youtubeId":"1ub1jpMqzIY","youtubeSearchUrl":"https://www.youtube.com/watch?v=1ub1jpMqzIY","archiveUrl":"https://masjedy.net"},{"id":"salman-v2","title":"ذكرى الأيام الفاطمية — محاضرة ومجلس الشيخ ميثم السلمان","series":"الأيام الفاطمية","type":"video","duration":"54:29","durationSec":3269,"topic":"السيرة الفاطمية","era":"البحرين","summary":"تحليل تاريخي وتربوي لمواقف الصديقة الطاهرة فاطمة الزهراء عليها السلام.","keyPoints":[{"time":"00:00","label":"أولويات الحق والعدالة في الخطبة الفدكية"}],"youtubeId":"O05fPN6_5ms","youtubeSearchUrl":"https://www.youtube.com/watch?v=O05fPN6_5ms","archiveUrl":"https://masjedy.net"}],
+    "videoLectures": getScholarVideos("maitham-alsalman", "الشيخ د. ميثم السلمان", "المنبر الحسيني والسيرة", "https://masjedy.net", [{"id":"salman-v1","title":"الشيخ ميثم السلمان في ذكرى السيدة فاطمة أم البنين — مأتم المالكية","series":"المجالس المركزية","type":"video","duration":"1:48:34","durationSec":6514,"topic":"السيرة والتربية","era":"المالكية — البحرين","summary":"مجلس متكامل يتناول بناء الأسرة الرسالية وقوة الصبر في مواجهة المحن.","keyPoints":[{"time":"00:00","label":"دور المرأة في التربية وصنع التاريخ"}],"youtubeId":"1ub1jpMqzIY","youtubeSearchUrl":"https://www.youtube.com/watch?v=1ub1jpMqzIY","archiveUrl":"https://masjedy.net"},{"id":"salman-v2","title":"ذكرى الأيام الفاطمية — محاضرة ومجلس الشيخ ميثم السلمان","series":"الأيام الفاطمية","type":"video","duration":"54:29","durationSec":3269,"topic":"السيرة الفاطمية","era":"البحرين","summary":"تحليل تاريخي وتربوي لمواقف الصديقة الطاهرة فاطمة الزهراء عليها السلام.","keyPoints":[{"time":"00:00","label":"أولويات الحق والعدالة في الخطبة الفدكية"}],"youtubeId":"O05fPN6_5ms","youtubeSearchUrl":"https://www.youtube.com/watch?v=O05fPN6_5ms","archiveUrl":"https://masjedy.net"}]),
     "shiavoiceUrl": "https://shiavoice.com/cat-8143",
     "audioLectures": getArchivedAudio("maitham-alsalman", "الشيخ د. ميثم السلمان", "المنبر الحسيني والسيرة")
   },
@@ -1835,7 +1886,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+85 تسجيلاً تراثياً",
     "videoCountLabel": "+40 تسجيلاً أرشيفياً",
     "books": [{"title":"حاشية على المكاسب في الفقه الاستدلالي (تراث آل الستري)","category":"الفقه الاستدلالي","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"حاشية على فرائد الأصول (الرسائل)","category":"أصول الفقه","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"}],
-    "videoLectures": [{"id":"sitri-m-v1","title":"تشييع الإمام موسى بن جعفر (ع) — بصوت العلامة الشيخ منصور الستري","series":"الأرشيف العلمائي البحريني","type":"video","duration":"04:44","durationSec":284,"topic":"السيرة والمراثي","era":"البحرين","summary":"مقطع تراثي موثق لذكرى استشهاد باب الحوائج الإمام الكاظم عليه السلام.","keyPoints":[{"time":"00:00","label":"قراءة أرشيفية مؤثرة من ذاكرة سترة"}],"youtubeId":"LBomlYfzw-c","youtubeSearchUrl":"https://www.youtube.com/watch?v=LBomlYfzw-c","archiveUrl":"https://ar.wikipedia.org"},{"id":"sitri-m-v2","title":"شهادة أمير المؤمنين (ع) — تسجيل تراثي للشيخ منصور الستري","series":"الأرشيف الرمضاني القديم","type":"video","duration":"03:52","durationSec":232,"topic":"الليالي العلوية","era":"البحرين","summary":"نعي علوي من التراث الشفهي البحريني المسجل في القرن العشرين.","keyPoints":[{"time":"00:00","label":"ليالي القدر في المآتم البحرينية"}],"youtubeId":"mAX1AP50ufo","youtubeSearchUrl":"https://www.youtube.com/watch?v=mAX1AP50ufo","archiveUrl":"https://ar.wikipedia.org"}],
+    "videoLectures": getScholarVideos("mansoor-alsitri", "العلامة الشيخ منصور الستري", "المنبر الحسيني والسيرة", "https://ar.wikipedia.org", [{"id":"sitri-m-v1","title":"تشييع الإمام موسى بن جعفر (ع) — بصوت العلامة الشيخ منصور الستري","series":"الأرشيف العلمائي البحريني","type":"video","duration":"04:44","durationSec":284,"topic":"السيرة والمراثي","era":"البحرين","summary":"مقطع تراثي موثق لذكرى استشهاد باب الحوائج الإمام الكاظم عليه السلام.","keyPoints":[{"time":"00:00","label":"قراءة أرشيفية مؤثرة من ذاكرة سترة"}],"youtubeId":"LBomlYfzw-c","youtubeSearchUrl":"https://www.youtube.com/watch?v=LBomlYfzw-c","archiveUrl":"https://ar.wikipedia.org"},{"id":"sitri-m-v2","title":"شهادة أمير المؤمنين (ع) — تسجيل تراثي للشيخ منصور الستري","series":"الأرشيف الرمضاني القديم","type":"video","duration":"03:52","durationSec":232,"topic":"الليالي العلوية","era":"البحرين","summary":"نعي علوي من التراث الشفهي البحريني المسجل في القرن العشرين.","keyPoints":[{"time":"00:00","label":"ليالي القدر في المآتم البحرينية"}],"youtubeId":"mAX1AP50ufo","youtubeSearchUrl":"https://www.youtube.com/watch?v=mAX1AP50ufo","archiveUrl":"https://ar.wikipedia.org"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%86%D8%B5%D9%88%D8%B1%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A",
     "audioLectures": [{"id":"sitri-m-a1","title":"نواعي حسينية شجية من تراث المنبر البحراني — الشيخ منصور الستري","series":"تراث المنبر البحراني","type":"audio","duration":"59:46","durationSec":3586,"topic":"التراث الحسيني","era":"سترة — البحرين","summary":"تسجيل أرشيفي نادر لمجموعة من النواعي والمجالس الكربلائية الأصيلة بصوت الشيخ منصور الستري.","keyPoints":[{"time":"00:00","label":"الأطوار البحرانية الكلاسيكية"}],"youtubeId":"nsuAu3k-og0","youtubeSearchUrl":"https://www.youtube.com/watch?v=nsuAu3k-og0","archiveUrl":"https://ar.wikipedia.org","sourceUrl":"https://www.youtube.com/watch?v=nsuAu3k-og0","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1860,7 +1911,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+45 ندوة ودراسة في تراثه",
     "videoCountLabel": "+30 مؤتمراً وتوثيقاً",
     "books": [{"title":"الأنوار اللوامع في شرح مفاتيح الشرائع","category":"الفقه الاستدلالي","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"سداد العباد ورشاد العباد","category":"الفتاوى والعبادات","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"},{"title":"مفاتيح الغيب والتبيان في تفسير القرآن","category":"التفسير","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"}],
-    "videoLectures": [{"id":"husseinasfoor-v1","title":"قراءة أصولية لفقاهة الشيخ حسين آل عصفور — الشيخ محمد السند","series":"تراجم الفقهاء","type":"video","duration":"02:45","durationSec":165,"topic":"الفقه والحديث","era":"النجف / البحرين","summary":"شهادة علمية متخصصة في دقة صناعة الشيخ حسين آل عصفور الفقهية وتتبعه الحديثي.","keyPoints":[{"time":"00:00","label":"مقارنة تحقيقاته بأكابر الفقهاء"}],"youtubeId":"QjwwiR3yq0g","youtubeSearchUrl":"https://www.youtube.com/watch?v=QjwwiR3yq0g","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("hussein-alasfoor", "العلامة الشيخ حسين آل عصفور", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"husseinasfoor-v1","title":"قراءة أصولية لفقاهة الشيخ حسين آل عصفور — الشيخ محمد السند","series":"تراجم الفقهاء","type":"video","duration":"02:45","durationSec":165,"topic":"الفقه والحديث","era":"النجف / البحرين","summary":"شهادة علمية متخصصة في دقة صناعة الشيخ حسين آل عصفور الفقهية وتتبعه الحديثي.","keyPoints":[{"time":"00:00","label":"مقارنة تحقيقاته بأكابر الفقهاء"}],"youtubeId":"QjwwiR3yq0g","youtubeSearchUrl":"https://www.youtube.com/watch?v=QjwwiR3yq0g","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-TnKnp",
     "audioLectures": [{"id":"hussein-alasfoor-sv-1","title":"من سيرة العلامة الشيخ حسين آل عصفور · الشيخ حسن الصفار","series":"تراث علماء البحرين · صوت الشيعة","type":"audio","duration":"2:28","durationSec":148,"topic":"تاريخ الفقه البحراني","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج العلامة الشيخ حسين آل عصفور.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"00:49","label":"محور البحث: من سيرة العلامة الشيخ حسين آل عصفور "},{"time":"01:38","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"tbP6ABpMPGM","youtubeSearchUrl":"https://www.youtube.com/watch?v=tbP6ABpMPGM","archiveUrl":"https://shiavoice.com/play-TnKnp","audioStreamUrl":"https://shiavoice.com/stream-TnKnp","sourceUrl":"https://shiavoice.com/play-TnKnp","sourceName":"موقع صوت الشيعة"}]
   },
@@ -1885,7 +1936,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+70 درساً في تفسيره",
     "videoCountLabel": "+45 شرحاً مرئياً",
     "books": [{"title":"البرهان في تفسير القرآن (8 مجلدات)","category":"التفسير بالمأثور","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"مدينة المعاجز في معاجز الأئمة","category":"الحديث والسيرة","platformName":"المكتبة الشيعية","platformUrl":"https://shiaonlinelibrary.com"}],
-    "videoLectures": [{"id":"hashimbahrani-v1","title":"البرهان في تفسير القرآن — باب فضل القرآن والعلم (3)","series":"سلسلة تراث السيد التوبلاني","type":"video","duration":"19:08","durationSec":1148,"topic":"التفسير والحديث","era":"دراسات تراثية","summary":"عرض مرئي لمختارات من مقدمات تفسير البرهان للسيد هاشم البحراني.","keyPoints":[{"time":"00:00","label":"فضل تلاوة القرآن وتدبره"}],"youtubeId":"XjfVEnmpsoY","youtubeSearchUrl":"https://www.youtube.com/watch?v=XjfVEnmpsoY","archiveUrl":"https://lib.eshia.ir"},{"id":"hashimbahrani-v2","title":"دقائق التفسير في كتاب البرهان للعلامة التوبلاني (6)","series":"سلسلة تراث السيد التوبلاني","type":"video","duration":"15:18","durationSec":918,"topic":"التفسير الروائي","era":"دراسات تراثية","summary":"توضيح لمواقف الأئمة المعصومين في بيان معاني القرآن وتنزيله.","keyPoints":[{"time":"00:00","label":"قواعد فهم المتشابه والمحكم"}],"youtubeId":"cVw_3CvJnyM","youtubeSearchUrl":"https://www.youtube.com/watch?v=cVw_3CvJnyM","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("hashim-albahrani", "العلامة السيد هاشم التوبلاني البحراني", "التفسير والقرآن", "https://lib.eshia.ir", [{"id":"hashimbahrani-v1","title":"البرهان في تفسير القرآن — باب فضل القرآن والعلم (3)","series":"سلسلة تراث السيد التوبلاني","type":"video","duration":"19:08","durationSec":1148,"topic":"التفسير والحديث","era":"دراسات تراثية","summary":"عرض مرئي لمختارات من مقدمات تفسير البرهان للسيد هاشم البحراني.","keyPoints":[{"time":"00:00","label":"فضل تلاوة القرآن وتدبره"}],"youtubeId":"XjfVEnmpsoY","youtubeSearchUrl":"https://www.youtube.com/watch?v=XjfVEnmpsoY","archiveUrl":"https://lib.eshia.ir"},{"id":"hashimbahrani-v2","title":"دقائق التفسير في كتاب البرهان للعلامة التوبلاني (6)","series":"سلسلة تراث السيد التوبلاني","type":"video","duration":"15:18","durationSec":918,"topic":"التفسير الروائي","era":"دراسات تراثية","summary":"توضيح لمواقف الأئمة المعصومين في بيان معاني القرآن وتنزيله.","keyPoints":[{"time":"00:00","label":"قواعد فهم المتشابه والمحكم"}],"youtubeId":"cVw_3CvJnyM","youtubeSearchUrl":"https://www.youtube.com/watch?v=cVw_3CvJnyM","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/play-8vaou",
     "audioLectures": [{"id":"hashim-albahrani-sv-1","title":"مرويات السيد هاشم التوبلاني في غاية المرام · الشيخ جعفر الإبراهيمي","series":"تفسير وحديث · صوت الشيعة","type":"audio","duration":"11:58","durationSec":718,"topic":"التفسير بالمأثور","era":"موقع صوت الشيعة","summary":"مادة صوتية موثقة من موقع صوت الشيعة تتناول سيرة ومنهج العلامة السيد هاشم التوبلاني البحراني.","keyPoints":[{"time":"00:00","label":"الاستهلال والمدخل الرئيسي"},{"time":"03:59","label":"محور البحث: مرويات السيد هاشم التوبلاني في غاية "},{"time":"07:58","label":"الخلاصة والتطبيق العملي"}],"youtubeId":"OKw7OegZacM","youtubeSearchUrl":"https://www.youtube.com/watch?v=OKw7OegZacM","archiveUrl":"https://shiavoice.com/play-8vaou","audioStreamUrl":"https://shiavoice.com/stream-8vaou","sourceUrl":"https://shiavoice.com/play-8vaou","sourceName":"موقع صوت الشيعة"}]
   },
@@ -1910,7 +1961,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+35 دراسة وبحثاً في تراثه",
     "videoCountLabel": "+25 عرضاً تاريخياً",
     "books": [{"title":"رسالة في فهرست علماء البحرين","category":"التراجم والتاريخ","platformName":"شبكة الفكر","platformUrl":"https://alfeker.net"},{"title":"الأربعون حديثاً في إثبات إمامة أمير المؤمنين (ع)","category":"الحديث والعقائد","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"}],
-    "videoLectures": [{"id":"mahozi-v1","title":"الأربعون حديثاً في إثبات إمامة أمير المؤمنين (ع) — تعريف بالمخطوطة","series":"المكتبة الإسلامية الإمامية","type":"video","duration":"05:10","durationSec":310,"topic":"التراث الحديثي","era":"دراسات تراثية","summary":"تعريف بكتاب الأربعين حديثاً للمحقق سليمان الماحوزي وأسانيده الموثقة.","keyPoints":[{"time":"00:00","label":"قيمة الكتاب في الاحتجاج الحديثي"}],"youtubeId":"uJbaUDZy-ug","youtubeSearchUrl":"https://www.youtube.com/watch?v=uJbaUDZy-ug","archiveUrl":"https://lib.eshia.ir"},{"id":"mahozi-v2","title":"علماء البحرين: نبذة موجزة عن المحقق الشيخ سليمان الماحوزي","series":"علماء البحرين","type":"video","duration":"04:24","durationSec":264,"topic":"تراث البحرين","era":"البحرين","summary":"عرض مرئي تعريفي بمكانة الشيخ الماحوزي ومصنفاته في الحوزات العلمية.","keyPoints":[{"time":"00:00","label":"أشهر تلامذته ومؤلفاته"}],"youtubeId":"NJLxjj026ko","youtubeSearchUrl":"https://www.youtube.com/watch?v=NJLxjj026ko","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("sulaiman-almahozi", "المحقق الشيخ سليمان الماحوزي البحراني", "الفقه والأصول", "https://lib.eshia.ir", [{"id":"mahozi-v1","title":"الأربعون حديثاً في إثبات إمامة أمير المؤمنين (ع) — تعريف بالمخطوطة","series":"المكتبة الإسلامية الإمامية","type":"video","duration":"05:10","durationSec":310,"topic":"التراث الحديثي","era":"دراسات تراثية","summary":"تعريف بكتاب الأربعين حديثاً للمحقق سليمان الماحوزي وأسانيده الموثقة.","keyPoints":[{"time":"00:00","label":"قيمة الكتاب في الاحتجاج الحديثي"}],"youtubeId":"uJbaUDZy-ug","youtubeSearchUrl":"https://www.youtube.com/watch?v=uJbaUDZy-ug","archiveUrl":"https://lib.eshia.ir"},{"id":"mahozi-v2","title":"علماء البحرين: نبذة موجزة عن المحقق الشيخ سليمان الماحوزي","series":"علماء البحرين","type":"video","duration":"04:24","durationSec":264,"topic":"تراث البحرين","era":"البحرين","summary":"عرض مرئي تعريفي بمكانة الشيخ الماحوزي ومصنفاته في الحوزات العلمية.","keyPoints":[{"time":"00:00","label":"أشهر تلامذته ومؤلفاته"}],"youtubeId":"NJLxjj026ko","youtubeSearchUrl":"https://www.youtube.com/watch?v=NJLxjj026ko","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D8%AD%D9%88%D8%B2%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A",
     "audioLectures": [{"id":"mahozi-a1","title":"سيرة وشعر المحقق الشيخ سليمان الماحوزي البحراني — بودكاست إبحار","series":"تراجم أعلام البحرين","type":"audio","duration":"52:24","durationSec":3144,"topic":"السيرة والأدب","era":"البحرين","summary":"قراءة شاملة لحياة المحقق الماحوزي ونبوغه المبكر وعلاقته بعلماء أصفهان والبحرين.","keyPoints":[{"time":"00:00","label":"النشأة في الماحوز والنبوغ في الحفظ والمناظرة"}],"youtubeId":"-rH2ggNEflk","youtubeSearchUrl":"https://www.youtube.com/watch?v=-rH2ggNEflk","archiveUrl":"https://lib.eshia.ir","sourceUrl":"https://www.youtube.com/watch?v=-rH2ggNEflk","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1935,7 +1986,7 @@ export const SCHOLARS: Scholar[] = [
     "audioCountLabel": "+30 دراسة وبحثاً في تراثه",
     "videoCountLabel": "+20 ندوة تأبينية",
     "books": [{"title":"أنوار البدرين ومطلع النيرين في تراجم علماء القطيف والأحساء والبحرين","category":"التراجم والتاريخ","platformName":"مكتبة مدرسة الفقاهة","platformUrl":"https://lib.eshia.ir"},{"title":"الحق الواضح في أحوال العبد الصالح","category":"التراجم والسيرة","platformName":"بحث قوقل للكتب","platformUrl":"https://www.google.com/search?q=%D8%A7%D9%84%D8%AD%D9%82%20%D8%A7%D9%84%D9%88%D8%A7%D8%B6%D8%AD%20%D8%B9%D9%84%D9%8A%20%D8%A8%D9%86%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A8%D9%84%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [{"id":"biladi-v1","title":"احتفال الذكرى المئوية للعلامة الفقيه الشيخ علي بن حسن البلادي","series":"المؤتمرات التراثية","type":"video","duration":"1:58:10","durationSec":7090,"topic":"التراجم والفقه","era":"البحرين والقطيف","summary":"ندوة علمية كبرى تستعرض آثار العلامة البلادي في حفظ تراجم علماء الخليج.","keyPoints":[{"time":"00:00","label":"شهادات الباحثين في تراث صاحب أنوار البدرين"}],"youtubeId":"uVSAzrZFFEI","youtubeSearchUrl":"https://www.youtube.com/watch?v=uVSAzrZFFEI","archiveUrl":"https://lib.eshia.ir"},{"id":"biladi-v2","title":"إضاءة على سيرة ووفاة الشيخ علي بن حسن البلادي","series":"ذاكرة العلماء","type":"video","duration":"02:56","durationSec":176,"topic":"التراجم","era":"البحرين","summary":"بطاقة تعريفية سريعة بحياة مؤرخ علماء البحرين والقطيف والأحساء.","keyPoints":[{"time":"00:00","label":"أبرز مؤلفاته وإجازاته"}],"youtubeId":"APIrweX27pw","youtubeSearchUrl":"https://www.youtube.com/watch?v=APIrweX27pw","archiveUrl":"https://lib.eshia.ir"}],
+    "videoLectures": getScholarVideos("ali-albiladi", "الشيخ علي بن حسن البلادي البحراني", "العقائد والفكر", "https://lib.eshia.ir", [{"id":"biladi-v1","title":"احتفال الذكرى المئوية للعلامة الفقيه الشيخ علي بن حسن البلادي","series":"المؤتمرات التراثية","type":"video","duration":"1:58:10","durationSec":7090,"topic":"التراجم والفقه","era":"البحرين والقطيف","summary":"ندوة علمية كبرى تستعرض آثار العلامة البلادي في حفظ تراجم علماء الخليج.","keyPoints":[{"time":"00:00","label":"شهادات الباحثين في تراث صاحب أنوار البدرين"}],"youtubeId":"uVSAzrZFFEI","youtubeSearchUrl":"https://www.youtube.com/watch?v=uVSAzrZFFEI","archiveUrl":"https://lib.eshia.ir"},{"id":"biladi-v2","title":"إضاءة على سيرة ووفاة الشيخ علي بن حسن البلادي","series":"ذاكرة العلماء","type":"video","duration":"02:56","durationSec":176,"topic":"التراجم","era":"البحرين","summary":"بطاقة تعريفية سريعة بحياة مؤرخ علماء البحرين والقطيف والأحساء.","keyPoints":[{"time":"00:00","label":"أبرز مؤلفاته وإجازاته"}],"youtubeId":"APIrweX27pw","youtubeSearchUrl":"https://www.youtube.com/watch?v=APIrweX27pw","archiveUrl":"https://lib.eshia.ir"}]),
     "shiavoiceUrl": "https://shiavoice.com/search?q=%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A8%D9%86%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A8%D9%84%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A",
     "audioLectures": [{"id":"biladi-a1","title":"سيرة الشيخ أحمد آل طعان وتلميذه الشيخ علي البلادي — بودكاست إبحار","series":"تراجم أعلام الخليج","type":"audio","duration":"1:07:47","durationSec":4067,"topic":"التاريخ العلمائي","era":"البحرين والقطيف","summary":"قراءة معمقة في الترابط العلمي بين حوزات البحرين والقطيف ومسيرة صاحب أنوار البدرين.","keyPoints":[{"time":"00:00","label":"تأليف أنوار البدرين وأهميته التاريخية"}],"youtubeId":"Hy9EZEEIi4o","youtubeSearchUrl":"https://www.youtube.com/watch?v=Hy9EZEEIi4o","archiveUrl":"https://lib.eshia.ir","sourceUrl":"https://www.youtube.com/watch?v=Hy9EZEEIi4o","sourceName":"أرشيف المحاضرات · يوتيوب"}]
   },
@@ -1959,9 +2010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3968",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد بلال محسن وهبي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A8%D9%84%D8%A7%D9%84%20%D9%85%D8%AD%D8%B3%D9%86%20%D9%88%D9%87%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد بلال محسن وهبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A8%D9%84%D8%A7%D9%84%20%D9%85%D8%AD%D8%B3%D9%86%20%D9%88%D9%87%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3968", "السيد بلال محسن وهبي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3968"),
     "audioLectures": getArchivedAudio("sv-cat-3968", "السيد بلال محسن وهبي", "المنبر الحسيني والسيرة")
   },
   {
@@ -1984,9 +2035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4766",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "148 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد الواعظ","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%88%D8%A7%D8%B9%D8%B8"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد الواعظ","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%88%D8%A7%D8%B9%D8%B8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4766", "السيد أحمد الواعظ", "العقائد والفكر", "https://shiavoice.com/cat-4766"),
     "audioLectures": getArchivedAudio("sv-cat-4766", "السيد أحمد الواعظ", "العقائد والفكر")
   },
   {
@@ -2009,9 +2060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4137",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "307 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد صادق الشيرازي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد صادق الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4137", "السيد أحمد صادق الشيرازي", "التفسير والقرآن", "https://shiavoice.com/cat-4137"),
     "audioLectures": getArchivedAudio("sv-cat-4137", "السيد أحمد صادق الشيرازي", "التفسير والقرآن")
   },
   {
@@ -2034,9 +2085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9254",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد الاشكوري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D9%83%D9%88%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد الاشكوري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B4%D9%83%D9%88%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9254", "السيد أحمد الاشكوري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9254"),
     "audioLectures": getArchivedAudio("sv-cat-9254", "السيد أحمد الاشكوري", "المنبر الحسيني والسيرة")
   },
   {
@@ -2059,9 +2110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11681",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "41 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جاسم الناجي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%86%D8%A7%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد جاسم الناجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%86%D8%A7%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11681", "السيد جاسم الناجي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11681"),
     "audioLectures": getArchivedAudio("sv-cat-11681", "السيد جاسم الناجي", "المنبر الحسيني والسيرة")
   },
   {
@@ -2084,9 +2135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1567",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "66 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جابر الاغائي (قده)","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%A8%D8%B1%20%D8%A7%D9%84%D8%A7%D8%BA%D8%A7%D8%A6%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد جابر الاغائي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%A8%D8%B1%20%D8%A7%D9%84%D8%A7%D8%BA%D8%A7%D8%A6%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1567", "السيد جابر الاغائي (قده)", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-1567"),
     "audioLectures": getArchivedAudio("sv-cat-1567", "السيد جابر الاغائي (قده)", "المنبر الحسيني والسيرة")
   },
   {
@@ -2109,9 +2160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7149",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جعفر المروج","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%AC"},{"title":"كتب ودراسات منسوبة إلى السيد جعفر المروج","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%AC"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7149", "السيد جعفر المروج", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7149"),
     "audioLectures": getArchivedAudio("sv-cat-7149", "السيد جعفر المروج", "المنبر الحسيني والسيرة")
   },
   {
@@ -2134,9 +2185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9897",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "16 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أمير العلي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أمير العلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9897", "السيد أمير العلي", "الفقه والأصول", "https://shiavoice.com/cat-9897"),
     "audioLectures": getArchivedAudio("sv-cat-9897", "السيد أمير العلي", "الفقه والأصول")
   },
   {
@@ -2159,9 +2210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2186",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "45 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جابر الشهركاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%A8%D8%B1%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%83%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد جابر الشهركاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%A7%D8%A8%D8%B1%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%83%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2186", "السيد جابر الشهركاني", "التفسير والقرآن", "https://shiavoice.com/cat-2186"),
     "audioLectures": getArchivedAudio("sv-cat-2186", "السيد جابر الشهركاني", "التفسير والقرآن")
   },
   {
@@ -2184,9 +2235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8334",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أسعد القاضي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D9%82%D8%A7%D8%B6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أسعد القاضي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D9%82%D8%A7%D8%B6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8334", "السيد أسعد القاضي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8334"),
     "audioLectures": getArchivedAudio("sv-cat-8334", "السيد أسعد القاضي", "المنبر الحسيني والسيرة")
   },
   {
@@ -2209,9 +2260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7262",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث السيد تاج الأحمد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AA%D8%A7%D8%AC%20%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF"},{"title":"كتب ودراسات منسوبة إلى السيد تاج الأحمد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AA%D8%A7%D8%AC%20%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7262", "السيد تاج الأحمد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7262"),
     "audioLectures": getArchivedAudio("sv-cat-7262", "السيد تاج الأحمد", "المنبر الحسيني والسيرة")
   },
   {
@@ -2234,9 +2285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7426",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "74 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ثامر الحكيم","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AB%D8%A7%D9%85%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد ثامر الحكيم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AB%D8%A7%D9%85%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7426", "السيد ثامر الحكيم", "التفسير والقرآن", "https://shiavoice.com/cat-7426"),
     "audioLectures": getArchivedAudio("sv-cat-7426", "السيد ثامر الحكيم", "التفسير والقرآن")
   },
   {
@@ -2259,9 +2310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1910",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "115 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "10 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد جعفر الشيرازي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد جعفر الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1910", "السيد جعفر الشيرازي", "التفسير والقرآن", "https://shiavoice.com/cat-1910"),
     "audioLectures": getArchivedAudio("sv-cat-1910", "السيد جعفر الشيرازي", "التفسير والقرآن")
   },
   {
@@ -2284,9 +2335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4926",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد الحسيني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4926", "السيد أحمد الحسيني", "التفسير والقرآن", "https://shiavoice.com/cat-4926"),
     "audioLectures": getArchivedAudio("sv-cat-4926", "السيد أحمد الحسيني", "التفسير والقرآن")
   },
   {
@@ -2309,9 +2360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4642",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "263 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد بدرالدين","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A8%D8%AF%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد بدرالدين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A8%D8%AF%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4642", "السيد أحمد بدرالدين", "التفسير والقرآن", "https://shiavoice.com/cat-4642"),
     "audioLectures": getArchivedAudio("sv-cat-4642", "السيد أحمد بدرالدين", "التفسير والقرآن")
   },
   {
@@ -2334,9 +2385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6833",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جواد شبر (قده)","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%B4%D8%A8%D8%B1%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد جواد شبر (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%B4%D8%A8%D8%B1%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6833", "السيد جواد شبر (قده)", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6833"),
     "audioLectures": getArchivedAudio("sv-cat-6833", "السيد جواد شبر (قده)", "المنبر الحسيني والسيرة")
   },
   {
@@ -2359,9 +2410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10476",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد أحمد اليعقوبي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%8A%D8%B9%D9%82%D9%88%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد أحمد اليعقوبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%8A%D8%B9%D9%82%D9%88%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10476", "السيد أحمد اليعقوبي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10476"),
     "audioLectures": getArchivedAudio("sv-cat-10476", "السيد أحمد اليعقوبي", "المنبر الحسيني والسيرة")
   },
   {
@@ -2384,9 +2435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3697",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "561 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد إمام الجزائري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A5%D9%85%D8%A7%D9%85%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد إمام الجزائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A5%D9%85%D8%A7%D9%85%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3697", "السيد إمام الجزائري", "التفسير والقرآن", "https://shiavoice.com/cat-3697"),
     "audioLectures": getArchivedAudio("sv-cat-3697", "السيد إمام الجزائري", "التفسير والقرآن")
   },
   {
@@ -2409,9 +2460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9299",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "102 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جعفر المشعشعي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B4%D8%B9%D8%B4%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد جعفر المشعشعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B4%D8%B9%D8%B4%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9299", "السيد جعفر المشعشعي", "التفسير والقرآن", "https://shiavoice.com/cat-9299"),
     "audioLectures": getArchivedAudio("sv-cat-9299", "السيد جعفر المشعشعي", "التفسير والقرآن")
   },
   {
@@ -2434,9 +2485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3335",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "104 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد جعفر النمر الصايغ","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D9%8A%D8%BA"},{"title":"كتب ودراسات منسوبة إلى السيد جعفر النمر الصايغ","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D9%8A%D8%BA"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3335", "السيد جعفر النمر الصايغ", "التفسير والقرآن", "https://shiavoice.com/cat-3335"),
     "audioLectures": getArchivedAudio("sv-cat-3335", "السيد جعفر النمر الصايغ", "التفسير والقرآن")
   },
   {
@@ -2459,9 +2510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8288",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حاتم شكر","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D8%AA%D9%85%20%D8%B4%D9%83%D8%B1"},{"title":"كتب ودراسات منسوبة إلى السيد حاتم شكر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D8%AA%D9%85%20%D8%B4%D9%83%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8288", "السيد حاتم شكر", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8288"),
     "audioLectures": getArchivedAudio("sv-cat-8288", "السيد حاتم شكر", "المنبر الحسيني والسيرة")
   },
   {
@@ -2484,9 +2535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6265",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حامد الميالي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حامد الميالي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6265", "السيد حامد الميالي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6265"),
     "audioLectures": getArchivedAudio("sv-cat-6265", "السيد حامد الميالي", "المنبر الحسيني والسيرة")
   },
   {
@@ -2509,9 +2560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4611",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "63 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حاكم اليعقوبي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D9%83%D9%85%20%D8%A7%D9%84%D9%8A%D8%B9%D9%82%D9%88%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حاكم اليعقوبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%A7%D9%83%D9%85%20%D8%A7%D9%84%D9%8A%D8%B9%D9%82%D9%88%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4611", "السيد حاكم اليعقوبي", "الفقه والأصول", "https://shiavoice.com/cat-4611"),
     "audioLectures": getArchivedAudio("sv-cat-4611", "السيد حاكم اليعقوبي", "الفقه والأصول")
   },
   {
@@ -2534,9 +2585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2890",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "396 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسن الكشميري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%83%D8%B4%D9%85%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسن الكشميري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%83%D8%B4%D9%85%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2890", "السيد حسن الكشميري", "التفسير والقرآن", "https://shiavoice.com/cat-2890"),
     "audioLectures": getArchivedAudio("sv-cat-2890", "السيد حسن الكشميري", "التفسير والقرآن")
   },
   {
@@ -2559,9 +2610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1911",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد حسن الشيرازي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسن الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1911", "السيد حسن الشيرازي", "الأخلاق والسلوك", "https://shiavoice.com/cat-1911"),
     "audioLectures": getArchivedAudio("sv-cat-1911", "السيد حسن الشيرازي", "الأخلاق والسلوك")
   },
   {
@@ -2584,9 +2635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3416",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "80 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسن النمر الصايغ","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D9%8A%D8%BA"},{"title":"كتب ودراسات منسوبة إلى السيد حسن النمر الصايغ","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D9%8A%D8%BA"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3416", "السيد حسن النمر الصايغ", "التفسير والقرآن", "https://shiavoice.com/cat-3416"),
     "audioLectures": getArchivedAudio("sv-cat-3416", "السيد حسن النمر الصايغ", "التفسير والقرآن")
   },
   {
@@ -2609,9 +2660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12513",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسن النوري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسن النوري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12513", "السيد حسن النوري", "التفسير والقرآن", "https://shiavoice.com/cat-12513"),
     "audioLectures": getArchivedAudio("sv-cat-12513", "السيد حسن النوري", "التفسير والقرآن")
   },
   {
@@ -2634,9 +2685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9953",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "43 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "14 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسن نصرالله (قده)","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D9%86%D8%B5%D8%B1%D8%A7%D9%84%D9%84%D9%87%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد حسن نصرالله (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%86%20%D9%86%D8%B5%D8%B1%D8%A7%D9%84%D9%84%D9%87%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9953", "السيد حسن نصرالله (قده)", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9953"),
     "audioLectures": getArchivedAudio("sv-cat-9953", "السيد حسن نصرالله (قده)", "المنبر الحسيني والسيرة")
   },
   {
@@ -2659,9 +2710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5374",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "129 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين الحكيم","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد حسين الحكيم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5374", "السيد حسين الحكيم", "التفسير والقرآن", "https://shiavoice.com/cat-5374"),
     "audioLectures": getArchivedAudio("sv-cat-5374", "السيد حسين الحكيم", "التفسير والقرآن")
   },
   {
@@ -2684,9 +2735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6220",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين الشاهرودي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B4%D8%A7%D9%87%D8%B1%D9%88%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسين الشاهرودي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B4%D8%A7%D9%87%D8%B1%D9%88%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6220", "السيد حسين الشاهرودي", "التفسير والقرآن", "https://shiavoice.com/cat-6220"),
     "audioLectures": getArchivedAudio("sv-cat-6220", "السيد حسين الشاهرودي", "التفسير والقرآن")
   },
   {
@@ -2709,9 +2760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10184",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين الشيرازي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسين الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10184", "السيد حسين الشيرازي", "الأخلاق والسلوك", "https://shiavoice.com/cat-10184"),
     "audioLectures": getArchivedAudio("sv-cat-10184", "السيد حسين الشيرازي", "الأخلاق والسلوك")
   },
   {
@@ -2734,9 +2785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11705",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "63 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين الصافي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسين الصافي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11705", "السيد حسين الصافي", "التفسير والقرآن", "https://shiavoice.com/cat-11705"),
     "audioLectures": getArchivedAudio("sv-cat-11705", "السيد حسين الصافي", "التفسير والقرآن")
   },
   {
@@ -2759,9 +2810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12318",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "48 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين شبر","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%B4%D8%A8%D8%B1"},{"title":"كتب ودراسات منسوبة إلى السيد حسين شبر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%B4%D8%A8%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12318", "السيد حسين شبر", "العقائد والفكر", "https://shiavoice.com/cat-12318"),
     "audioLectures": getArchivedAudio("sv-cat-12318", "السيد حسين شبر", "العقائد والفكر")
   },
   {
@@ -2784,9 +2835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6930",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "3 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين الفالي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D8%A7%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسين الفالي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D8%A7%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6930", "السيد حسين الفالي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6930"),
     "audioLectures": getArchivedAudio("sv-cat-6930", "السيد حسين الفالي", "المنبر الحسيني والسيرة")
   },
   {
@@ -2809,9 +2860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9247",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حسين المدرسي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حسين المدرسي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9247", "السيد حسين المدرسي", "العقائد والفكر", "https://shiavoice.com/cat-9247"),
     "audioLectures": getArchivedAudio("sv-cat-9247", "السيد حسين المدرسي", "العقائد والفكر")
   },
   {
@@ -2834,9 +2885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9227",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حمزة السادة","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%85%D8%B2%D8%A9%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A9"},{"title":"كتب ودراسات منسوبة إلى السيد حمزة السادة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%85%D8%B2%D8%A9%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9227", "السيد حمزة السادة", "الفقه والأصول", "https://shiavoice.com/cat-9227"),
     "audioLectures": getArchivedAudio("sv-cat-9227", "السيد حمزة السادة", "الفقه والأصول")
   },
   {
@@ -2859,9 +2910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2232",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "37 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "14 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حيدر الحائري","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حيدر الحائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2232", "السيد حيدر الحائري", "الفقه والأصول", "https://shiavoice.com/cat-2232"),
     "audioLectures": getArchivedAudio("sv-cat-2232", "السيد حيدر الحائري", "الفقه والأصول")
   },
   {
@@ -2884,9 +2935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3588",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "23 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد حيدر الموسوي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد حيدر الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3588", "السيد حيدر الموسوي", "التفسير والقرآن", "https://shiavoice.com/cat-3588"),
     "audioLectures": getArchivedAudio("sv-cat-3588", "السيد حيدر الموسوي", "التفسير والقرآن")
   },
   {
@@ -2909,9 +2960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3253",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "79 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد خضر العوامي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AE%D8%B6%D8%B1%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد خضر العوامي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AE%D8%B6%D8%B1%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3253", "السيد خضر العوامي", "التفسير والقرآن", "https://shiavoice.com/cat-3253"),
     "audioLectures": getArchivedAudio("sv-cat-3253", "السيد خضر العوامي", "التفسير والقرآن")
   },
   {
@@ -2934,9 +2985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7424",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "100 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد خضير المدني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AE%D8%B6%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد خضير المدني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AE%D8%B6%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7424", "السيد خضير المدني", "التفسير والقرآن", "https://shiavoice.com/cat-7424"),
     "audioLectures": getArchivedAudio("sv-cat-7424", "السيد خضير المدني", "التفسير والقرآن")
   },
   {
@@ -2959,9 +3010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2807",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "83 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد داخل الخطيب","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AF%D8%A7%D8%AE%D9%84%20%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8"},{"title":"كتب ودراسات منسوبة إلى السيد داخل الخطيب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%AF%D8%A7%D8%AE%D9%84%20%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2807", "السيد داخل الخطيب", "التفسير والقرآن", "https://shiavoice.com/cat-2807"),
     "audioLectures": getArchivedAudio("sv-cat-2807", "السيد داخل الخطيب", "التفسير والقرآن")
   },
   {
@@ -2984,9 +3035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7332",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد رياض الموسوي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد رياض الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7332", "السيد رياض الموسوي", "الفقه والأصول", "https://shiavoice.com/cat-7332"),
     "audioLectures": getArchivedAudio("sv-cat-7332", "السيد رياض الموسوي", "الفقه والأصول")
   },
   {
@@ -3009,9 +3060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9497",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "8 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد زهير الأعرجي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B9%D8%B1%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد زهير الأعرجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B9%D8%B1%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9497", "السيد زهير الأعرجي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9497"),
     "audioLectures": getArchivedAudio("sv-cat-9497", "السيد زهير الأعرجي", "المنبر الحسيني والسيرة")
   },
   {
@@ -3034,9 +3085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6942",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد رياض المؤمن","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد رياض المؤمن","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6942", "السيد رياض المؤمن", "العقائد والفكر", "https://shiavoice.com/cat-6942"),
     "audioLectures": getArchivedAudio("sv-cat-6942", "السيد رياض المؤمن", "العقائد والفكر")
   },
   {
@@ -3059,9 +3110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1710",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "78 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد سامي البدري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%A7%D9%85%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AF%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد سامي البدري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%A7%D9%85%D9%8A%20%D8%A7%D9%84%D8%A8%D8%AF%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1710", "السيد سامي البدري", "التفسير والقرآن", "https://shiavoice.com/cat-1710"),
     "audioLectures": getArchivedAudio("sv-cat-1710", "السيد سامي البدري", "التفسير والقرآن")
   },
   {
@@ -3084,9 +3135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5848",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد صفاء الفحام","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D9%81%D8%A7%D8%A1%20%D8%A7%D9%84%D9%81%D8%AD%D8%A7%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد صفاء الفحام","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D9%81%D8%A7%D8%A1%20%D8%A7%D9%84%D9%81%D8%AD%D8%A7%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5848", "السيد صفاء الفحام", "الأخلاق والسلوك", "https://shiavoice.com/cat-5848"),
     "audioLectures": getArchivedAudio("sv-cat-5848", "السيد صفاء الفحام", "الأخلاق والسلوك")
   },
   {
@@ -3109,9 +3160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8967",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث السيد سمير المسكي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D8%B3%D9%83%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد سمير المسكي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D8%B3%D9%83%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8967", "السيد سمير المسكي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8967"),
     "audioLectures": getArchivedAudio("sv-cat-8967", "السيد سمير المسكي", "المنبر الحسيني والسيرة")
   },
   {
@@ -3134,9 +3185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5917",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "154 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد سامي خضرة","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%A7%D9%85%D9%8A%20%D8%AE%D8%B6%D8%B1%D8%A9"},{"title":"كتب ودراسات منسوبة إلى السيد سامي خضرة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B3%D8%A7%D9%85%D9%8A%20%D8%AE%D8%B6%D8%B1%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5917", "السيد سامي خضرة", "التفسير والقرآن", "https://shiavoice.com/cat-5917"),
     "audioLectures": getArchivedAudio("sv-cat-5917", "السيد سامي خضرة", "التفسير والقرآن")
   },
   {
@@ -3159,9 +3210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1906",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "120 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد صادق الشيرازي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد صادق الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1906", "السيد صادق الشيرازي", "الفقه والأصول", "https://shiavoice.com/cat-1906"),
     "audioLectures": getArchivedAudio("sv-cat-1906", "السيد صادق الشيرازي", "الفقه والأصول")
   },
   {
@@ -3184,9 +3235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1773",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "77 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد شاكر اليوسف","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81"},{"title":"كتب ودراسات منسوبة إلى السيد شاكر اليوسف","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1773", "السيد شاكر اليوسف", "التفسير والقرآن", "https://shiavoice.com/cat-1773"),
     "audioLectures": getArchivedAudio("sv-cat-1773", "السيد شاكر اليوسف", "التفسير والقرآن")
   },
   {
@@ -3209,9 +3260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5489",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "191 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد صدرالدين القبانجي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D8%AF%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%82%D8%A8%D8%A7%D9%86%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد صدرالدين القبانجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B5%D8%AF%D8%B1%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%82%D8%A8%D8%A7%D9%86%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5489", "السيد صدرالدين القبانجي", "التفسير والقرآن", "https://shiavoice.com/cat-5489"),
     "audioLectures": getArchivedAudio("sv-cat-5489", "السيد صدرالدين القبانجي", "التفسير والقرآن")
   },
   {
@@ -3234,9 +3285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7891",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ضياء النواب","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%A8"},{"title":"كتب ودراسات منسوبة إلى السيد ضياء النواب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7891", "السيد ضياء النواب", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7891"),
     "audioLectures": getArchivedAudio("sv-cat-7891", "السيد ضياء النواب", "المنبر الحسيني والسيرة")
   },
   {
@@ -3259,9 +3310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2662",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث السيد علاء القزويني","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D8%A7%D8%A1%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علاء القزويني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D8%A7%D8%A1%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2662", "السيد علاء القزويني", "الفقه والأصول", "https://shiavoice.com/cat-2662"),
     "audioLectures": getArchivedAudio("sv-cat-2662", "السيد علاء القزويني", "الفقه والأصول")
   },
   {
@@ -3284,9 +3335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3750",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "258 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ضياء الخباز","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"},{"title":"كتب ودراسات منسوبة إلى السيد ضياء الخباز","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3750", "السيد ضياء الخباز", "التفسير والقرآن", "https://shiavoice.com/cat-3750"),
     "audioLectures": getArchivedAudio("sv-cat-3750", "السيد ضياء الخباز", "التفسير والقرآن")
   },
   {
@@ -3309,9 +3360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10199",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ظافر الفياض الحسيني","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B8%D8%A7%D9%81%D8%B1%20%D8%A7%D9%84%D9%81%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد ظافر الفياض الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B8%D8%A7%D9%81%D8%B1%20%D8%A7%D9%84%D9%81%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10199", "السيد ظافر الفياض الحسيني", "الفقه والأصول", "https://shiavoice.com/cat-10199"),
     "audioLectures": getArchivedAudio("sv-cat-10199", "السيد ظافر الفياض الحسيني", "الفقه والأصول")
   },
   {
@@ -3334,9 +3385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8474",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علوي الشهركاني","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%88%D9%8A%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%83%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علوي الشهركاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%88%D9%8A%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%83%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8474", "السيد علوي الشهركاني", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8474"),
     "audioLectures": getArchivedAudio("sv-cat-8474", "السيد علوي الشهركاني", "المنبر الحسيني والسيرة")
   },
   {
@@ -3359,9 +3410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2141",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الحسيني الصدر","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A%20%D8%A7%D9%84%D8%B5%D8%AF%D8%B1"},{"title":"كتب ودراسات منسوبة إلى السيد علي الحسيني الصدر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A%20%D8%A7%D9%84%D8%B5%D8%AF%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2141", "السيد علي الحسيني الصدر", "العقائد والفكر", "https://shiavoice.com/cat-2141"),
     "audioLectures": getArchivedAudio("sv-cat-2141", "السيد علي الحسيني الصدر", "العقائد والفكر")
   },
   {
@@ -3384,9 +3435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9125",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "8 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد عادل ابو رغيف","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D8%A8%D9%88%20%D8%B1%D8%BA%D9%8A%D9%81"},{"title":"كتب ودراسات منسوبة إلى السيد عادل ابو رغيف","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D8%A8%D9%88%20%D8%B1%D8%BA%D9%8A%D9%81"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9125", "السيد عادل ابو رغيف", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9125"),
     "audioLectures": getArchivedAudio("sv-cat-9125", "السيد عادل ابو رغيف", "المنبر الحسيني والسيرة")
   },
   {
@@ -3409,9 +3460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2138",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "8 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الشهرستاني","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علي الشهرستاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2138", "السيد علي الشهرستاني", "الفقه والأصول", "https://shiavoice.com/cat-2138"),
     "audioLectures": getArchivedAudio("sv-cat-2138", "السيد علي الشهرستاني", "الفقه والأصول")
   },
   {
@@ -3434,9 +3485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1265",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "665 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عادل العلوي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد عادل العلوي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1265", "السيد عادل العلوي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-1265"),
     "audioLectures": getArchivedAudio("sv-cat-1265", "السيد عادل العلوي (قده)", "التفسير والقرآن")
   },
   {
@@ -3459,9 +3510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6955",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث السيد عبدالجبار الموسوي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D8%A8%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد عبدالجبار الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D8%A8%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6955", "السيد عبدالجبار الموسوي", "الفقه والأصول", "https://shiavoice.com/cat-6955"),
     "audioLectures": getArchivedAudio("sv-cat-6955", "السيد عبدالجبار الموسوي", "الفقه والأصول")
   },
   {
@@ -3484,9 +3535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1537",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي المدرسي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علي المدرسي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1537", "السيد علي المدرسي", "الأخلاق والسلوك", "https://shiavoice.com/cat-1537"),
     "audioLectures": getArchivedAudio("sv-cat-1537", "السيد علي المدرسي", "الأخلاق والسلوك")
   },
   {
@@ -3509,9 +3560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6476",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عباس الموسوي (قده)","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد عباس الموسوي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6476", "السيد عباس الموسوي (قده)", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6476"),
     "audioLectures": getArchivedAudio("sv-cat-6476", "السيد عباس الموسوي (قده)", "المنبر الحسيني والسيرة")
   },
   {
@@ -3534,9 +3585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11658",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عبد المنعم الحسن","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%85%D9%86%D8%B9%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد عبد المنعم الحسن","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%85%D9%86%D8%B9%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11658", "السيد عبد المنعم الحسن", "الأخلاق والسلوك", "https://shiavoice.com/cat-11658"),
     "audioLectures": getArchivedAudio("sv-cat-11658", "السيد عبد المنعم الحسن", "الأخلاق والسلوك")
   },
   {
@@ -3559,9 +3610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-232",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "348 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عبدالحسين القزويني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد عبدالحسين القزويني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-232", "السيد عبدالحسين القزويني", "التفسير والقرآن", "https://shiavoice.com/cat-232"),
     "audioLectures": getArchivedAudio("sv-cat-232", "السيد عبدالحسين القزويني", "التفسير والقرآن")
   },
   {
@@ -3584,9 +3635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6317",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عبدالرسول الحسيني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد عبدالرسول الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6317", "السيد عبدالرسول الحسيني", "التفسير والقرآن", "https://shiavoice.com/cat-6317"),
     "audioLectures": getArchivedAudio("sv-cat-6317", "السيد عبدالرسول الحسيني", "التفسير والقرآن")
   },
   {
@@ -3609,9 +3660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9301",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "13 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عبدالسلام زين العابدين","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B2%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D8%A8%D8%AF%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد عبدالسلام زين العابدين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B2%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D8%A8%D8%AF%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9301", "السيد عبدالسلام زين العابدين", "التفسير والقرآن", "https://shiavoice.com/cat-9301"),
     "audioLectures": getArchivedAudio("sv-cat-9301", "السيد عبدالسلام زين العابدين", "التفسير والقرآن")
   },
   {
@@ -3634,9 +3685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4048",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الواعظ","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%88%D8%A7%D8%B9%D8%B8"},{"title":"كتب ودراسات منسوبة إلى السيد علي الواعظ","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%88%D8%A7%D8%B9%D8%B8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4048", "السيد علي الواعظ", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4048"),
     "audioLectures": getArchivedAudio("sv-cat-4048", "السيد علي الواعظ", "المنبر الحسيني والسيرة")
   },
   {
@@ -3684,9 +3735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7237",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عمار الموسوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد عمار الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7237", "السيد عمار الموسوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7237"),
     "audioLectures": getArchivedAudio("sv-cat-7237", "السيد عمار الموسوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -3709,9 +3760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7392",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "2 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي ناصر السلمان","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D9%86%D8%A7%D8%B5%D8%B1%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد علي ناصر السلمان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D9%86%D8%A7%D8%B5%D8%B1%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7392", "السيد علي ناصر السلمان", "الفقه والأصول", "https://shiavoice.com/cat-7392"),
     "audioLectures": getArchivedAudio("sv-cat-7392", "السيد علي ناصر السلمان", "الفقه والأصول")
   },
   {
@@ -3734,9 +3785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3015",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عمران السادة","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A9"},{"title":"كتب ودراسات منسوبة إلى السيد عمران السادة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3015", "السيد عمران السادة", "الفقه والأصول", "https://shiavoice.com/cat-3015"),
     "audioLectures": getArchivedAudio("sv-cat-3015", "السيد عمران السادة", "الفقه والأصول")
   },
   {
@@ -3759,9 +3810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10607",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عدنان الهاشم","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%AF%D9%86%D8%A7%D9%86%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد عدنان الهاشم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%AF%D9%86%D8%A7%D9%86%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10607", "السيد عدنان الهاشم", "التفسير والقرآن", "https://shiavoice.com/cat-10607"),
     "audioLectures": getArchivedAudio("sv-cat-10607", "السيد عدنان الهاشم", "التفسير والقرآن")
   },
   {
@@ -3784,9 +3835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7621",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "71 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علاء الموسوي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D8%A7%D8%A1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علاء الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D8%A7%D8%A1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7621", "السيد علاء الموسوي", "الفقه والأصول", "https://shiavoice.com/cat-7621"),
     "audioLectures": getArchivedAudio("sv-cat-7621", "السيد علاء الموسوي", "الفقه والأصول")
   },
   {
@@ -3809,9 +3860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11435",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "41 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد عبدالهادي السلمان","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى السيد عبدالهادي السلمان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B3%D9%84%D9%85%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11435", "السيد عبدالهادي السلمان", "الفقه والأصول", "https://shiavoice.com/cat-11435"),
     "audioLectures": getArchivedAudio("sv-cat-11435", "السيد عبدالهادي السلمان", "الفقه والأصول")
   },
   {
@@ -3834,9 +3885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10538",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الحلو","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D9%84%D9%88"},{"title":"كتب ودراسات منسوبة إلى السيد علي الحلو","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D9%84%D9%88"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10538", "السيد علي الحلو", "الأخلاق والسلوك", "https://shiavoice.com/cat-10538"),
     "audioLectures": getArchivedAudio("sv-cat-10538", "السيد علي الحلو", "الأخلاق والسلوك")
   },
   {
@@ -3859,9 +3910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8398",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الصالح","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"},{"title":"كتب ودراسات منسوبة إلى السيد علي الصالح","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8398", "السيد علي الصالح", "الأخلاق والسلوك", "https://shiavoice.com/cat-8398"),
     "audioLectures": getArchivedAudio("sv-cat-8398", "السيد علي الصالح", "الأخلاق والسلوك")
   },
   {
@@ -3884,9 +3935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10618",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "164 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي الطالقاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B7%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علي الطالقاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B7%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10618", "السيد علي الطالقاني", "التفسير والقرآن", "https://shiavoice.com/cat-10618"),
     "audioLectures": getArchivedAudio("sv-cat-10618", "السيد علي الطالقاني", "التفسير والقرآن")
   },
   {
@@ -3909,9 +3960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10043",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد علي حجازي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد علي حجازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10043", "السيد علي حجازي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10043"),
     "audioLectures": getArchivedAudio("sv-cat-10043", "السيد علي حجازي", "المنبر الحسيني والسيرة")
   },
   {
@@ -3934,9 +3985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10986",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد غياث طعمة","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%BA%D9%8A%D8%A7%D8%AB%20%D8%B7%D8%B9%D9%85%D8%A9"},{"title":"كتب ودراسات منسوبة إلى السيد غياث طعمة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%BA%D9%8A%D8%A7%D8%AB%20%D8%B7%D8%B9%D9%85%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10986", "السيد غياث طعمة", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10986"),
     "audioLectures": getArchivedAudio("sv-cat-10986", "السيد غياث طعمة", "المنبر الحسيني والسيرة")
   },
   {
@@ -3959,9 +4010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6374",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد فاخر الجابري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%AE%D8%B1%20%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد فاخر الجابري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%AE%D8%B1%20%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6374", "السيد فاخر الجابري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6374"),
     "audioLectures": getArchivedAudio("sv-cat-6374", "السيد فاخر الجابري", "المنبر الحسيني والسيرة")
   },
   {
@@ -3984,9 +4035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10570",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد فاخر الموسوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%AE%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد فاخر الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%AE%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10570", "السيد فاخر الموسوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10570"),
     "audioLectures": getArchivedAudio("sv-cat-10570", "السيد فاخر الموسوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4009,9 +4060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6868",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "75 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد فاضل الميلاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد فاضل الميلاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6868", "السيد فاضل الميلاني", "التفسير والقرآن", "https://shiavoice.com/cat-6868"),
     "audioLectures": getArchivedAudio("sv-cat-6868", "السيد فاضل الميلاني", "التفسير والقرآن")
   },
   {
@@ -4034,9 +4085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2641",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "91 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ليث الموسوي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%84%D9%8A%D8%AB%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد ليث الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%84%D9%8A%D8%AB%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2641", "السيد ليث الموسوي", "الفقه والأصول", "https://shiavoice.com/cat-2641"),
     "audioLectures": getArchivedAudio("sv-cat-2641", "السيد ليث الموسوي", "الفقه والأصول")
   },
   {
@@ -4059,9 +4110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7316",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد قاسم الجلالي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AC%D9%84%D8%A7%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد قاسم الجلالي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AC%D9%84%D8%A7%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7316", "السيد قاسم الجلالي", "الفقه والأصول", "https://shiavoice.com/cat-7316"),
     "audioLectures": getArchivedAudio("sv-cat-7316", "السيد قاسم الجلالي", "الفقه والأصول")
   },
   {
@@ -4084,9 +4135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2260",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "104 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد كاظم الحائري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد كاظم الحائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2260", "السيد كاظم الحائري", "التفسير والقرآن", "https://shiavoice.com/cat-2260"),
     "audioLectures": getArchivedAudio("sv-cat-2260", "السيد كاظم الحائري", "التفسير والقرآن")
   },
   {
@@ -4109,9 +4160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-13513",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "62 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث السيد لؤي الحسيني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%84%D8%A4%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد لؤي الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%84%D8%A4%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-13513", "السيد لؤي الحسيني", "التفسير والقرآن", "https://shiavoice.com/cat-13513"),
     "audioLectures": getArchivedAudio("sv-cat-13513", "السيد لؤي الحسيني", "التفسير والقرآن")
   },
   {
@@ -4134,9 +4185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4828",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "191 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مجاهد الخباز","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D8%A7%D9%87%D8%AF%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"},{"title":"كتب ودراسات منسوبة إلى السيد مجاهد الخباز","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D8%A7%D9%87%D8%AF%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4828", "السيد مجاهد الخباز", "التفسير والقرآن", "https://shiavoice.com/cat-4828"),
     "audioLectures": getArchivedAudio("sv-cat-4828", "السيد مجاهد الخباز", "التفسير والقرآن")
   },
   {
@@ -4159,9 +4210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2335",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "130 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مجتبى الشيرازي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D8%AA%D8%A8%D9%89%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مجتبى الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AC%D8%AA%D8%A8%D9%89%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2335", "السيد مجتبى الشيرازي", "العقائد والفكر", "https://shiavoice.com/cat-2335"),
     "audioLectures": getArchivedAudio("sv-cat-2335", "السيد مجتبى الشيرازي", "العقائد والفكر")
   },
   {
@@ -4184,9 +4235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2227",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "37 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "10 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد ابراهيم القزويني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد ابراهيم القزويني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2227", "السيد محمد ابراهيم القزويني", "التفسير والقرآن", "https://shiavoice.com/cat-2227"),
     "audioLectures": getArchivedAudio("sv-cat-2227", "السيد محمد ابراهيم القزويني", "التفسير والقرآن")
   },
   {
@@ -4209,9 +4260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4327",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "226 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محسن الخاتمي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AE%D8%A7%D8%AA%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محسن الخاتمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AE%D8%A7%D8%AA%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4327", "السيد محسن الخاتمي", "التفسير والقرآن", "https://shiavoice.com/cat-4327"),
     "audioLectures": getArchivedAudio("sv-cat-4327", "السيد محسن الخاتمي", "التفسير والقرآن")
   },
   {
@@ -4234,9 +4285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4177",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "17 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث السيد محسن الصافي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محسن الصافي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4177", "السيد محسن الصافي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4177"),
     "audioLectures": getArchivedAudio("sv-cat-4177", "السيد محسن الصافي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4259,9 +4310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6457",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد الشوكي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد الشوكي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6457", "السيد محمد الشوكي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6457"),
     "audioLectures": getArchivedAudio("sv-cat-6457", "السيد محمد الشوكي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4284,9 +4335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1112",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "54 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد الشيرازي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد محمد الشيرازي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1112", "السيد محمد الشيرازي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-1112"),
     "audioLectures": getArchivedAudio("sv-cat-1112", "السيد محمد الشيرازي (قده)", "التفسير والقرآن")
   },
   {
@@ -4309,9 +4360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6754",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "22 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد الطويرجاوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد الطويرجاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6754", "السيد محمد الطويرجاوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6754"),
     "audioLectures": getArchivedAudio("sv-cat-6754", "السيد محمد الطويرجاوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4334,9 +4385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5855",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "475 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد الصافي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد الصافي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5855", "السيد محمد الصافي", "التفسير والقرآن", "https://shiavoice.com/cat-5855"),
     "audioLectures": getArchivedAudio("sv-cat-5855", "السيد محمد الصافي", "التفسير والقرآن")
   },
   {
@@ -4359,9 +4410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4383",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد النقيب","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D9%8A%D8%A8"},{"title":"كتب ودراسات منسوبة إلى السيد محمد النقيب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D9%8A%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4383", "السيد محمد النقيب", "التفسير والقرآن", "https://shiavoice.com/cat-4383"),
     "audioLectures": getArchivedAudio("sv-cat-4383", "السيد محمد النقيب", "التفسير والقرآن")
   },
   {
@@ -4384,9 +4435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11593",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "75 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد أمين شبر","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D9%85%D9%8A%D9%86%20%D8%B4%D8%A8%D8%B1"},{"title":"كتب ودراسات منسوبة إلى السيد محمد أمين شبر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D9%85%D9%8A%D9%86%20%D8%B4%D8%A8%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11593", "السيد محمد أمين شبر", "الفقه والأصول", "https://shiavoice.com/cat-11593"),
     "audioLectures": getArchivedAudio("sv-cat-11593", "السيد محمد أمين شبر", "الفقه والأصول")
   },
   {
@@ -4409,9 +4460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-312",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "155 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد باقر الحكيم (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى السيد محمد باقر الحكيم (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-312", "السيد محمد باقر الحكيم (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-312"),
     "audioLectures": getArchivedAudio("sv-cat-312", "السيد محمد باقر الحكيم (قده)", "التفسير والقرآن")
   },
   {
@@ -4434,9 +4485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1903",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمود الموسوي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمود الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1903", "السيد محمود الموسوي", "الفقه والأصول", "https://shiavoice.com/cat-1903"),
     "audioLectures": getArchivedAudio("sv-cat-1903", "السيد محمود الموسوي", "الفقه والأصول")
   },
   {
@@ -4459,9 +4510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4614",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محيي الدين مشعل","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%8A%D9%8A%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D9%85%D8%B4%D8%B9%D9%84"},{"title":"كتب ودراسات منسوبة إلى السيد محيي الدين مشعل","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%8A%D9%8A%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D9%85%D8%B4%D8%B9%D9%84"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4614", "السيد محيي الدين مشعل", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4614"),
     "audioLectures": getArchivedAudio("sv-cat-4614", "السيد محيي الدين مشعل", "المنبر الحسيني والسيرة")
   },
   {
@@ -4484,9 +4535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-604",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1377 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد تقي المدرسي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AA%D9%82%D9%8A%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد تقي المدرسي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AA%D9%82%D9%8A%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-604", "السيد محمد تقي المدرسي", "التفسير والقرآن", "https://shiavoice.com/cat-604"),
     "audioLectures": getArchivedAudio("sv-cat-604", "السيد محمد تقي المدرسي", "التفسير والقرآن")
   },
   {
@@ -4509,9 +4560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3547",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مسلم الجابري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B3%D9%84%D9%85%20%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مسلم الجابري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B3%D9%84%D9%85%20%D8%A7%D9%84%D8%AC%D8%A7%D8%A8%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3547", "السيد مسلم الجابري", "العقائد والفكر", "https://shiavoice.com/cat-3547"),
     "audioLectures": getArchivedAudio("sv-cat-3547", "السيد مسلم الجابري", "العقائد والفكر")
   },
   {
@@ -4534,9 +4585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7300",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "169 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد حسن ترحيني العاملي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%AA%D8%B1%D8%AD%D9%8A%D9%86%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد حسن ترحيني العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%86%20%D8%AA%D8%B1%D8%AD%D9%8A%D9%86%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7300", "السيد محمد حسن ترحيني العاملي", "التفسير والقرآن", "https://shiavoice.com/cat-7300"),
     "audioLectures": getArchivedAudio("sv-cat-7300", "السيد محمد حسن ترحيني العاملي", "التفسير والقرآن")
   },
   {
@@ -4559,9 +4610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9435",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد حسين العميدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D9%85%D9%8A%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد حسين العميدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D9%85%D9%8A%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9435", "السيد محمد حسين العميدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9435"),
     "audioLectures": getArchivedAudio("sv-cat-9435", "السيد محمد حسين العميدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4584,9 +4635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10395",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "30 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد رضا شرف الدين الموسوي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B4%D8%B1%D9%81%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد رضا شرف الدين الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%B4%D8%B1%D9%81%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10395", "السيد محمد رضا شرف الدين الموسوي", "العقائد والفكر", "https://shiavoice.com/cat-10395"),
     "audioLectures": getArchivedAudio("sv-cat-10395", "السيد محمد رضا شرف الدين الموسوي", "العقائد والفكر")
   },
   {
@@ -4609,9 +4660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6945",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد سعيد الطباطبائي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B7%D8%A8%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد سعيد الطباطبائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B7%D8%A8%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6945", "السيد محمد سعيد الطباطبائي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6945"),
     "audioLectures": getArchivedAudio("sv-cat-6945", "السيد محمد سعيد الطباطبائي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4634,9 +4685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2942",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "97 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد علي العلوي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد علي العلوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2942", "السيد محمد علي العلوي", "العقائد والفكر", "https://shiavoice.com/cat-2942"),
     "audioLectures": getArchivedAudio("sv-cat-2942", "السيد محمد علي العلوي", "العقائد والفكر")
   },
   {
@@ -4659,9 +4710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8366",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمد علي الطباطبائي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B7%D8%A8%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمد علي الطباطبائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B7%D8%A8%D8%A7%D8%B7%D8%A8%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8366", "السيد محمد علي الطباطبائي", "التفسير والقرآن", "https://shiavoice.com/cat-8366"),
     "audioLectures": getArchivedAudio("sv-cat-8366", "السيد محمد علي الطباطبائي", "التفسير والقرآن")
   },
   {
@@ -4684,9 +4735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6887",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد محمود الحسيني","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد محمود الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6887", "السيد محمود الحسيني", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6887"),
     "audioLectures": getArchivedAudio("sv-cat-6887", "السيد محمود الحسيني", "المنبر الحسيني والسيرة")
   },
   {
@@ -4709,9 +4760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5720",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى السندي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى السندي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5720", "السيد مرتضى السندي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5720"),
     "audioLectures": getArchivedAudio("sv-cat-5720", "السيد مرتضى السندي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4734,9 +4785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1909",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "105 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى الشيرازي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى الشيرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B4%D9%8A%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1909", "السيد مرتضى الشيرازي", "التفسير والقرآن", "https://shiavoice.com/cat-1909"),
     "audioLectures": getArchivedAudio("sv-cat-1909", "السيد مرتضى الشيرازي", "التفسير والقرآن")
   },
   {
@@ -4759,9 +4810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11616",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى العسكري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B9%D8%B3%D9%83%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى العسكري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B9%D8%B3%D9%83%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11616", "السيد مرتضى العسكري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11616"),
     "audioLectures": getArchivedAudio("sv-cat-11616", "السيد مرتضى العسكري", "المنبر الحسيني والسيرة")
   },
   {
@@ -4784,9 +4835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2679",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "30 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى الكشميري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%83%D8%B4%D9%85%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى الكشميري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%83%D8%B4%D9%85%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2679", "السيد مرتضى الكشميري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-2679"),
     "audioLectures": getArchivedAudio("sv-cat-2679", "السيد مرتضى الكشميري", "المنبر الحسيني والسيرة")
   },
   {
@@ -4809,9 +4860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12357",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى الموسوي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12357", "السيد مرتضى الموسوي", "العقائد والفكر", "https://shiavoice.com/cat-12357"),
     "audioLectures": getArchivedAudio("sv-cat-12357", "السيد مرتضى الموسوي", "العقائد والفكر")
   },
   {
@@ -4834,9 +4885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2846",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "128 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مصطفى الزلزله","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D8%B2%D9%84%D8%B2%D9%84%D9%87"},{"title":"كتب ودراسات منسوبة إلى السيد مصطفى الزلزله","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D8%B2%D9%84%D8%B2%D9%84%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2846", "السيد مصطفى الزلزله", "التفسير والقرآن", "https://shiavoice.com/cat-2846"),
     "audioLectures": getArchivedAudio("sv-cat-2846", "السيد مصطفى الزلزله", "التفسير والقرآن")
   },
   {
@@ -4859,9 +4910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6262",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "99 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مضر الحلو","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B6%D8%B1%20%D8%A7%D9%84%D8%AD%D9%84%D9%88"},{"title":"كتب ودراسات منسوبة إلى السيد مضر الحلو","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B6%D8%B1%20%D8%A7%D9%84%D8%AD%D9%84%D9%88"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6262", "السيد مضر الحلو", "التفسير والقرآن", "https://shiavoice.com/cat-6262"),
     "audioLectures": getArchivedAudio("sv-cat-6262", "السيد مضر الحلو", "التفسير والقرآن")
   },
   {
@@ -4884,9 +4935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6297",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مرتضى الموسوي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مرتضى الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6297", "السيد مرتضى الموسوي", "الأخلاق والسلوك", "https://shiavoice.com/cat-6297"),
     "audioLectures": getArchivedAudio("sv-cat-6297", "السيد مرتضى الموسوي", "الأخلاق والسلوك")
   },
   {
@@ -4909,9 +4960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12164",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "224 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد موسى العلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%88%D8%B3%D9%89%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد موسى العلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%88%D8%B3%D9%89%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12164", "السيد موسى العلي", "التفسير والقرآن", "https://shiavoice.com/cat-12164"),
     "audioLectures": getArchivedAudio("sv-cat-12164", "السيد موسى العلي", "التفسير والقرآن")
   },
   {
@@ -4934,9 +4985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1539",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "80 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مهدي المنوري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D9%86%D9%88%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مهدي المنوري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D9%86%D9%88%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1539", "السيد مهدي المنوري", "التفسير والقرآن", "https://shiavoice.com/cat-1539"),
     "audioLectures": getArchivedAudio("sv-cat-1539", "السيد مهدي المنوري", "التفسير والقرآن")
   },
   {
@@ -4959,9 +5010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11664",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد موسى الموسوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%88%D8%B3%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد موسى الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%88%D8%B3%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11664", "السيد موسى الموسوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11664"),
     "audioLectures": getArchivedAudio("sv-cat-11664", "السيد موسى الموسوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -4984,9 +5035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10037",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مهدي الحكيم","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد مهدي الحكيم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10037", "السيد مهدي الحكيم", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10037"),
     "audioLectures": getArchivedAudio("sv-cat-10037", "السيد مهدي الحكيم", "المنبر الحسيني والسيرة")
   },
   {
@@ -5009,9 +5060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4546",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم الصفا","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم الصفا","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4546", "الشيخ إبراهيم الصفا", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4546"),
     "audioLectures": getArchivedAudio("sv-cat-4546", "الشيخ إبراهيم الصفا", "المنبر الحسيني والسيرة")
   },
   {
@@ -5034,9 +5085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12511",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد نذير الحسني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%86%D8%B0%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد نذير الحسني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%86%D8%B0%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12511", "السيد نذير الحسني", "التفسير والقرآن", "https://shiavoice.com/cat-12511"),
     "audioLectures": getArchivedAudio("sv-cat-12511", "السيد نذير الحسني", "التفسير والقرآن")
   },
   {
@@ -5059,9 +5110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9432",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ميثم البعاج","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%A8%D8%B9%D8%A7%D8%AC"},{"title":"كتب ودراسات منسوبة إلى السيد ميثم البعاج","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%A8%D8%B9%D8%A7%D8%AC"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9432", "السيد ميثم البعاج", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9432"),
     "audioLectures": getArchivedAudio("sv-cat-9432", "السيد ميثم البعاج", "المنبر الحسيني والسيرة")
   },
   {
@@ -5084,9 +5135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7154",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "83 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد مصطفى القزويني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد مصطفى القزويني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%82%D8%B2%D9%88%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7154", "السيد مصطفى القزويني", "التفسير والقرآن", "https://shiavoice.com/cat-7154"),
     "audioLectures": getArchivedAudio("sv-cat-7154", "السيد مصطفى القزويني", "التفسير والقرآن")
   },
   {
@@ -5109,9 +5160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4215",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "230 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد نصرات قشاقش العاملي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%86%D8%B5%D8%B1%D8%A7%D8%AA%20%D9%82%D8%B4%D8%A7%D9%82%D8%B4%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد نصرات قشاقش العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%86%D8%B5%D8%B1%D8%A7%D8%AA%20%D9%82%D8%B4%D8%A7%D9%82%D8%B4%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4215", "السيد نصرات قشاقش العاملي", "التفسير والقرآن", "https://shiavoice.com/cat-4215"),
     "audioLectures": getArchivedAudio("sv-cat-4215", "السيد نصرات قشاقش العاملي", "التفسير والقرآن")
   },
   {
@@ -5134,9 +5185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4373",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "27 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الحسيني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الحسيني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4373", "السيد هاشم الحسيني", "التفسير والقرآن", "https://shiavoice.com/cat-4373"),
     "audioLectures": getArchivedAudio("sv-cat-4373", "السيد هاشم الحسيني", "التفسير والقرآن")
   },
   {
@@ -5159,9 +5210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6556",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هادي الطويرجاوي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد هادي الطويرجاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6556", "السيد هادي الطويرجاوي", "التفسير والقرآن", "https://shiavoice.com/cat-6556"),
     "audioLectures": getArchivedAudio("sv-cat-6556", "السيد هادي الطويرجاوي", "التفسير والقرآن")
   },
   {
@@ -5184,9 +5235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9013",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "37 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الحيدري","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AD%D9%8A%D8%AF%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الحيدري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AD%D9%8A%D8%AF%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9013", "السيد هاشم الحيدري", "الأخلاق والسلوك", "https://shiavoice.com/cat-9013"),
     "audioLectures": getArchivedAudio("sv-cat-9013", "السيد هاشم الحيدري", "الأخلاق والسلوك")
   },
   {
@@ -5209,9 +5260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3834",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "62 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الخباز","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الخباز","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%AE%D8%A8%D8%A7%D8%B2"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3834", "السيد هاشم الخباز", "التفسير والقرآن", "https://shiavoice.com/cat-3834"),
     "audioLectures": getArchivedAudio("sv-cat-3834", "السيد هاشم الخباز", "التفسير والقرآن")
   },
   {
@@ -5234,9 +5285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7768",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد العصفور","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B5%D9%81%D9%88%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد العصفور","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B5%D9%81%D9%88%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7768", "الشيخ أحمد العصفور", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7768"),
     "audioLectures": getArchivedAudio("sv-cat-7768", "الشيخ أحمد العصفور", "المنبر الحسيني والسيرة")
   },
   {
@@ -5259,9 +5310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7164",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "22 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الموسوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7164", "السيد هاشم الموسوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7164"),
     "audioLectures": getArchivedAudio("sv-cat-7164", "السيد هاشم الموسوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -5284,9 +5335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7342",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "54 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الشخص","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%B4%D8%AE%D8%B5"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الشخص","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D8%B4%D8%AE%D8%B5"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7342", "السيد هاشم الشخص", "الفقه والأصول", "https://shiavoice.com/cat-7342"),
     "audioLectures": getArchivedAudio("sv-cat-7342", "السيد هاشم الشخص", "الفقه والأصول")
   },
   {
@@ -5309,9 +5360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8716",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "99 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الهاشم","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الهاشم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8716", "السيد هاشم الهاشم", "الفقه والأصول", "https://shiavoice.com/cat-8716"),
     "audioLectures": getArchivedAudio("sv-cat-8716", "السيد هاشم الهاشم", "الفقه والأصول")
   },
   {
@@ -5334,9 +5385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9879",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاني المعلم","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"},{"title":"كتب ودراسات منسوبة إلى السيد هاني المعلم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9879", "السيد هاني المعلم", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9879"),
     "audioLectures": getArchivedAudio("sv-cat-9879", "السيد هاني المعلم", "المنبر الحسيني والسيرة")
   },
   {
@@ -5359,9 +5410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5107",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "183 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هاشم الهاشمي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد هاشم الهاشمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%A7%D8%B4%D9%85%20%D8%A7%D9%84%D9%87%D8%A7%D8%B4%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5107", "السيد هاشم الهاشمي", "التفسير والقرآن", "https://shiavoice.com/cat-5107"),
     "audioLectures": getArchivedAudio("sv-cat-5107", "السيد هاشم الهاشمي", "التفسير والقرآن")
   },
   {
@@ -5384,9 +5435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3673",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "102 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد هشام البطاط","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%B4%D8%A7%D9%85%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B7"},{"title":"كتب ودراسات منسوبة إلى السيد هشام البطاط","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%87%D8%B4%D8%A7%D9%85%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B7"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3673", "السيد هشام البطاط", "التفسير والقرآن", "https://shiavoice.com/cat-3673"),
     "audioLectures": getArchivedAudio("sv-cat-3673", "السيد هشام البطاط", "التفسير والقرآن")
   },
   {
@@ -5409,9 +5460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8632",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث السيد ياسين الموسوي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%8A%D8%A7%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى السيد ياسين الموسوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D9%8A%D8%A7%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8632", "السيد ياسين الموسوي", "العقائد والفكر", "https://shiavoice.com/cat-8632"),
     "audioLectures": getArchivedAudio("sv-cat-8632", "السيد ياسين الموسوي", "العقائد والفكر")
   },
   {
@@ -5434,9 +5485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6983",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "266 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم البراهيم","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم البراهيم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6983", "الشيخ إبراهيم البراهيم", "التفسير والقرآن", "https://shiavoice.com/cat-6983"),
     "audioLectures": getArchivedAudio("sv-cat-6983", "الشيخ إبراهيم البراهيم", "التفسير والقرآن")
   },
   {
@@ -5459,9 +5510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7900",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم العاملي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7900", "الشيخ إبراهيم العاملي", "التفسير والقرآن", "https://shiavoice.com/cat-7900"),
     "audioLectures": getArchivedAudio("sv-cat-7900", "الشيخ إبراهيم العاملي", "التفسير والقرآن")
   },
   {
@@ -5484,9 +5535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9883",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم الستري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم الستري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9883", "الشيخ إبراهيم الستري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9883"),
     "audioLectures": getArchivedAudio("sv-cat-9883", "الشيخ إبراهيم الستري", "المنبر الحسيني والسيرة")
   },
   {
@@ -5509,9 +5560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-311",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "69 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم النصيراوي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%86%D8%B5%D9%8A%D8%B1%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم النصيراوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%86%D8%B5%D9%8A%D8%B1%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-311", "الشيخ إبراهيم النصيراوي", "التفسير والقرآن", "https://shiavoice.com/cat-311"),
     "audioLectures": getArchivedAudio("sv-cat-311", "الشيخ إبراهيم النصيراوي", "التفسير والقرآن")
   },
   {
@@ -5534,9 +5585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9870",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إبراهيم المزيدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B2%D9%8A%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ إبراهيم المزيدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%B2%D9%8A%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9870", "الشيخ إبراهيم المزيدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9870"),
     "audioLectures": getArchivedAudio("sv-cat-9870", "الشيخ إبراهيم المزيدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -5559,9 +5610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7282",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أبو جعفر التميمي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%AA%D9%85%D9%8A%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ أبو جعفر التميمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%AA%D9%85%D9%8A%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7282", "الشيخ أبو جعفر التميمي", "التفسير والقرآن", "https://shiavoice.com/cat-7282"),
     "audioLectures": getArchivedAudio("sv-cat-7282", "الشيخ أبو جعفر التميمي", "التفسير والقرآن")
   },
   {
@@ -5584,9 +5635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-303",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "45 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أبو علي البصري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D8%B5%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ أبو علي البصري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D8%B5%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-303", "الشيخ أبو علي البصري", "التفسير والقرآن", "https://shiavoice.com/cat-303"),
     "audioLectures": getArchivedAudio("sv-cat-303", "الشيخ أبو علي البصري", "التفسير والقرآن")
   },
   {
@@ -5609,9 +5660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10524",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد آل فردان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A2%D9%84%20%D9%81%D8%B1%D8%AF%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد آل فردان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A2%D9%84%20%D9%81%D8%B1%D8%AF%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10524", "الشيخ أحمد آل فردان", "التفسير والقرآن", "https://shiavoice.com/cat-10524"),
     "audioLectures": getArchivedAudio("sv-cat-10524", "الشيخ أحمد آل فردان", "التفسير والقرآن")
   },
   {
@@ -5634,9 +5685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9339",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أبو محمد العطيه","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B7%D9%8A%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ أبو محمد العطيه","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%A8%D9%88%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%B7%D9%8A%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9339", "الشيخ أبو محمد العطيه", "التفسير والقرآن", "https://shiavoice.com/cat-9339"),
     "audioLectures": getArchivedAudio("sv-cat-9339", "الشيخ أبو محمد العطيه", "التفسير والقرآن")
   },
   {
@@ -5659,9 +5710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7675",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إحسان صادق اللواتي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%AD%D8%B3%D8%A7%D9%86%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D9%84%D9%88%D8%A7%D8%AA%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ إحسان صادق اللواتي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%AD%D8%B3%D8%A7%D9%86%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D9%84%D9%88%D8%A7%D8%AA%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7675", "الشيخ إحسان صادق اللواتي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7675"),
     "audioLectures": getArchivedAudio("sv-cat-7675", "الشيخ إحسان صادق اللواتي", "المنبر الحسيني والسيرة")
   },
   {
@@ -5684,9 +5735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10481",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "2 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جاسم ال حمود","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%20%D8%AD%D9%85%D9%88%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ جاسم ال حمود","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%20%D8%AD%D9%85%D9%88%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10481", "الشيخ جاسم ال حمود", "الفقه والأصول", "https://shiavoice.com/cat-10481"),
     "audioLectures": getArchivedAudio("sv-cat-10481", "الشيخ جاسم ال حمود", "الفقه والأصول")
   },
   {
@@ -5709,9 +5760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12366",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد الأزرقي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B2%D8%B1%D9%82%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد الأزرقي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B2%D8%B1%D9%82%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12366", "الشيخ أحمد الأزرقي", "التفسير والقرآن", "https://shiavoice.com/cat-12366"),
     "audioLectures": getArchivedAudio("sv-cat-12366", "الشيخ أحمد الأزرقي", "التفسير والقرآن")
   },
   {
@@ -5734,9 +5785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3995",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد الأمير","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد الأمير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3995", "الشيخ أحمد الأمير", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3995"),
     "audioLectures": getArchivedAudio("sv-cat-3995", "الشيخ أحمد الأمير", "المنبر الحسيني والسيرة")
   },
   {
@@ -5759,9 +5810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5319",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "44 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد الدر العاملي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد الدر العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5319", "الشيخ أحمد الدر العاملي", "العقائد والفكر", "https://shiavoice.com/cat-5319"),
     "audioLectures": getArchivedAudio("sv-cat-5319", "الشيخ أحمد الدر العاملي", "العقائد والفكر")
   },
   {
@@ -5784,9 +5835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6603",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد الربيعي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد الربيعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6603", "الشيخ أحمد الربيعي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6603"),
     "audioLectures": getArchivedAudio("sv-cat-6603", "الشيخ أحمد الربيعي", "المنبر الحسيني والسيرة")
   },
   {
@@ -5809,9 +5860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11689",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر السبحاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%A8%D8%AD%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر السبحاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%A8%D8%AD%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11689", "الشيخ جعفر السبحاني", "التفسير والقرآن", "https://shiavoice.com/cat-11689"),
     "audioLectures": getArchivedAudio("sv-cat-11689", "الشيخ جعفر السبحاني", "التفسير والقرآن")
   },
   {
@@ -5834,9 +5885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2145",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر الهادي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر الهادي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2145", "الشيخ جعفر الهادي", "العقائد والفكر", "https://shiavoice.com/cat-2145"),
     "audioLectures": getArchivedAudio("sv-cat-2145", "الشيخ جعفر الهادي", "العقائد والفكر")
   },
   {
@@ -5859,9 +5910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4089",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد بن خلف آل عصفور (قده)","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A8%D9%86%20%D8%AE%D9%84%D9%81%20%D8%A2%D9%84%20%D8%B9%D8%B5%D9%81%D9%88%D8%B1%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد بن خلف آل عصفور (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A8%D9%86%20%D8%AE%D9%84%D9%81%20%D8%A2%D9%84%20%D8%B9%D8%B5%D9%81%D9%88%D8%B1%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4089", "الشيخ أحمد بن خلف آل عصفور (قده)", "الفقه والأصول", "https://shiavoice.com/cat-4089"),
     "audioLectures": getArchivedAudio("sv-cat-4089", "الشيخ أحمد بن خلف آل عصفور (قده)", "الفقه والأصول")
   },
   {
@@ -5884,9 +5935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3678",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر الوائلي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%88%D8%A7%D8%A6%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر الوائلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%88%D8%A7%D8%A6%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3678", "الشيخ جعفر الوائلي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3678"),
     "audioLectures": getArchivedAudio("sv-cat-3678", "الشيخ جعفر الوائلي", "المنبر الحسيني والسيرة")
   },
   {
@@ -5909,9 +5960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6927",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد طالب","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B7%D8%A7%D9%84%D8%A8"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد طالب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B7%D8%A7%D9%84%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6927", "الشيخ أحمد طالب", "الأخلاق والسلوك", "https://shiavoice.com/cat-6927"),
     "audioLectures": getArchivedAudio("sv-cat-6927", "الشيخ أحمد طالب", "الأخلاق والسلوك")
   },
   {
@@ -5934,9 +5985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11157",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أسد محمد قصير","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%82%D8%B5%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ أسد محمد قصير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%AF%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%82%D8%B5%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11157", "الشيخ أسد محمد قصير", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11157"),
     "audioLectures": getArchivedAudio("sv-cat-11157", "الشيخ أسد محمد قصير", "المنبر الحسيني والسيرة")
   },
   {
@@ -5959,9 +6010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7554",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "137 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أحمد علي الشعيب","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D8%B9%D9%8A%D8%A8"},{"title":"كتب ودراسات منسوبة إلى الشيخ أحمد علي الشعيب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D8%B9%D9%8A%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7554", "الشيخ أحمد علي الشعيب", "التفسير والقرآن", "https://shiavoice.com/cat-7554"),
     "audioLectures": getArchivedAudio("sv-cat-7554", "الشيخ أحمد علي الشعيب", "التفسير والقرآن")
   },
   {
@@ -5984,9 +6035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1966",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "99 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أسد الحق","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%AF%20%D8%A7%D9%84%D8%AD%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ أسد الحق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%AF%20%D8%A7%D9%84%D8%AD%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1966", "الشيخ أسد الحق", "التفسير والقرآن", "https://shiavoice.com/cat-1966"),
     "audioLectures": getArchivedAudio("sv-cat-1966", "الشيخ أسد الحق", "التفسير والقرآن")
   },
   {
@@ -6009,9 +6060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9970",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "19 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أسعد الخطيب","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8"},{"title":"كتب ودراسات منسوبة إلى الشيخ أسعد الخطيب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D8%AE%D8%B7%D9%8A%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9970", "الشيخ أسعد الخطيب", "العقائد والفكر", "https://shiavoice.com/cat-9970"),
     "audioLectures": getArchivedAudio("sv-cat-9970", "الشيخ أسعد الخطيب", "العقائد والفكر")
   },
   {
@@ -6034,9 +6085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1992",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "123 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ إسماعيل المشاجرة","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%AC%D8%B1%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ إسماعيل المشاجرة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%AC%D8%B1%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1992", "الشيخ إسماعيل المشاجرة", "التفسير والقرآن", "https://shiavoice.com/cat-1992"),
     "audioLectures": getArchivedAudio("sv-cat-1992", "الشيخ إسماعيل المشاجرة", "التفسير والقرآن")
   },
   {
@@ -6059,9 +6110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7402",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ المظفر","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%85%D8%B8%D9%81%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ المظفر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%85%D8%B8%D9%81%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7402", "الشيخ المظفر", "التفسير والقرآن", "https://shiavoice.com/cat-7402"),
     "audioLectures": getArchivedAudio("sv-cat-7402", "الشيخ المظفر", "التفسير والقرآن")
   },
   {
@@ -6084,9 +6135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6402",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "297 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أكرم الماجد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%83%D8%B1%D9%85%20%D8%A7%D9%84%D9%85%D8%A7%D8%AC%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ أكرم الماجد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%83%D8%B1%D9%85%20%D8%A7%D9%84%D9%85%D8%A7%D8%AC%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6402", "الشيخ أكرم الماجد", "التفسير والقرآن", "https://shiavoice.com/cat-6402"),
     "audioLectures": getArchivedAudio("sv-cat-6402", "الشيخ أكرم الماجد", "التفسير والقرآن")
   },
   {
@@ -6109,9 +6160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9259",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "94 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أكرم بركات","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%83%D8%B1%D9%85%20%D8%A8%D8%B1%D9%83%D8%A7%D8%AA"},{"title":"كتب ودراسات منسوبة إلى الشيخ أكرم بركات","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%83%D8%B1%D9%85%20%D8%A8%D8%B1%D9%83%D8%A7%D8%AA"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9259", "الشيخ أكرم بركات", "التفسير والقرآن", "https://shiavoice.com/cat-9259"),
     "audioLectures": getArchivedAudio("sv-cat-9259", "الشيخ أكرم بركات", "التفسير والقرآن")
   },
   {
@@ -6134,9 +6185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4501",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حبيب حمادة","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%AD%D9%85%D8%A7%D8%AF%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ حبيب حمادة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%AD%D9%85%D8%A7%D8%AF%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4501", "الشيخ حبيب حمادة", "الأخلاق والسلوك", "https://shiavoice.com/cat-4501"),
     "audioLectures": getArchivedAudio("sv-cat-4501", "الشيخ حبيب حمادة", "الأخلاق والسلوك")
   },
   {
@@ -6159,9 +6210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8160",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "48 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "15 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ المعدل الإبراهيمي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%84%20%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ المعدل الإبراهيمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%85%D8%B9%D8%AF%D9%84%20%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8160", "الشيخ المعدل الإبراهيمي", "التفسير والقرآن", "https://shiavoice.com/cat-8160"),
     "audioLectures": getArchivedAudio("sv-cat-8160", "الشيخ المعدل الإبراهيمي", "التفسير والقرآن")
   },
   {
@@ -6184,9 +6235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6587",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "257 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ أمجد الأحمد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%85%D8%AC%D8%AF%20%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ أمجد الأحمد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D9%85%D8%AC%D8%AF%20%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6587", "الشيخ أمجد الأحمد", "التفسير والقرآن", "https://shiavoice.com/cat-6587"),
     "audioLectures": getArchivedAudio("sv-cat-6587", "الشيخ أمجد الأحمد", "التفسير والقرآن")
   },
   {
@@ -6209,9 +6260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9685",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ باسم الكعبي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ باسم الكعبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9685", "الشيخ باسم الكعبي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9685"),
     "audioLectures": getArchivedAudio("sv-cat-9685", "الشيخ باسم الكعبي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6234,9 +6285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-309",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "386 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ باقر المقدسي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B3%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ باقر المقدسي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%B3%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-309", "الشيخ باقر المقدسي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-309"),
     "audioLectures": getArchivedAudio("sv-cat-309", "الشيخ باقر المقدسي (قده)", "التفسير والقرآن")
   },
   {
@@ -6284,9 +6335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6191",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ بشير النجفي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%B4%D9%8A%D8%B1%20%D8%A7%D9%84%D9%86%D8%AC%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ بشير النجفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A8%D8%B4%D9%8A%D8%B1%20%D8%A7%D9%84%D9%86%D8%AC%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6191", "الشيخ بشير النجفي", "التفسير والقرآن", "https://shiavoice.com/cat-6191"),
     "audioLectures": getArchivedAudio("sv-cat-6191", "الشيخ بشير النجفي", "التفسير والقرآن")
   },
   {
@@ -6309,9 +6360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4249",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "44 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جاسم الدمستاني","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AF%D9%85%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جاسم الدمستاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AF%D9%85%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4249", "الشيخ جاسم الدمستاني", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4249"),
     "audioLectures": getArchivedAudio("sv-cat-4249", "الشيخ جاسم الدمستاني", "المنبر الحسيني والسيرة")
   },
   {
@@ -6334,9 +6385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6373",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "2 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الطائي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الطائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6373", "الشيخ حسن الطائي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6373"),
     "audioLectures": getArchivedAudio("sv-cat-6373", "الشيخ حسن الطائي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6359,9 +6410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7376",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جاسم الساعدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جاسم الساعدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7376", "الشيخ جاسم الساعدي", "التفسير والقرآن", "https://shiavoice.com/cat-7376"),
     "audioLectures": getArchivedAudio("sv-cat-7376", "الشيخ جاسم الساعدي", "التفسير والقرآن")
   },
   {
@@ -6384,9 +6435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8243",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن العوامي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن العوامي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8243", "الشيخ حسن العوامي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8243"),
     "audioLectures": getArchivedAudio("sv-cat-8243", "الشيخ حسن العوامي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6409,9 +6460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6656",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر الدجيلي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%AF%D8%AC%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر الدجيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%AF%D8%AC%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6656", "الشيخ جعفر الدجيلي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6656"),
     "audioLectures": getArchivedAudio("sv-cat-6656", "الشيخ جعفر الدجيلي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6434,9 +6485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8484",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر الربح","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B1%D8%A8%D8%AD"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر الربح","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B1%D8%A8%D8%AD"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8484", "الشيخ جعفر الربح", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8484"),
     "audioLectures": getArchivedAudio("sv-cat-8484", "الشيخ جعفر الربح", "المنبر الحسيني والسيرة")
   },
   {
@@ -6459,9 +6510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9326",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جاسم المحمد علي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جاسم المحمد علي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9326", "الشيخ جاسم المحمد علي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9326"),
     "audioLectures": getArchivedAudio("sv-cat-9326", "الشيخ جاسم المحمد علي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6484,9 +6535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6840",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "64 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر المطر","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B7%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر المطر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D9%85%D8%B7%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6840", "الشيخ جعفر المطر", "التفسير والقرآن", "https://shiavoice.com/cat-6840"),
     "audioLectures": getArchivedAudio("sv-cat-6840", "الشيخ جعفر المطر", "التفسير والقرآن")
   },
   {
@@ -6509,9 +6560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11651",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر الستري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر الستري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11651", "الشيخ جعفر الستري", "التفسير والقرآن", "https://shiavoice.com/cat-11651"),
     "audioLectures": getArchivedAudio("sv-cat-11651", "الشيخ جعفر الستري", "التفسير والقرآن")
   },
   {
@@ -6534,9 +6585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1984",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جعفر العبد الكريم","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ جعفر العبد الكريم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1984", "الشيخ جعفر العبد الكريم", "الأخلاق والسلوك", "https://shiavoice.com/cat-1984"),
     "audioLectures": getArchivedAudio("sv-cat-1984", "الشيخ جعفر العبد الكريم", "الأخلاق والسلوك")
   },
   {
@@ -6559,9 +6610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-321",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جلال معاش","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D9%85%D8%B9%D8%A7%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ جلال معاش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D9%85%D8%B9%D8%A7%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-321", "الشيخ جلال معاش", "التفسير والقرآن", "https://shiavoice.com/cat-321"),
     "audioLectures": getArchivedAudio("sv-cat-321", "الشيخ جلال معاش", "التفسير والقرآن")
   },
   {
@@ -6584,9 +6635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2966",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "139 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جلال الدين الصغير","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%BA%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ جلال الدين الصغير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%BA%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2966", "الشيخ جلال الدين الصغير", "التفسير والقرآن", "https://shiavoice.com/cat-2966"),
     "audioLectures": getArchivedAudio("sv-cat-2966", "الشيخ جلال الدين الصغير", "التفسير والقرآن")
   },
   {
@@ -6609,9 +6660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5543",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "3 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جلال جليلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D8%AC%D9%84%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جلال جليلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%84%D8%A7%D9%84%20%D8%AC%D9%84%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5543", "الشيخ جلال جليلي", "التفسير والقرآن", "https://shiavoice.com/cat-5543"),
     "audioLectures": getArchivedAudio("sv-cat-5543", "الشيخ جلال جليلي", "التفسير والقرآن")
   },
   {
@@ -6634,9 +6685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8902",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جمال خرفوش","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D9%81%D9%88%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ جمال خرفوش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%85%D8%A7%D9%84%20%D8%AE%D8%B1%D9%81%D9%88%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8902", "الشيخ جمال خرفوش", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8902"),
     "audioLectures": getArchivedAudio("sv-cat-8902", "الشيخ جمال خرفوش", "المنبر الحسيني والسيرة")
   },
   {
@@ -6659,9 +6710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12199",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "115 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ جواد الطائي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ جواد الطائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12199", "الشيخ جواد الطائي", "العقائد والفكر", "https://shiavoice.com/cat-12199"),
     "audioLectures": getArchivedAudio("sv-cat-12199", "الشيخ جواد الطائي", "العقائد والفكر")
   },
   {
@@ -6684,9 +6735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7778",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "32 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حازم الغراوي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D8%B2%D9%85%20%D8%A7%D9%84%D8%BA%D8%B1%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حازم الغراوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D8%B2%D9%85%20%D8%A7%D9%84%D8%BA%D8%B1%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7778", "الشيخ حازم الغراوي", "الأخلاق والسلوك", "https://shiavoice.com/cat-7778"),
     "audioLectures": getArchivedAudio("sv-cat-7778", "الشيخ حازم الغراوي", "الأخلاق والسلوك")
   },
   {
@@ -6709,9 +6760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11123",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حامد الحساني","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حامد الحساني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11123", "الشيخ حامد الحساني", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11123"),
     "audioLectures": getArchivedAudio("sv-cat-11123", "الشيخ حامد الحساني", "المنبر الحسيني والسيرة")
   },
   {
@@ -6734,9 +6785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10431",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حامد الصالح","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"},{"title":"كتب ودراسات منسوبة إلى الشيخ حامد الصالح","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A7%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10431", "الشيخ حامد الصالح", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10431"),
     "audioLectures": getArchivedAudio("sv-cat-10431", "الشيخ حامد الصالح", "المنبر الحسيني والسيرة")
   },
   {
@@ -6759,9 +6810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8406",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حبيب الدبيس","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AF%D8%A8%D9%8A%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ حبيب الدبيس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AF%D8%A8%D9%8A%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8406", "الشيخ حبيب الدبيس", "الأخلاق والسلوك", "https://shiavoice.com/cat-8406"),
     "audioLectures": getArchivedAudio("sv-cat-8406", "الشيخ حبيب الدبيس", "الأخلاق والسلوك")
   },
   {
@@ -6784,9 +6835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3808",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "25 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حبيب الهديبي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D9%87%D8%AF%D9%8A%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حبيب الهديبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D9%87%D8%AF%D9%8A%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3808", "الشيخ حبيب الهديبي", "العقائد والفكر", "https://shiavoice.com/cat-3808"),
     "audioLectures": getArchivedAudio("sv-cat-3808", "الشيخ حبيب الهديبي", "العقائد والفكر")
   },
   {
@@ -6809,9 +6860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10090",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "22 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسام ال سلاط","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D8%A7%D9%85%20%D8%A7%D9%84%20%D8%B3%D9%84%D8%A7%D8%B7"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسام ال سلاط","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D8%A7%D9%85%20%D8%A7%D9%84%20%D8%B3%D9%84%D8%A7%D8%B7"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10090", "الشيخ حسام ال سلاط", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10090"),
     "audioLectures": getArchivedAudio("sv-cat-10090", "الشيخ حسام ال سلاط", "المنبر الحسيني والسيرة")
   },
   {
@@ -6834,9 +6885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6570",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسان سويدان العاملي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D8%A7%D9%86%20%D8%B3%D9%88%D9%8A%D8%AF%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسان سويدان العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D8%A7%D9%86%20%D8%B3%D9%88%D9%8A%D8%AF%D8%A7%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6570", "الشيخ حسان سويدان العاملي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6570"),
     "audioLectures": getArchivedAudio("sv-cat-6570", "الشيخ حسان سويدان العاملي", "المنبر الحسيني والسيرة")
   },
   {
@@ -6859,9 +6910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4057",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "23 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الجنبي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AC%D9%86%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الجنبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AC%D9%86%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4057", "الشيخ حسن الجنبي", "العقائد والفكر", "https://shiavoice.com/cat-4057"),
     "audioLectures": getArchivedAudio("sv-cat-4057", "الشيخ حسن الجنبي", "العقائد والفكر")
   },
   {
@@ -6884,9 +6935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2155",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الجواهري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D9%87%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الجواهري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D9%87%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2155", "الشيخ حسن الجواهري", "التفسير والقرآن", "https://shiavoice.com/cat-2155"),
     "audioLectures": getArchivedAudio("sv-cat-2155", "الشيخ حسن الجواهري", "التفسير والقرآن")
   },
   {
@@ -6909,9 +6960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1786",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "141 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الخويلدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AE%D9%88%D9%8A%D9%84%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الخويلدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AE%D9%88%D9%8A%D9%84%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1786", "الشيخ حسن الخويلدي", "التفسير والقرآن", "https://shiavoice.com/cat-1786"),
     "audioLectures": getArchivedAudio("sv-cat-1786", "الشيخ حسن الخويلدي", "التفسير والقرآن")
   },
   {
@@ -6934,9 +6985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4530",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "104 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الحائري","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الحائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4530", "الشيخ حسن الحائري", "الفقه والأصول", "https://shiavoice.com/cat-4530"),
     "audioLectures": getArchivedAudio("sv-cat-4530", "الشيخ حسن الحائري", "الفقه والأصول")
   },
   {
@@ -6959,9 +7010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5397",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "25 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الشكري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B4%D9%83%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الشكري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B4%D9%83%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5397", "الشيخ حسن الشكري", "التفسير والقرآن", "https://shiavoice.com/cat-5397"),
     "audioLectures": getArchivedAudio("sv-cat-5397", "الشيخ حسن الشكري", "التفسير والقرآن")
   },
   {
@@ -6984,9 +7035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3359",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حيدر الملقب الرميثي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%84%D9%82%D8%A8%20%D8%A7%D9%84%D8%B1%D9%85%D9%8A%D8%AB%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حيدر الملقب الرميثي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%84%D9%82%D8%A8%20%D8%A7%D9%84%D8%B1%D9%85%D9%8A%D8%AB%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3359", "الشيخ حيدر الملقب الرميثي", "التفسير والقرآن", "https://shiavoice.com/cat-3359"),
     "audioLectures": getArchivedAudio("sv-cat-3359", "الشيخ حيدر الملقب الرميثي", "التفسير والقرآن")
   },
   {
@@ -7009,9 +7060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7112",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "19 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن العالي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن العالي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7112", "الشيخ حسن العالي", "الفقه والأصول", "https://shiavoice.com/cat-7112"),
     "audioLectures": getArchivedAudio("sv-cat-7112", "الشيخ حسن العالي", "الفقه والأصول")
   },
   {
@@ -7034,9 +7085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3877",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "41 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن المبيريك","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%85%D8%A8%D9%8A%D8%B1%D9%8A%D9%83"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن المبيريك","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%85%D8%A8%D9%8A%D8%B1%D9%8A%D9%83"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3877", "الشيخ حسن المبيريك", "التفسير والقرآن", "https://shiavoice.com/cat-3877"),
     "audioLectures": getArchivedAudio("sv-cat-3877", "الشيخ حسن المبيريك", "التفسير والقرآن")
   },
   {
@@ -7059,9 +7110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10410",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "36 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الكاشاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الكاشاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10410", "الشيخ حسن الكاشاني", "التفسير والقرآن", "https://shiavoice.com/cat-10410"),
     "audioLectures": getArchivedAudio("sv-cat-10410", "الشيخ حسن الكاشاني", "التفسير والقرآن")
   },
   {
@@ -7084,9 +7135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10952",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن القيدوم","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%82%D9%8A%D8%AF%D9%88%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن القيدوم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%82%D9%8A%D8%AF%D9%88%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10952", "الشيخ حسن القيدوم", "الأخلاق والسلوك", "https://shiavoice.com/cat-10952"),
     "audioLectures": getArchivedAudio("sv-cat-10952", "الشيخ حسن القيدوم", "الأخلاق والسلوك")
   },
   {
@@ -7109,9 +7160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8858",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "77 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن الهودار","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%87%D9%88%D8%AF%D8%A7%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن الهودار","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%87%D9%88%D8%AF%D8%A7%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8858", "الشيخ حسن الهودار", "التفسير والقرآن", "https://shiavoice.com/cat-8858"),
     "audioLectures": getArchivedAudio("sv-cat-8858", "الشيخ حسن الهودار", "التفسير والقرآن")
   },
   {
@@ -7134,9 +7185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-320",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن شحاته","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%B4%D8%AD%D8%A7%D8%AA%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن شحاته","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%B4%D8%AD%D8%A7%D8%AA%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-320", "الشيخ حسن شحاته", "التفسير والقرآن", "https://shiavoice.com/cat-320"),
     "audioLectures": getArchivedAudio("sv-cat-320", "الشيخ حسن شحاته", "التفسير والقرآن")
   },
   {
@@ -7159,9 +7210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10086",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "77 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن فرحان المالكي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D9%81%D8%B1%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%83%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن فرحان المالكي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D9%81%D8%B1%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%83%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10086", "الشيخ حسن فرحان المالكي", "التفسير والقرآن", "https://shiavoice.com/cat-10086"),
     "audioLectures": getArchivedAudio("sv-cat-10086", "الشيخ حسن فرحان المالكي", "التفسير والقرآن")
   },
   {
@@ -7184,9 +7235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4122",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسن عيسى","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%B9%D9%8A%D8%B3%D9%89"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسن عيسى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%86%20%D8%B9%D9%8A%D8%B3%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4122", "الشيخ حسن عيسى", "الأخلاق والسلوك", "https://shiavoice.com/cat-4122"),
     "audioLectures": getArchivedAudio("sv-cat-4122", "الشيخ حسن عيسى", "الأخلاق والسلوك")
   },
   {
@@ -7209,9 +7260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6973",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين ال مبيريك","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%20%D9%85%D8%A8%D9%8A%D8%B1%D9%8A%D9%83"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين ال مبيريك","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%20%D9%85%D8%A8%D9%8A%D8%B1%D9%8A%D9%83"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6973", "الشيخ حسين ال مبيريك", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6973"),
     "audioLectures": getArchivedAudio("sv-cat-6973", "الشيخ حسين ال مبيريك", "المنبر الحسيني والسيرة")
   },
   {
@@ -7234,9 +7285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1141",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "399 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الأميري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الأميري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1141", "الشيخ حسين الأميري", "التفسير والقرآن", "https://shiavoice.com/cat-1141"),
     "audioLectures": getArchivedAudio("sv-cat-1141", "الشيخ حسين الأميري", "التفسير والقرآن")
   },
   {
@@ -7259,9 +7310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4477",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "749 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الجبيلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AC%D8%A8%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الجبيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AC%D8%A8%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4477", "الشيخ حسين الجبيلي", "التفسير والقرآن", "https://shiavoice.com/cat-4477"),
     "audioLectures": getArchivedAudio("sv-cat-4477", "الشيخ حسين الجبيلي", "التفسير والقرآن")
   },
   {
@@ -7284,9 +7335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10860",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "200 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الخشن","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AE%D8%B4%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الخشن","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AE%D8%B4%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10860", "الشيخ حسين الخشن", "التفسير والقرآن", "https://shiavoice.com/cat-10860"),
     "audioLectures": getArchivedAudio("sv-cat-10860", "الشيخ حسين الخشن", "التفسير والقرآن")
   },
   {
@@ -7309,9 +7360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6672",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "57 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الخميس","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الخميس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6672", "الشيخ حسين الخميس", "العقائد والفكر", "https://shiavoice.com/cat-6672"),
     "audioLectures": getArchivedAudio("sv-cat-6672", "الشيخ حسين الخميس", "العقائد والفكر")
   },
   {
@@ -7334,9 +7385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2812",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الدكسن","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AF%D9%83%D8%B3%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الدكسن","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AF%D9%83%D8%B3%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2812", "الشيخ حسين الدكسن", "التفسير والقرآن", "https://shiavoice.com/cat-2812"),
     "audioLectures": getArchivedAudio("sv-cat-2812", "الشيخ حسين الدكسن", "التفسير والقرآن")
   },
   {
@@ -7359,9 +7410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5836",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سعيد الجوهر","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AC%D9%88%D9%87%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ سعيد الجوهر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AC%D9%88%D9%87%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5836", "الشيخ سعيد الجوهر", "العقائد والفكر", "https://shiavoice.com/cat-5836"),
     "audioLectures": getArchivedAudio("sv-cat-5836", "الشيخ سعيد الجوهر", "العقائد والفكر")
   },
   {
@@ -7384,9 +7435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9116",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "186 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الراضي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B1%D8%A7%D8%B6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الراضي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B1%D8%A7%D8%B6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9116", "الشيخ حسين الراضي", "التفسير والقرآن", "https://shiavoice.com/cat-9116"),
     "audioLectures": getArchivedAudio("sv-cat-9116", "الشيخ حسين الراضي", "التفسير والقرآن")
   },
   {
@@ -7409,9 +7460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5408",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "74 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين السندي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين السندي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5408", "الشيخ حسين السندي", "العقائد والفكر", "https://shiavoice.com/cat-5408"),
     "audioLectures": getArchivedAudio("sv-cat-5408", "الشيخ حسين السندي", "العقائد والفكر")
   },
   {
@@ -7434,9 +7485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6038",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "203 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين العايش","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%8A%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين العايش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%8A%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6038", "الشيخ حسين العايش", "التفسير والقرآن", "https://shiavoice.com/cat-6038"),
     "audioLectures": getArchivedAudio("sv-cat-6038", "الشيخ حسين العايش", "التفسير والقرآن")
   },
   {
@@ -7459,9 +7510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2157",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الفقيه (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D9%82%D9%8A%D9%87%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الفقيه (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D9%82%D9%8A%D9%87%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2157", "الشيخ حسين الفقيه (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-2157"),
     "audioLectures": getArchivedAudio("sv-cat-2157", "الشيخ حسين الفقيه (قده)", "التفسير والقرآن")
   },
   {
@@ -7484,9 +7535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1384",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "97 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الفهيد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D9%87%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الفهيد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%81%D9%87%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1384", "الشيخ حسين الفهيد", "التفسير والقرآن", "https://shiavoice.com/cat-1384"),
     "audioLectures": getArchivedAudio("sv-cat-1384", "الشيخ حسين الفهيد", "التفسير والقرآن")
   },
   {
@@ -7509,9 +7560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2307",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "211 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين الكوراني (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%83%D9%88%D8%B1%D8%A7%D9%86%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين الكوراني (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%83%D9%88%D8%B1%D8%A7%D9%86%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2307", "الشيخ حسين الكوراني (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-2307"),
     "audioLectures": getArchivedAudio("sv-cat-2307", "الشيخ حسين الكوراني (قده)", "التفسير والقرآن")
   },
   {
@@ -7534,9 +7585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3508",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين المطوع","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B7%D9%88%D8%B9"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين المطوع","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B7%D9%88%D8%B9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3508", "الشيخ حسين المطوع", "الأخلاق والسلوك", "https://shiavoice.com/cat-3508"),
     "audioLectures": getArchivedAudio("sv-cat-3508", "الشيخ حسين المطوع", "الأخلاق والسلوك")
   },
   {
@@ -7559,9 +7610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1780",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "84 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين المعتوق","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%88%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين المعتوق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B9%D8%AA%D9%88%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1780", "الشيخ حسين المعتوق", "التفسير والقرآن", "https://shiavoice.com/cat-1780"),
     "audioLectures": getArchivedAudio("sv-cat-1780", "الشيخ حسين المعتوق", "التفسير والقرآن")
   },
   {
@@ -7584,9 +7635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6966",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين النجفي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%86%D8%AC%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين النجفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%86%D8%AC%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6966", "الشيخ حسين النجفي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6966"),
     "audioLectures": getArchivedAudio("sv-cat-6966", "الشيخ حسين النجفي", "المنبر الحسيني والسيرة")
   },
   {
@@ -7609,9 +7660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5769",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "2 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حسين النمر","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ حسين النمر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5769", "الشيخ حسين النمر", "الفقه والأصول", "https://shiavoice.com/cat-5769"),
     "audioLectures": getArchivedAudio("sv-cat-5769", "الشيخ حسين النمر", "الفقه والأصول")
   },
   {
@@ -7634,9 +7685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7350",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "36 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حيدر الشاوي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حيدر الشاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7350", "الشيخ حيدر الشاوي", "الأخلاق والسلوك", "https://shiavoice.com/cat-7350"),
     "audioLectures": getArchivedAudio("sv-cat-7350", "الشيخ حيدر الشاوي", "الأخلاق والسلوك")
   },
   {
@@ -7659,9 +7710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7104",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حيدر الخفاجي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حيدر الخفاجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7104", "الشيخ حيدر الخفاجي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7104"),
     "audioLectures": getArchivedAudio("sv-cat-7104", "الشيخ حيدر الخفاجي", "المنبر الحسيني والسيرة")
   },
   {
@@ -7684,9 +7735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7143",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ طاهر الجمري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B7%D8%A7%D9%87%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ طاهر الجمري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B7%D8%A7%D9%87%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7143", "الشيخ طاهر الجمري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7143"),
     "audioLectures": getArchivedAudio("sv-cat-7143", "الشيخ طاهر الجمري", "المنبر الحسيني والسيرة")
   },
   {
@@ -7709,9 +7760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8571",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "42 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حيدر السندي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ حيدر السندي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8571", "الشيخ حيدر السندي", "التفسير والقرآن", "https://shiavoice.com/cat-8571"),
     "audioLectures": getArchivedAudio("sv-cat-8571", "الشيخ حيدر السندي", "التفسير والقرآن")
   },
   {
@@ -7734,9 +7785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4507",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "25 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ حيدر المولى","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D9%84%D9%89"},{"title":"كتب ودراسات منسوبة إلى الشيخ حيدر المولى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D9%8A%D8%AF%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D9%84%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4507", "الشيخ حيدر المولى", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4507"),
     "audioLectures": getArchivedAudio("sv-cat-4507", "الشيخ حيدر المولى", "المنبر الحسيني والسيرة")
   },
   {
@@ -7759,9 +7810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4599",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عادل الشعلة","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%B4%D8%B9%D9%84%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ عادل الشعلة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%B4%D8%B9%D9%84%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4599", "الشيخ عادل الشعلة", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4599"),
     "audioLectures": getArchivedAudio("sv-cat-4599", "الشيخ عادل الشعلة", "المنبر الحسيني والسيرة")
   },
   {
@@ -7784,9 +7835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8193",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "132 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ رحيم الأسدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%AD%D9%8A%D9%85%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ رحيم الأسدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%AD%D9%8A%D9%85%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8193", "الشيخ رحيم الأسدي", "التفسير والقرآن", "https://shiavoice.com/cat-8193"),
     "audioLectures": getArchivedAudio("sv-cat-8193", "الشيخ رحيم الأسدي", "التفسير والقرآن")
   },
   {
@@ -7809,9 +7860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10345",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "16 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ رضا حجازي العاملي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D8%A7%20%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ رضا حجازي العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D8%A7%20%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10345", "الشيخ رضا حجازي العاملي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10345"),
     "audioLectures": getArchivedAudio("sv-cat-10345", "الشيخ رضا حجازي العاملي", "المنبر الحسيني والسيرة")
   },
   {
@@ -7834,9 +7885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8809",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "45 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ رضا الشريعتي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D8%B9%D8%AA%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ رضا الشريعتي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%B4%D8%B1%D9%8A%D8%B9%D8%AA%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8809", "الشيخ رضا الشريعتي", "الفقه والأصول", "https://shiavoice.com/cat-8809"),
     "audioLectures": getArchivedAudio("sv-cat-8809", "الشيخ رضا الشريعتي", "الفقه والأصول")
   },
   {
@@ -7859,9 +7910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1769",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ رياض الباوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D8%A8%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ رياض الباوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D9%8A%D8%A7%D8%B6%20%D8%A7%D9%84%D8%A8%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1769", "الشيخ رياض الباوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-1769"),
     "audioLectures": getArchivedAudio("sv-cat-1769", "الشيخ رياض الباوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -7884,9 +7935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2250",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "171 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ رضوان درويش","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D9%88%D8%A7%D9%86%20%D8%AF%D8%B1%D9%88%D9%8A%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ رضوان درويش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B1%D8%B6%D9%88%D8%A7%D9%86%20%D8%AF%D8%B1%D9%88%D9%8A%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2250", "الشيخ رضوان درويش", "التفسير والقرآن", "https://shiavoice.com/cat-2250"),
     "audioLectures": getArchivedAudio("sv-cat-2250", "الشيخ رضوان درويش", "التفسير والقرآن")
   },
   {
@@ -7909,9 +7960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3740",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "27 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ زهير الأسدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ زهير الأسدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3740", "الشيخ زهير الأسدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3740"),
     "audioLectures": getArchivedAudio("sv-cat-3740", "الشيخ زهير الأسدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -7934,9 +7985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7788",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ زهير الحكيم","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ زهير الحكيم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7788", "الشيخ زهير الحكيم", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7788"),
     "audioLectures": getArchivedAudio("sv-cat-7788", "الشيخ زهير الحكيم", "المنبر الحسيني والسيرة")
   },
   {
@@ -7959,9 +8010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3319",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "69 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "18 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سعد الطيار","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A7%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ سعد الطيار","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A7%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3319", "الشيخ سعد الطيار", "الفقه والأصول", "https://shiavoice.com/cat-3319"),
     "audioLectures": getArchivedAudio("sv-cat-3319", "الشيخ سعد الطيار", "الفقه والأصول")
   },
   {
@@ -7984,9 +8035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4458",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "272 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ زهير الدروره","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AF%D8%B1%D9%88%D8%B1%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ زهير الدروره","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B2%D9%87%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AF%D8%B1%D9%88%D8%B1%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4458", "الشيخ زهير الدروره", "التفسير والقرآن", "https://shiavoice.com/cat-4458"),
     "audioLectures": getArchivedAudio("sv-cat-4458", "الشيخ زهير الدروره", "التفسير والقرآن")
   },
   {
@@ -8009,9 +8060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10882",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "51 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سعد المدرس","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ سعد المدرس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D8%AF%20%D8%A7%D9%84%D9%85%D8%AF%D8%B1%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10882", "الشيخ سعد المدرس", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10882"),
     "audioLectures": getArchivedAudio("sv-cat-10882", "الشيخ سعد المدرس", "المنبر الحسيني والسيرة")
   },
   {
@@ -8034,9 +8085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6577",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "102 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سلام العسكري","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D8%B3%D9%83%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ سلام العسكري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D8%B3%D9%83%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6577", "الشيخ سلام العسكري", "الفقه والأصول", "https://shiavoice.com/cat-6577"),
     "audioLectures": getArchivedAudio("sv-cat-6577", "الشيخ سلام العسكري", "الفقه والأصول")
   },
   {
@@ -8059,9 +8110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6248",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "3 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سعيد السعيدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ سعيد السعيدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6248", "الشيخ سعيد السعيدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6248"),
     "audioLectures": getArchivedAudio("sv-cat-6248", "الشيخ سعيد السعيدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8084,9 +8135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12744",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "200 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سلمان السعدون","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%B9%D8%AF%D9%88%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ سلمان السعدون","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%84%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%B9%D8%AF%D9%88%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12744", "الشيخ سلمان السعدون", "التفسير والقرآن", "https://shiavoice.com/cat-12744"),
     "audioLectures": getArchivedAudio("sv-cat-12744", "الشيخ سلمان السعدون", "التفسير والقرآن")
   },
   {
@@ -8109,9 +8160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7102",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "17 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ سعيد الغزوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%BA%D8%B2%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ سعيد الغزوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D8%BA%D8%B2%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7102", "الشيخ سعيد الغزوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7102"),
     "audioLectures": getArchivedAudio("sv-cat-7102", "الشيخ سعيد الغزوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8134,9 +8185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9876",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ شاكر الفردان البحريني","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%81%D8%B1%D8%AF%D8%A7%D9%86%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ شاكر الفردان البحريني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%81%D8%B1%D8%AF%D8%A7%D9%86%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D9%8A%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9876", "الشيخ شاكر الفردان البحريني", "الأخلاق والسلوك", "https://shiavoice.com/cat-9876"),
     "audioLectures": getArchivedAudio("sv-cat-9876", "الشيخ شاكر الفردان البحريني", "الأخلاق والسلوك")
   },
   {
@@ -8159,9 +8210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9974",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ شاكر المعلم","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ شاكر المعلم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B4%D8%A7%D9%83%D8%B1%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9974", "الشيخ شاكر المعلم", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9974"),
     "audioLectures": getArchivedAudio("sv-cat-9974", "الشيخ شاكر المعلم", "المنبر الحسيني والسيرة")
   },
   {
@@ -8184,9 +8235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11535",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "50 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ صادق الرواغة","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%BA%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ صادق الرواغة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A7%D9%84%D8%B1%D9%88%D8%A7%D8%BA%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11535", "الشيخ صادق الرواغة", "الأخلاق والسلوك", "https://shiavoice.com/cat-11535"),
     "audioLectures": getArchivedAudio("sv-cat-11535", "الشيخ صادق الرواغة", "الأخلاق والسلوك")
   },
   {
@@ -8209,9 +8260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4174",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالرسول الفراتي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D8%AA%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالرسول الفراتي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D8%AA%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4174", "الشيخ عبدالرسول الفراتي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4174"),
     "audioLectures": getArchivedAudio("sv-cat-4174", "الشيخ عبدالرسول الفراتي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8259,9 +8310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11669",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "3 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ صالح الجدعان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%A7%D9%84%D8%AC%D8%AF%D8%B9%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ صالح الجدعان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%A7%D9%84%D8%AC%D8%AF%D8%B9%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11669", "الشيخ صالح الجدعان", "التفسير والقرآن", "https://shiavoice.com/cat-11669"),
     "audioLectures": getArchivedAudio("sv-cat-11669", "الشيخ صالح الجدعان", "التفسير والقرآن")
   },
   {
@@ -8284,9 +8335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9946",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ صالح الفرحاني","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%A7%D9%84%D9%81%D8%B1%D8%AD%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ صالح الفرحاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%A7%D9%84%D9%81%D8%B1%D8%AD%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9946", "الشيخ صالح الفرحاني", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9946"),
     "audioLectures": getArchivedAudio("sv-cat-9946", "الشيخ صالح الفرحاني", "المنبر الحسيني والسيرة")
   },
   {
@@ -8309,9 +8360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8923",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "125 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ صلاح الطفيلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D9%84%D8%A7%D8%AD%20%D8%A7%D9%84%D8%B7%D9%81%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ صلاح الطفيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B5%D9%84%D8%A7%D8%AD%20%D8%A7%D9%84%D8%B7%D9%81%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8923", "الشيخ صلاح الطفيلي", "التفسير والقرآن", "https://shiavoice.com/cat-8923"),
     "audioLectures": getArchivedAudio("sv-cat-8923", "الشيخ صلاح الطفيلي", "التفسير والقرآن")
   },
   {
@@ -8334,9 +8385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7552",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "30 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ضياء الدين الزبيدي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B2%D8%A8%D9%8A%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ضياء الدين الزبيدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B2%D8%A8%D9%8A%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7552", "الشيخ ضياء الدين الزبيدي", "الفقه والأصول", "https://shiavoice.com/cat-7552"),
     "audioLectures": getArchivedAudio("sv-cat-7552", "الشيخ ضياء الدين الزبيدي", "الفقه والأصول")
   },
   {
@@ -8359,9 +8410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-536",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "82 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ضياء ولي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D9%88%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ضياء ولي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B6%D9%8A%D8%A7%D8%A1%20%D9%88%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-536", "الشيخ ضياء ولي", "التفسير والقرآن", "https://shiavoice.com/cat-536"),
     "audioLectures": getArchivedAudio("sv-cat-536", "الشيخ ضياء ولي", "التفسير والقرآن")
   },
   {
@@ -8384,9 +8435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6593",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "65 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عادل الأسود","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ عادل الأسود","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%A3%D8%B3%D9%88%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6593", "الشيخ عادل الأسود", "التفسير والقرآن", "https://shiavoice.com/cat-6593"),
     "audioLectures": getArchivedAudio("sv-cat-6593", "الشيخ عادل الأسود", "التفسير والقرآن")
   },
   {
@@ -8409,9 +8460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7388",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "27 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عادل الأمير","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عادل الأمير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7388", "الشيخ عادل الأمير", "التفسير والقرآن", "https://shiavoice.com/cat-7388"),
     "audioLectures": getArchivedAudio("sv-cat-7388", "الشيخ عادل الأمير", "التفسير والقرآن")
   },
   {
@@ -8434,9 +8485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6642",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عادل المعيلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عادل المعيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%AF%D9%84%20%D8%A7%D9%84%D9%85%D8%B9%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6642", "الشيخ عادل المعيلي", "التفسير والقرآن", "https://shiavoice.com/cat-6642"),
     "audioLectures": getArchivedAudio("sv-cat-6642", "الشيخ عادل المعيلي", "التفسير والقرآن")
   },
   {
@@ -8459,9 +8510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11712",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عارف سنبل","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%B1%D9%81%20%D8%B3%D9%86%D8%A8%D9%84"},{"title":"كتب ودراسات منسوبة إلى الشيخ عارف سنبل","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A7%D8%B1%D9%81%20%D8%B3%D9%86%D8%A8%D9%84"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11712", "الشيخ عارف سنبل", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11712"),
     "audioLectures": getArchivedAudio("sv-cat-11712", "الشيخ عارف سنبل", "المنبر الحسيني والسيرة")
   },
   {
@@ -8484,9 +8535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9363",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عباس الزيدي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B2%D9%8A%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عباس الزيدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B2%D9%8A%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9363", "الشيخ عباس الزيدي", "العقائد والفكر", "https://shiavoice.com/cat-9363"),
     "audioLectures": getArchivedAudio("sv-cat-9363", "الشيخ عباس الزيدي", "العقائد والفكر")
   },
   {
@@ -8509,9 +8560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3406",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "75 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عباس السعيد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ عباس السعيد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3406", "الشيخ عباس السعيد", "التفسير والقرآن", "https://shiavoice.com/cat-3406"),
     "audioLectures": getArchivedAudio("sv-cat-3406", "الشيخ عباس السعيد", "التفسير والقرآن")
   },
   {
@@ -8534,9 +8585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10669",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "17 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عباس العصفور البحراني","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B9%D8%B5%D9%81%D9%88%D8%B1%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عباس العصفور البحراني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D8%B9%D8%B5%D9%81%D9%88%D8%B1%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10669", "الشيخ عباس العصفور البحراني", "الفقه والأصول", "https://shiavoice.com/cat-10669"),
     "audioLectures": getArchivedAudio("sv-cat-10669", "الشيخ عباس العصفور البحراني", "الفقه والأصول")
   },
   {
@@ -8559,9 +8610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2815",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "117 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عباس المحروس","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D9%85%D8%AD%D8%B1%D9%88%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ عباس المحروس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%A7%D9%84%D9%85%D8%AD%D8%B1%D9%88%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2815", "الشيخ عباس المحروس", "التفسير والقرآن", "https://shiavoice.com/cat-2815"),
     "audioLectures": getArchivedAudio("sv-cat-2815", "الشيخ عباس المحروس", "التفسير والقرآن")
   },
   {
@@ -8584,9 +8635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8683",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عباس حسن العاملي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عباس حسن العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%A7%D8%B3%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8683", "الشيخ عباس حسن العاملي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8683"),
     "audioLectures": getArchivedAudio("sv-cat-8683", "الشيخ عباس حسن العاملي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8609,9 +8660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6607",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "18 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالأمير الكراني","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D9%83%D8%B1%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالأمير الكراني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D9%83%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6607", "الشيخ عبدالأمير الكراني", "العقائد والفكر", "https://shiavoice.com/cat-6607"),
     "audioLectures": getArchivedAudio("sv-cat-6607", "الشيخ عبدالأمير الكراني", "العقائد والفكر")
   },
   {
@@ -8634,9 +8685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6162",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "216 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالجليل البن سعد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%86%20%D8%B3%D8%B9%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالجليل البن سعد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AC%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%86%20%D8%B3%D8%B9%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6162", "الشيخ عبدالجليل البن سعد", "التفسير والقرآن", "https://shiavoice.com/cat-6162"),
     "audioLectures": getArchivedAudio("sv-cat-6162", "الشيخ عبدالجليل البن سعد", "التفسير والقرآن")
   },
   {
@@ -8659,9 +8710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7962",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "2 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله السمين","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B3%D9%85%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله السمين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B3%D9%85%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7962", "الشيخ عبدالله السمين", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7962"),
     "audioLectures": getArchivedAudio("sv-cat-7962", "الشيخ عبدالله السمين", "المنبر الحسيني والسيرة")
   },
   {
@@ -8684,9 +8735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2869",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "39 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالأمير الخفاجي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالأمير الخفاجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2869", "الشيخ عبدالأمير الخفاجي", "الأخلاق والسلوك", "https://shiavoice.com/cat-2869"),
     "audioLectures": getArchivedAudio("sv-cat-2869", "الشيخ عبدالأمير الخفاجي", "الأخلاق والسلوك")
   },
   {
@@ -8709,9 +8760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6654",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "81 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحميد آل عباس","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A2%D9%84%20%D8%B9%D8%A8%D8%A7%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحميد آل عباس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A2%D9%84%20%D8%B9%D8%A8%D8%A7%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6654", "الشيخ عبدالحميد آل عباس", "الفقه والأصول", "https://shiavoice.com/cat-6654"),
     "audioLectures": getArchivedAudio("sv-cat-6654", "الشيخ عبدالحميد آل عباس", "الفقه والأصول")
   },
   {
@@ -8734,9 +8785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6352",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "9 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحسن الأسدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحسن الأسدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6352", "الشيخ عبدالحسن الأسدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6352"),
     "audioLectures": getArchivedAudio("sv-cat-6352", "الشيخ عبدالحسن الأسدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8759,9 +8810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10596",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحكيم السندي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحكيم السندي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%83%D9%8A%D9%85%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10596", "الشيخ عبدالحكيم السندي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10596"),
     "audioLectures": getArchivedAudio("sv-cat-10596", "الشيخ عبدالحكيم السندي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8784,9 +8835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3636",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "934 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحميد الأحسائي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A3%D8%AD%D8%B3%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحميد الأحسائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A3%D8%AD%D8%B3%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3636", "الشيخ عبدالحميد الأحسائي", "الفقه والأصول", "https://shiavoice.com/cat-3636"),
     "audioLectures": getArchivedAudio("sv-cat-3636", "الشيخ عبدالحميد الأحسائي", "الفقه والأصول")
   },
   {
@@ -8809,9 +8860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1445",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "87 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحليم الغزي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%84%D9%8A%D9%85%20%D8%A7%D9%84%D8%BA%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحليم الغزي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%84%D9%8A%D9%85%20%D8%A7%D9%84%D8%BA%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1445", "الشيخ عبدالحليم الغزي", "التفسير والقرآن", "https://shiavoice.com/cat-1445"),
     "audioLectures": getArchivedAudio("sv-cat-1445", "الشيخ عبدالحليم الغزي", "التفسير والقرآن")
   },
   {
@@ -8834,9 +8885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5680",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله شبر","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B4%D8%A8%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله شبر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B4%D8%A8%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5680", "الشيخ عبدالله شبر", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5680"),
     "audioLectures": getArchivedAudio("sv-cat-5680", "الشيخ عبدالله شبر", "المنبر الحسيني والسيرة")
   },
   {
@@ -8859,9 +8910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6701",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "59 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحميد الغمغام","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D8%BA%D9%85%D8%BA%D8%A7%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحميد الغمغام","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D8%BA%D9%85%D8%BA%D8%A7%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6701", "الشيخ عبدالحميد الغمغام", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6701"),
     "audioLectures": getArchivedAudio("sv-cat-6701", "الشيخ عبدالحميد الغمغام", "المنبر الحسيني والسيرة")
   },
   {
@@ -8884,9 +8935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7251",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "45 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالحميد المرهون","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B1%D9%87%D9%88%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالحميد المرهون","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B1%D9%87%D9%88%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7251", "الشيخ عبدالحميد المرهون", "التفسير والقرآن", "https://shiavoice.com/cat-7251"),
     "audioLectures": getArchivedAudio("sv-cat-7251", "الشيخ عبدالحميد المرهون", "التفسير والقرآن")
   },
   {
@@ -8909,9 +8960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11060",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "58 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "13 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالزهراء الكربابادي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D8%A7%D8%A8%D8%A7%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالزهراء الكربابادي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D8%A7%D8%A8%D8%A7%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11060", "الشيخ عبدالزهراء الكربابادي", "التفسير والقرآن", "https://shiavoice.com/cat-11060"),
     "audioLectures": getArchivedAudio("sv-cat-11060", "الشيخ عبدالزهراء الكربابادي", "التفسير والقرآن")
   },
   {
@@ -8934,9 +8985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3029",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالرسول البصاره","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%A8%D8%B5%D8%A7%D8%B1%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالرسول البصاره","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%A8%D8%B5%D8%A7%D8%B1%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3029", "الشيخ عبدالرسول البصاره", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3029"),
     "audioLectures": getArchivedAudio("sv-cat-3029", "الشيخ عبدالرسول البصاره", "المنبر الحسيني والسيرة")
   },
   {
@@ -8959,9 +9010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3731",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالوهاب الكاشي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8%20%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالوهاب الكاشي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8%20%D8%A7%D9%84%D9%83%D8%A7%D8%B4%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3731", "الشيخ عبدالوهاب الكاشي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3731"),
     "audioLectures": getArchivedAudio("sv-cat-3731", "الشيخ عبدالوهاب الكاشي", "المنبر الحسيني والسيرة")
   },
   {
@@ -8984,9 +9035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1477",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "250 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالرؤوف القرقوش","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%A4%D9%88%D9%81%20%D8%A7%D9%84%D9%82%D8%B1%D9%82%D9%88%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالرؤوف القرقوش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%A4%D9%88%D9%81%20%D8%A7%D9%84%D9%82%D8%B1%D9%82%D9%88%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1477", "الشيخ عبدالرؤوف القرقوش", "التفسير والقرآن", "https://shiavoice.com/cat-1477"),
     "audioLectures": getArchivedAudio("sv-cat-1477", "الشيخ عبدالرؤوف القرقوش", "التفسير والقرآن")
   },
   {
@@ -9009,9 +9060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3439",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "22 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالزهرة الكعبي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A9%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالزهرة الكعبي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B2%D9%87%D8%B1%D8%A9%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3439", "الشيخ عبدالزهرة الكعبي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-3439"),
     "audioLectures": getArchivedAudio("sv-cat-3439", "الشيخ عبدالزهرة الكعبي (قده)", "التفسير والقرآن")
   },
   {
@@ -9034,9 +9085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10260",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "103 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالشهيد الستراوي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B4%D9%87%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالشهيد الستراوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B4%D9%87%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B3%D8%AA%D8%B1%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10260", "الشيخ عبدالشهيد الستراوي", "التفسير والقرآن", "https://shiavoice.com/cat-10260"),
     "audioLectures": getArchivedAudio("sv-cat-10260", "الشيخ عبدالشهيد الستراوي", "التفسير والقرآن")
   },
   {
@@ -9059,9 +9110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8514",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي آل عشيرة","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D8%B9%D8%B4%D9%8A%D8%B1%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي آل عشيرة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D8%B9%D8%B4%D9%8A%D8%B1%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8514", "الشيخ علي آل عشيرة", "الفقه والأصول", "https://shiavoice.com/cat-8514"),
     "audioLectures": getArchivedAudio("sv-cat-8514", "الشيخ علي آل عشيرة", "الفقه والأصول")
   },
   {
@@ -9084,9 +9135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8996",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالعزيز باقر","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A8%D8%A7%D9%82%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالعزيز باقر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2%20%D8%A8%D8%A7%D9%82%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8996", "الشيخ عبدالعزيز باقر", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8996"),
     "audioLectures": getArchivedAudio("sv-cat-8996", "الشيخ عبدالعزيز باقر", "المنبر الحسيني والسيرة")
   },
   {
@@ -9109,9 +9160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9680",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "18 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالعظيم البحراني","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالعظيم البحراني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D8%B8%D9%8A%D9%85%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9680", "الشيخ عبدالعظيم البحراني", "الأخلاق والسلوك", "https://shiavoice.com/cat-9680"),
     "audioLectures": getArchivedAudio("sv-cat-9680", "الشيخ عبدالعظيم البحراني", "الأخلاق والسلوك")
   },
   {
@@ -9134,9 +9185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4694",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي التالا","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D8%A7"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي التالا","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AA%D8%A7%D9%84%D8%A7"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4694", "الشيخ علي التالا", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4694"),
     "audioLectures": getArchivedAudio("sv-cat-4694", "الشيخ علي التالا", "المنبر الحسيني والسيرة")
   },
   {
@@ -9159,9 +9210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3650",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الجدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الجدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3650", "الشيخ علي الجدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3650"),
     "audioLectures": getArchivedAudio("sv-cat-3650", "الشيخ علي الجدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -9184,9 +9235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1988",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "89 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالعليم العطية","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D8%B7%D9%8A%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالعليم العطية","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D8%B7%D9%8A%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1988", "الشيخ عبدالعليم العطية", "التفسير والقرآن", "https://shiavoice.com/cat-1988"),
     "audioLectures": getArchivedAudio("sv-cat-1988", "الشيخ عبدالعليم العطية", "التفسير والقرآن")
   },
   {
@@ -9209,9 +9260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2212",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "126 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالكريم العقيلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالكريم العقيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2212", "الشيخ عبدالكريم العقيلي", "التفسير والقرآن", "https://shiavoice.com/cat-2212"),
     "audioLectures": getArchivedAudio("sv-cat-2212", "الشيخ عبدالكريم العقيلي", "التفسير والقرآن")
   },
   {
@@ -9234,9 +9285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-249",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالكريم الحائري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالكريم الحائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-249", "الشيخ عبدالكريم الحائري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-249"),
     "audioLectures": getArchivedAudio("sv-cat-249", "الشيخ عبدالكريم الحائري", "المنبر الحسيني والسيرة")
   },
   {
@@ -9259,9 +9310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10693",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "48 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "13 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبداللطيف الشبيب (قده)","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D8%B7%D9%8A%D9%81%20%D8%A7%D9%84%D8%B4%D8%A8%D9%8A%D8%A8%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبداللطيف الشبيب (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D8%B7%D9%8A%D9%81%20%D8%A7%D9%84%D8%B4%D8%A8%D9%8A%D8%A8%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10693", "الشيخ عبداللطيف الشبيب (قده)", "الفقه والأصول", "https://shiavoice.com/cat-10693"),
     "audioLectures": getArchivedAudio("sv-cat-10693", "الشيخ عبداللطيف الشبيب (قده)", "الفقه والأصول")
   },
   {
@@ -9284,9 +9335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1981",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله الجزيري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله الجزيري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1981", "الشيخ عبدالله الجزيري", "العقائد والفكر", "https://shiavoice.com/cat-1981"),
     "audioLectures": getArchivedAudio("sv-cat-1981", "الشيخ عبدالله الجزيري", "العقائد والفكر")
   },
   {
@@ -9309,9 +9360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7378",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله آل سنبل","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A2%D9%84%20%D8%B3%D9%86%D8%A8%D9%84"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله آل سنبل","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A2%D9%84%20%D8%B3%D9%86%D8%A8%D9%84"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7378", "الشيخ عبدالله آل سنبل", "التفسير والقرآن", "https://shiavoice.com/cat-7378"),
     "audioLectures": getArchivedAudio("sv-cat-7378", "الشيخ عبدالله آل سنبل", "التفسير والقرآن")
   },
   {
@@ -9334,9 +9385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3586",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "107 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله الدجيلي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AF%D8%AC%D9%8A%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله الدجيلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AF%D8%AC%D9%8A%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3586", "الشيخ عبدالله الدجيلي", "العقائد والفكر", "https://shiavoice.com/cat-3586"),
     "audioLectures": getArchivedAudio("sv-cat-3586", "الشيخ عبدالله الدجيلي", "العقائد والفكر")
   },
   {
@@ -9359,9 +9410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4224",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "60 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله الدقاق","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AF%D9%82%D8%A7%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله الدقاق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AF%D9%82%D8%A7%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4224", "الشيخ عبدالله الدقاق", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4224"),
     "audioLectures": getArchivedAudio("sv-cat-4224", "الشيخ عبدالله الدقاق", "المنبر الحسيني والسيرة")
   },
   {
@@ -9384,9 +9435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10152",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "53 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله الكعبي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله الكعبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10152", "الشيخ عبدالله الكعبي", "الفقه والأصول", "https://shiavoice.com/cat-10152"),
     "audioLectures": getArchivedAudio("sv-cat-10152", "الشيخ عبدالله الكعبي", "الفقه والأصول")
   },
   {
@@ -9409,9 +9460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6857",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "253 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله اليوسف","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله اليوسف","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6857", "الشيخ عبدالله اليوسف", "التفسير والقرآن", "https://shiavoice.com/cat-6857"),
     "audioLectures": getArchivedAudio("sv-cat-6857", "الشيخ عبدالله اليوسف", "التفسير والقرآن")
   },
   {
@@ -9434,9 +9485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4349",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "47 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله الطاهر النمر","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B7%D8%A7%D9%87%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله الطاهر النمر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B7%D8%A7%D9%87%D8%B1%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4349", "الشيخ عبدالله الطاهر النمر", "العقائد والفكر", "https://shiavoice.com/cat-4349"),
     "audioLectures": getArchivedAudio("sv-cat-4349", "الشيخ عبدالله الطاهر النمر", "العقائد والفكر")
   },
   {
@@ -9459,9 +9510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6253",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "31 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله حسن الديهي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AF%D9%8A%D9%87%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله حسن الديهي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%AF%D9%8A%D9%87%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6253", "الشيخ عبدالله حسن الديهي", "التفسير والقرآن", "https://shiavoice.com/cat-6253"),
     "audioLectures": getArchivedAudio("sv-cat-6253", "الشيخ عبدالله حسن الديهي", "التفسير والقرآن")
   },
   {
@@ -9484,9 +9535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10094",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله عبدالله السمين","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B3%D9%85%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله عبدالله السمين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B3%D9%85%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10094", "الشيخ عبدالله عبدالله السمين", "التفسير والقرآن", "https://shiavoice.com/cat-10094"),
     "audioLectures": getArchivedAudio("sv-cat-10094", "الشيخ عبدالله عبدالله السمين", "التفسير والقرآن")
   },
   {
@@ -9509,9 +9560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12765",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله صفر","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B5%D9%81%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله صفر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B5%D9%81%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12765", "الشيخ عبدالله صفر", "العقائد والفكر", "https://shiavoice.com/cat-12765"),
     "audioLectures": getArchivedAudio("sv-cat-12765", "الشيخ عبدالله صفر", "العقائد والفكر")
   },
   {
@@ -9534,9 +9585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8265",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي العلقم","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%82%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي العلقم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%84%D9%82%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8265", "الشيخ علي العلقم", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8265"),
     "audioLectures": getArchivedAudio("sv-cat-8265", "الشيخ علي العلقم", "المنبر الحسيني والسيرة")
   },
   {
@@ -9559,9 +9610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5616",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "134 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالله دشتي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%AF%D8%B4%D8%AA%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالله دشتي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%AF%D8%B4%D8%AA%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5616", "الشيخ عبدالله دشتي", "التفسير والقرآن", "https://shiavoice.com/cat-5616"),
     "audioLectures": getArchivedAudio("sv-cat-5616", "الشيخ عبدالله دشتي", "التفسير والقرآن")
   },
   {
@@ -9584,9 +9635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8452",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "60 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالمحسن النمر","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالمحسن النمر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8452", "الشيخ عبدالمحسن النمر", "التفسير والقرآن", "https://shiavoice.com/cat-8452"),
     "audioLectures": getArchivedAudio("sv-cat-8452", "الشيخ عبدالمحسن النمر", "التفسير والقرآن")
   },
   {
@@ -9609,9 +9660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8878",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "24 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالمجيد الصيمري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B5%D9%8A%D9%85%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالمجيد الصيمري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B5%D9%8A%D9%85%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8878", "الشيخ عبدالمجيد الصيمري", "التفسير والقرآن", "https://shiavoice.com/cat-8878"),
     "audioLectures": getArchivedAudio("sv-cat-8878", "الشيخ عبدالمجيد الصيمري", "التفسير والقرآن")
   },
   {
@@ -9634,9 +9685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7518",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "60 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالهادي الفضلي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%81%D8%B6%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالهادي الفضلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%81%D8%B6%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7518", "الشيخ عبدالهادي الفضلي", "العقائد والفكر", "https://shiavoice.com/cat-7518"),
     "audioLectures": getArchivedAudio("sv-cat-7518", "الشيخ عبدالهادي الفضلي", "العقائد والفكر")
   },
   {
@@ -9684,9 +9735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3227",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عبدالودود ابوزيد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%88%D8%AF%D9%88%D8%AF%20%D8%A7%D8%A8%D9%88%D8%B2%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ عبدالودود ابوزيد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%88%D8%AF%D9%88%D8%AF%20%D8%A7%D8%A8%D9%88%D8%B2%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3227", "الشيخ عبدالودود ابوزيد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-3227"),
     "audioLectures": getArchivedAudio("sv-cat-3227", "الشيخ عبدالودود ابوزيد", "المنبر الحسيني والسيرة")
   },
   {
@@ -9709,9 +9760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10030",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عقيل العبادي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%82%D9%8A%D9%84%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ عقيل العبادي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%82%D9%8A%D9%84%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10030", "الشيخ عقيل العبادي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10030"),
     "audioLectures": getArchivedAudio("sv-cat-10030", "الشيخ عقيل العبادي", "المنبر الحسيني والسيرة")
   },
   {
@@ -9734,9 +9785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8595",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "52 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عقيل الشبعان","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%82%D9%8A%D9%84%20%D8%A7%D9%84%D8%B4%D8%A8%D8%B9%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ عقيل الشبعان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%82%D9%8A%D9%84%20%D8%A7%D9%84%D8%B4%D8%A8%D8%B9%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8595", "الشيخ عقيل الشبعان", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8595"),
     "audioLectures": getArchivedAudio("sv-cat-8595", "الشيخ عقيل الشبعان", "المنبر الحسيني والسيرة")
   },
   {
@@ -9759,9 +9810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8054",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي آل زايد","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D8%B2%D8%A7%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي آل زايد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D8%B2%D8%A7%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8054", "الشيخ علي آل زايد", "العقائد والفكر", "https://shiavoice.com/cat-8054"),
     "audioLectures": getArchivedAudio("sv-cat-8054", "الشيخ علي آل زايد", "العقائد والفكر")
   },
   {
@@ -9784,9 +9835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8495",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي مبارك النعيمي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D9%85%D8%A8%D8%A7%D8%B1%D9%83%20%D8%A7%D9%84%D9%86%D8%B9%D9%8A%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي مبارك النعيمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D9%85%D8%A8%D8%A7%D8%B1%D9%83%20%D8%A7%D9%84%D9%86%D8%B9%D9%8A%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8495", "الشيخ علي مبارك النعيمي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8495"),
     "audioLectures": getArchivedAudio("sv-cat-8495", "الشيخ علي مبارك النعيمي", "المنبر الحسيني والسيرة")
   },
   {
@@ -9809,9 +9860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3682",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ عيسى االحباره","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%8A%D8%B3%D9%89%20%D8%A7%D8%A7%D9%84%D8%AD%D8%A8%D8%A7%D8%B1%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ عيسى االحباره","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%8A%D8%B3%D9%89%20%D8%A7%D8%A7%D9%84%D8%AD%D8%A8%D8%A7%D8%B1%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3682", "الشيخ عيسى االحباره", "الفقه والأصول", "https://shiavoice.com/cat-3682"),
     "audioLectures": getArchivedAudio("sv-cat-3682", "الشيخ عيسى االحباره", "الفقه والأصول")
   },
   {
@@ -9834,9 +9885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2196",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "95 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي آل محسن","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D9%85%D8%AD%D8%B3%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي آل محسن","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D9%85%D8%AD%D8%B3%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2196", "الشيخ علي آل محسن", "التفسير والقرآن", "https://shiavoice.com/cat-2196"),
     "audioLectures": getArchivedAudio("sv-cat-2196", "الشيخ علي آل محسن", "التفسير والقرآن")
   },
   {
@@ -9859,9 +9910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7141",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي آل محمد القطيفي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي آل محمد القطيفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A2%D9%84%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7141", "الشيخ علي آل محمد القطيفي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7141"),
     "audioLectures": getArchivedAudio("sv-cat-7141", "الشيخ علي آل محمد القطيفي", "المنبر الحسيني والسيرة")
   },
   {
@@ -9884,9 +9935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6423",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "152 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي البيابي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي البيابي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6423", "الشيخ علي البيابي", "التفسير والقرآن", "https://shiavoice.com/cat-6423"),
     "audioLectures": getArchivedAudio("sv-cat-6423", "الشيخ علي البيابي", "التفسير والقرآن")
   },
   {
@@ -9909,9 +9960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5126",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "87 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الجزيري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الجزيري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5126", "الشيخ علي الجزيري", "التفسير والقرآن", "https://shiavoice.com/cat-5126"),
     "audioLectures": getArchivedAudio("sv-cat-5126", "الشيخ علي الجزيري", "التفسير والقرآن")
   },
   {
@@ -9934,9 +9985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4820",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الحجي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الحجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4820", "الشيخ علي الحجي", "التفسير والقرآن", "https://shiavoice.com/cat-4820"),
     "audioLectures": getArchivedAudio("sv-cat-4820", "الشيخ علي الحجي", "التفسير والقرآن")
   },
   {
@@ -9959,9 +10010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8886",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الخشاوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B4%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الخشاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AE%D8%B4%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8886", "الشيخ علي الخشاوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8886"),
     "audioLectures": getArchivedAudio("sv-cat-8886", "الشيخ علي الخشاوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -9984,9 +10035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1946",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "348 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الدهنين","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AF%D9%87%D9%86%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الدهنين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AF%D9%87%D9%86%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1946", "الشيخ علي الدهنين", "التفسير والقرآن", "https://shiavoice.com/cat-1946"),
     "audioLectures": getArchivedAudio("sv-cat-1946", "الشيخ علي الدهنين", "التفسير والقرآن")
   },
   {
@@ -10009,9 +10060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5807",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الزواد","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الزواد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B2%D9%88%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5807", "الشيخ علي الزواد", "الفقه والأصول", "https://shiavoice.com/cat-5807"),
     "audioLectures": getArchivedAudio("sv-cat-5807", "الشيخ علي الزواد", "الفقه والأصول")
   },
   {
@@ -10034,9 +10085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6566",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الساعدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الساعدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6566", "الشيخ علي الساعدي", "التفسير والقرآن", "https://shiavoice.com/cat-6566"),
     "audioLectures": getArchivedAudio("sv-cat-6566", "الشيخ علي الساعدي", "التفسير والقرآن")
   },
   {
@@ -10059,9 +10110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12750",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "46 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الزيرجاوي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B2%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الزيرجاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B2%D9%8A%D8%B1%D8%AC%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12750", "الشيخ علي الزيرجاوي", "التفسير والقرآن", "https://shiavoice.com/cat-12750"),
     "audioLectures": getArchivedAudio("sv-cat-12750", "الشيخ علي الزيرجاوي", "التفسير والقرآن")
   },
   {
@@ -10084,9 +10135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11649",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "25 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الساعي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الساعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11649", "الشيخ علي الساعي", "التفسير والقرآن", "https://shiavoice.com/cat-11649"),
     "audioLectures": getArchivedAudio("sv-cat-11649", "الشيخ علي الساعي", "التفسير والقرآن")
   },
   {
@@ -10109,9 +10160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5980",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "27 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي السماوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي السماوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5980", "الشيخ علي السماوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5980"),
     "audioLectures": getArchivedAudio("sv-cat-5980", "الشيخ علي السماوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -10134,9 +10185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4443",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الشكري","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D9%83%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الشكري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D9%83%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4443", "الشيخ علي الشكري", "الأخلاق والسلوك", "https://shiavoice.com/cat-4443"),
     "audioLectures": getArchivedAudio("sv-cat-4443", "الشيخ علي الشكري", "الأخلاق والسلوك")
   },
   {
@@ -10159,9 +10210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4399",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "78 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الشجاعي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D8%AC%D8%A7%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الشجاعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B4%D8%AC%D8%A7%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4399", "الشيخ علي الشجاعي", "التفسير والقرآن", "https://shiavoice.com/cat-4399"),
     "audioLectures": getArchivedAudio("sv-cat-4399", "الشيخ علي الشجاعي", "التفسير والقرآن")
   },
   {
@@ -10209,9 +10260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6136",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "41 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي العميري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%85%D9%8A%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي العميري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%85%D9%8A%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6136", "الشيخ علي العميري", "العقائد والفكر", "https://shiavoice.com/cat-6136"),
     "audioLectures": getArchivedAudio("sv-cat-6136", "الشيخ علي العميري", "العقائد والفكر")
   },
   {
@@ -10234,9 +10285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1978",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "44 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي العبود","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي العبود","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A8%D9%88%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1978", "الشيخ علي العبود", "التفسير والقرآن", "https://shiavoice.com/cat-1978"),
     "audioLectures": getArchivedAudio("sv-cat-1978", "الشيخ علي العبود", "التفسير والقرآن")
   },
   {
@@ -10259,9 +10310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3631",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "60 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الغروي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B1%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الغروي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%BA%D8%B1%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3631", "الشيخ علي الغروي", "التفسير والقرآن", "https://shiavoice.com/cat-3631"),
     "audioLectures": getArchivedAudio("sv-cat-3631", "الشيخ علي الغروي", "التفسير والقرآن")
   },
   {
@@ -10284,9 +10335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6403",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي العيسى","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%8A%D8%B3%D9%89"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي العيسى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B9%D9%8A%D8%B3%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6403", "الشيخ علي العيسى", "التفسير والقرآن", "https://shiavoice.com/cat-6403"),
     "audioLectures": getArchivedAudio("sv-cat-6403", "الشيخ علي العيسى", "التفسير والقرآن")
   },
   {
@@ -10309,9 +10360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6359",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "24 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "3 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الفتلاوي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%81%D8%AA%D9%84%D8%A7%D9%88%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الفتلاوي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%81%D8%AA%D9%84%D8%A7%D9%88%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6359", "الشيخ علي الفتلاوي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6359"),
     "audioLectures": getArchivedAudio("sv-cat-6359", "الشيخ علي الفتلاوي", "المنبر الحسيني والسيرة")
   },
   {
@@ -10334,9 +10385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-304",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "337 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي الكوراني العاملي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%83%D9%88%D8%B1%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي الكوراني العاملي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%83%D9%88%D8%B1%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-304", "الشيخ علي الكوراني العاملي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-304"),
     "audioLectures": getArchivedAudio("sv-cat-304", "الشيخ علي الكوراني العاملي (قده)", "التفسير والقرآن")
   },
   {
@@ -10359,9 +10410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9129",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "292 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي المياحي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D8%AD%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي المياحي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D8%AD%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9129", "الشيخ علي المياحي", "التفسير والقرآن", "https://shiavoice.com/cat-9129"),
     "audioLectures": getArchivedAudio("sv-cat-9129", "الشيخ علي المياحي", "التفسير والقرآن")
   },
   {
@@ -10384,9 +10435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2184",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "19 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد أشكناني","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D8%B4%D9%83%D9%86%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد أشكناني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D8%B4%D9%83%D9%86%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2184", "الشيخ محمد أشكناني", "الفقه والأصول", "https://shiavoice.com/cat-2184"),
     "audioLectures": getArchivedAudio("sv-cat-2184", "الشيخ محمد أشكناني", "الفقه والأصول")
   },
   {
@@ -10409,9 +10460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7794",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "7 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي النزغة","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%86%D8%B2%D8%BA%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي النزغة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D9%86%D8%B2%D8%BA%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7794", "الشيخ علي النزغة", "الفقه والأصول", "https://shiavoice.com/cat-7794"),
     "audioLectures": getArchivedAudio("sv-cat-7794", "الشيخ علي النزغة", "الفقه والأصول")
   },
   {
@@ -10434,9 +10485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9868",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي بوشهري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A8%D9%88%D8%B4%D9%87%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي بوشهري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%A8%D9%88%D8%B4%D9%87%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9868", "الشيخ علي بوشهري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9868"),
     "audioLectures": getArchivedAudio("sv-cat-9868", "الشيخ علي بوشهري", "المنبر الحسيني والسيرة")
   },
   {
@@ -10459,9 +10510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6422",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الجعفري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AC%D8%B9%D9%81%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الجعفري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AC%D8%B9%D9%81%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6422", "الشيخ محمد الجعفري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6422"),
     "audioLectures": getArchivedAudio("sv-cat-6422", "الشيخ محمد الجعفري", "المنبر الحسيني والسيرة")
   },
   {
@@ -10484,9 +10535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6970",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي مبارك السيهاتي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D9%85%D8%A8%D8%A7%D8%B1%D9%83%20%D8%A7%D9%84%D8%B3%D9%8A%D9%87%D8%A7%D8%AA%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي مبارك السيهاتي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D9%85%D8%A8%D8%A7%D8%B1%D9%83%20%D8%A7%D9%84%D8%B3%D9%8A%D9%87%D8%A7%D8%AA%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6970", "الشيخ علي مبارك السيهاتي", "الأخلاق والسلوك", "https://shiavoice.com/cat-6970"),
     "audioLectures": getArchivedAudio("sv-cat-6970", "الشيخ علي مبارك السيهاتي", "الأخلاق والسلوك")
   },
   {
@@ -10509,9 +10560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4514",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "87 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ غازي الشبيب","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%BA%D8%A7%D8%B2%D9%8A%20%D8%A7%D9%84%D8%B4%D8%A8%D9%8A%D8%A8"},{"title":"كتب ودراسات منسوبة إلى الشيخ غازي الشبيب","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%BA%D8%A7%D8%B2%D9%8A%20%D8%A7%D9%84%D8%B4%D8%A8%D9%8A%D8%A8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4514", "الشيخ غازي الشبيب", "الفقه والأصول", "https://shiavoice.com/cat-4514"),
     "audioLectures": getArchivedAudio("sv-cat-4514", "الشيخ غازي الشبيب", "الفقه والأصول")
   },
   {
@@ -10534,9 +10585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10583",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ علي حسن غلوم","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%AD%D8%B3%D9%86%20%D8%BA%D9%84%D9%88%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ علي حسن غلوم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D9%84%D9%8A%20%D8%AD%D8%B3%D9%86%20%D8%BA%D9%84%D9%88%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10583", "الشيخ علي حسن غلوم", "الفقه والأصول", "https://shiavoice.com/cat-10583"),
     "audioLectures": getArchivedAudio("sv-cat-10583", "الشيخ علي حسن غلوم", "الفقه والأصول")
   },
   {
@@ -10559,9 +10610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4911",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الراشد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A7%D8%B4%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الراشد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A7%D8%B4%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4911", "الشيخ محمد الراشد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-4911"),
     "audioLectures": getArchivedAudio("sv-cat-4911", "الشيخ محمد الراشد", "المنبر الحسيني والسيرة")
   },
   {
@@ -10584,9 +10635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7692",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فاضل الربيعي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فاضل الربيعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7692", "الشيخ فاضل الربيعي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7692"),
     "audioLectures": getArchivedAudio("sv-cat-7692", "الشيخ فاضل الربيعي", "المنبر الحسيني والسيرة")
   },
   {
@@ -10609,9 +10660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7722",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "19 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فاضل الحيدري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%AD%D9%8A%D8%AF%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فاضل الحيدري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%AD%D9%8A%D8%AF%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7722", "الشيخ فاضل الحيدري", "التفسير والقرآن", "https://shiavoice.com/cat-7722"),
     "audioLectures": getArchivedAudio("sv-cat-7722", "الشيخ فاضل الحيدري", "التفسير والقرآن")
   },
   {
@@ -10634,9 +10685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11001",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "62 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فاضل الصفار","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ فاضل الصفار","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%A7%D8%B6%D9%84%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11001", "الشيخ فاضل الصفار", "الفقه والأصول", "https://shiavoice.com/cat-11001"),
     "audioLectures": getArchivedAudio("sv-cat-11001", "الشيخ فاضل الصفار", "الفقه والأصول")
   },
   {
@@ -10659,9 +10710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6371",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فرحان الساعدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%B1%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فرحان الساعدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%B1%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6371", "الشيخ فرحان الساعدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6371"),
     "audioLectures": getArchivedAudio("sv-cat-6371", "الشيخ فرحان الساعدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -10684,9 +10735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10111",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد العلي الحلبي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D9%84%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد العلي الحلبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%AD%D9%84%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10111", "الشيخ محمد العلي الحلبي", "التفسير والقرآن", "https://shiavoice.com/cat-10111"),
     "audioLectures": getArchivedAudio("sv-cat-10111", "الشيخ محمد العلي الحلبي", "التفسير والقرآن")
   },
   {
@@ -10709,9 +10760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11675",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "72 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فضيل الجزائري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%B6%D9%8A%D9%84%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فضيل الجزائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D8%B6%D9%8A%D9%84%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11675", "الشيخ فضيل الجزائري", "العقائد والفكر", "https://shiavoice.com/cat-11675"),
     "audioLectures": getArchivedAudio("sv-cat-11675", "الشيخ فضيل الجزائري", "العقائد والفكر")
   },
   {
@@ -10734,9 +10785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5561",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "210 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فيصل العوامي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D9%8A%D8%B5%D9%84%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فيصل العوامي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D9%8A%D8%B5%D9%84%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5561", "الشيخ فيصل العوامي", "التفسير والقرآن", "https://shiavoice.com/cat-5561"),
     "audioLectures": getArchivedAudio("sv-cat-5561", "الشيخ فيصل العوامي", "التفسير والقرآن")
   },
   {
@@ -10759,9 +10810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3408",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "86 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ قاسم بيضون العاملي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A8%D9%8A%D8%B6%D9%88%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ قاسم بيضون العاملي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A8%D9%8A%D8%B6%D9%88%D9%86%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3408", "الشيخ قاسم بيضون العاملي", "التفسير والقرآن", "https://shiavoice.com/cat-3408"),
     "audioLectures": getArchivedAudio("sv-cat-3408", "الشيخ قاسم بيضون العاملي", "التفسير والقرآن")
   },
   {
@@ -10784,9 +10835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7678",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "211 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ قاسم آل قاسم","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A2%D9%84%20%D9%82%D8%A7%D8%B3%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ قاسم آل قاسم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D8%A7%D8%B3%D9%85%20%D8%A2%D9%84%20%D9%82%D8%A7%D8%B3%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7678", "الشيخ قاسم آل قاسم", "الفقه والأصول", "https://shiavoice.com/cat-7678"),
     "audioLectures": getArchivedAudio("sv-cat-7678", "الشيخ قاسم آل قاسم", "الفقه والأصول")
   },
   {
@@ -10809,9 +10860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7146",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "92 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ فيصل الكاظمي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D9%8A%D8%B5%D9%84%20%D8%A7%D9%84%D9%83%D8%A7%D8%B8%D9%85%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ فيصل الكاظمي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%81%D9%8A%D8%B5%D9%84%20%D8%A7%D9%84%D9%83%D8%A7%D8%B8%D9%85%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7146", "الشيخ فيصل الكاظمي", "التفسير والقرآن", "https://shiavoice.com/cat-7146"),
     "audioLectures": getArchivedAudio("sv-cat-7146", "الشيخ فيصل الكاظمي", "التفسير والقرآن")
   },
   {
@@ -10834,9 +10885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9560",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "43 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ قيس العطار","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D9%8A%D8%B3%20%D8%A7%D9%84%D8%B9%D8%B7%D8%A7%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ قيس العطار","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%82%D9%8A%D8%B3%20%D8%A7%D9%84%D8%B9%D8%B7%D8%A7%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9560", "الشيخ قيس العطار", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9560"),
     "audioLectures": getArchivedAudio("sv-cat-9560", "الشيخ قيس العطار", "المنبر الحسيني والسيرة")
   },
   {
@@ -10859,9 +10910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10662",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ كاظم البهادلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%A8%D9%87%D8%A7%D8%AF%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ كاظم البهادلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%A8%D9%87%D8%A7%D8%AF%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10662", "الشيخ كاظم البهادلي", "التفسير والقرآن", "https://shiavoice.com/cat-10662"),
     "audioLectures": getArchivedAudio("sv-cat-10662", "الشيخ كاظم البهادلي", "التفسير والقرآن")
   },
   {
@@ -10884,9 +10935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5657",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ كاظم الجزايرى","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D9%8A%D8%B1%D9%89"},{"title":"كتب ودراسات منسوبة إلى الشيخ كاظم الجزايرى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D9%8A%D8%B1%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5657", "الشيخ كاظم الجزايرى", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5657"),
     "audioLectures": getArchivedAudio("sv-cat-5657", "الشيخ كاظم الجزايرى", "المنبر الحسيني والسيرة")
   },
   {
@@ -10909,9 +10960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7738",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ كرار الساعدي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%B1%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ كرار الساعدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D8%B1%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B3%D8%A7%D8%B9%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7738", "الشيخ كرار الساعدي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7738"),
     "audioLectures": getArchivedAudio("sv-cat-7738", "الشيخ كرار الساعدي", "المنبر الحسيني والسيرة")
   },
   {
@@ -10934,9 +10985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9161",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مجتبى النمر","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AC%D8%AA%D8%A8%D9%89%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ مجتبى النمر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AC%D8%AA%D8%A8%D9%89%20%D8%A7%D9%84%D9%86%D9%85%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9161", "الشيخ مجتبى النمر", "الفقه والأصول", "https://shiavoice.com/cat-9161"),
     "audioLectures": getArchivedAudio("sv-cat-9161", "الشيخ مجتبى النمر", "الفقه والأصول")
   },
   {
@@ -10959,9 +11010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10002",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "14 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مالك الميلاد","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%A7%D9%84%D9%83%20%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ مالك الميلاد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%A7%D9%84%D9%83%20%D8%A7%D9%84%D9%85%D9%8A%D9%84%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10002", "الشيخ مالك الميلاد", "الفقه والأصول", "https://shiavoice.com/cat-10002"),
     "audioLectures": getArchivedAudio("sv-cat-10002", "الشيخ مالك الميلاد", "الفقه والأصول")
   },
   {
@@ -10984,9 +11035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2147",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد حسين الانصاري","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A7%D9%86%D8%B5%D8%A7%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد حسين الانصاري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A7%D9%86%D8%B5%D8%A7%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2147", "الشيخ محمد حسين الانصاري", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-2147"),
     "audioLectures": getArchivedAudio("sv-cat-2147", "الشيخ محمد حسين الانصاري", "المنبر الحسيني والسيرة")
   },
   {
@@ -11009,9 +11060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7408",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد حسين الصغير","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%BA%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد حسين الصغير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%B5%D8%BA%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7408", "الشيخ محمد حسين الصغير", "العقائد والفكر", "https://shiavoice.com/cat-7408"),
     "audioLectures": getArchivedAudio("sv-cat-7408", "الشيخ محمد حسين الصغير", "العقائد والفكر")
   },
   {
@@ -11034,9 +11085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2651",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "17 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ كمال معاش","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D9%85%D8%A7%D9%84%20%D9%85%D8%B9%D8%A7%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ كمال معاش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%83%D9%85%D8%A7%D9%84%20%D9%85%D8%B9%D8%A7%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2651", "الشيخ كمال معاش", "الفقه والأصول", "https://shiavoice.com/cat-2651"),
     "audioLectures": getArchivedAudio("sv-cat-2651", "الشيخ كمال معاش", "الفقه والأصول")
   },
   {
@@ -11059,9 +11110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8612",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "15 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد حمزة","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D9%85%D8%B2%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد حمزة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D9%85%D8%B2%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8612", "الشيخ محمد حمزة", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8612"),
     "audioLectures": getArchivedAudio("sv-cat-8612", "الشيخ محمد حمزة", "المنبر الحسيني والسيرة")
   },
   {
@@ -11084,9 +11135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7395",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محسن الأراكي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A3%D8%B1%D8%A7%D9%83%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محسن الأراكي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%A3%D8%B1%D8%A7%D9%83%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7395", "الشيخ محسن الأراكي", "التفسير والقرآن", "https://shiavoice.com/cat-7395"),
     "audioLectures": getArchivedAudio("sv-cat-7395", "الشيخ محسن الأراكي", "التفسير والقرآن")
   },
   {
@@ -11109,9 +11160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7908",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "42 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محسن المعلم","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ محسن المعلم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7908", "الشيخ محسن المعلم", "الفقه والأصول", "https://shiavoice.com/cat-7908"),
     "audioLectures": getArchivedAudio("sv-cat-7908", "الشيخ محسن المعلم", "الفقه والأصول")
   },
   {
@@ -11134,9 +11185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12474",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "120 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد آتش","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D8%AA%D8%B4"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد آتش","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D8%AA%D8%B4"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12474", "الشيخ محمد آتش", "التفسير والقرآن", "https://shiavoice.com/cat-12474"),
     "audioLectures": getArchivedAudio("sv-cat-12474", "الشيخ محمد آتش", "التفسير والقرآن")
   },
   {
@@ -11159,9 +11210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2120",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "6 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "10 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد رضا الجعفري","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%AC%D8%B9%D9%81%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد رضا الجعفري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%AC%D8%B9%D9%81%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2120", "الشيخ محمد رضا الجعفري", "التفسير والقرآن", "https://shiavoice.com/cat-2120"),
     "audioLectures": getArchivedAudio("sv-cat-2120", "الشيخ محمد رضا الجعفري", "التفسير والقرآن")
   },
   {
@@ -11184,9 +11235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9863",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد آل عمير","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D9%84%20%D8%B9%D9%85%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد آل عمير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D9%84%20%D8%B9%D9%85%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9863", "الشيخ محمد آل عمير", "التفسير والقرآن", "https://shiavoice.com/cat-9863"),
     "audioLectures": getArchivedAudio("sv-cat-9863", "الشيخ محمد آل عمير", "التفسير والقرآن")
   },
   {
@@ -11209,9 +11260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3855",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "18 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "21 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد السليم","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B3%D9%84%D9%8A%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد السليم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B3%D9%84%D9%8A%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3855", "الشيخ محمد السليم", "الأخلاق والسلوك", "https://shiavoice.com/cat-3855"),
     "audioLectures": getArchivedAudio("sv-cat-3855", "الشيخ محمد السليم", "الأخلاق والسلوك")
   },
   {
@@ -11234,9 +11285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10387",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "39 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الاسدي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الاسدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10387", "الشيخ محمد الاسدي", "الفقه والأصول", "https://shiavoice.com/cat-10387"),
     "audioLectures": getArchivedAudio("sv-cat-10387", "الشيخ محمد الاسدي", "الفقه والأصول")
   },
   {
@@ -11259,9 +11310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11562",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "173 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الحسون","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%88%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الحسون","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%88%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11562", "الشيخ محمد الحسون", "التفسير والقرآن", "https://shiavoice.com/cat-11562"),
     "audioLectures": getArchivedAudio("sv-cat-11562", "الشيخ محمد الحسون", "التفسير والقرآن")
   },
   {
@@ -11284,9 +11335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4786",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد كاظم الجشي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AC%D8%B4%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد كاظم الجشي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AC%D8%B4%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4786", "الشيخ محمد كاظم الجشي", "التفسير والقرآن", "https://shiavoice.com/cat-4786"),
     "audioLectures": getArchivedAudio("sv-cat-4786", "الشيخ محمد كاظم الجشي", "التفسير والقرآن")
   },
   {
@@ -11309,9 +11360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11531",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "5 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الصفار القطيفي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%D8%B1%20%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الصفار القطيفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D9%81%D8%A7%D8%B1%20%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11531", "الشيخ محمد الصفار القطيفي", "التفسير والقرآن", "https://shiavoice.com/cat-11531"),
     "audioLectures": getArchivedAudio("sv-cat-11531", "الشيخ محمد الصفار القطيفي", "التفسير والقرآن")
   },
   {
@@ -11334,9 +11385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6824",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الربيعي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الربيعي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B1%D8%A8%D9%8A%D8%B9%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6824", "الشيخ محمد الربيعي", "الفقه والأصول", "https://shiavoice.com/cat-6824"),
     "audioLectures": getArchivedAudio("sv-cat-6824", "الشيخ محمد الربيعي", "الفقه والأصول")
   },
   {
@@ -11359,9 +11410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1772",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "383 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد السند","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد السند","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B3%D9%86%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1772", "الشيخ محمد السند", "التفسير والقرآن", "https://shiavoice.com/cat-1772"),
     "audioLectures": getArchivedAudio("sv-cat-1772", "الشيخ محمد السند", "التفسير والقرآن")
   },
   {
@@ -11384,9 +11435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4970",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "272 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد العباد","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد العباد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4970", "الشيخ محمد العباد", "التفسير والقرآن", "https://shiavoice.com/cat-4970"),
     "audioLectures": getArchivedAudio("sv-cat-4970", "الشيخ محمد العباد", "التفسير والقرآن")
   },
   {
@@ -11409,9 +11460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12880",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "96 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد الصالح","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد الصالح","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%AD"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12880", "الشيخ محمد الصالح", "الأخلاق والسلوك", "https://shiavoice.com/cat-12880"),
     "audioLectures": getArchivedAudio("sv-cat-12880", "الشيخ محمد الصالح", "الأخلاق والسلوك")
   },
   {
@@ -11434,9 +11485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3656",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "335 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد العبيدان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%A8%D9%8A%D8%AF%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد العبيدان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B9%D8%A8%D9%8A%D8%AF%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3656", "الشيخ محمد العبيدان", "التفسير والقرآن", "https://shiavoice.com/cat-3656"),
     "audioLectures": getArchivedAudio("sv-cat-3656", "الشيخ محمد العبيدان", "التفسير والقرآن")
   },
   {
@@ -11459,9 +11510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6255",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد المحفوظ","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D8%AD%D9%81%D9%88%D8%B8"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد المحفوظ","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D8%AD%D9%81%D9%88%D8%B8"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6255", "الشيخ محمد المحفوظ", "الفقه والأصول", "https://shiavoice.com/cat-6255"),
     "audioLectures": getArchivedAudio("sv-cat-6255", "الشيخ محمد المحفوظ", "الفقه والأصول")
   },
   {
@@ -11484,9 +11535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6815",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "17 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد المياميين","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%85%D9%8A%D9%8A%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد المياميين","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%85%D9%8A%D9%8A%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6815", "الشيخ محمد المياميين", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6815"),
     "audioLectures": getArchivedAudio("sv-cat-6815", "الشيخ محمد المياميين", "المنبر الحسيني والسيرة")
   },
   {
@@ -11509,9 +11560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7358",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "10 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "10 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد النويس","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%86%D9%88%D9%8A%D8%B3"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد النويس","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D9%86%D9%88%D9%8A%D8%B3"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7358", "الشيخ محمد النويس", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7358"),
     "audioLectures": getArchivedAudio("sv-cat-7358", "الشيخ محمد النويس", "المنبر الحسيني والسيرة")
   },
   {
@@ -11534,9 +11585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5230",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مسلم الداوري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B3%D9%84%D9%85%20%D8%A7%D9%84%D8%AF%D8%A7%D9%88%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مسلم الداوري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B3%D9%84%D9%85%20%D8%A7%D9%84%D8%AF%D8%A7%D9%88%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5230", "الشيخ مسلم الداوري", "العقائد والفكر", "https://shiavoice.com/cat-5230"),
     "audioLectures": getArchivedAudio("sv-cat-5230", "الشيخ مسلم الداوري", "العقائد والفكر")
   },
   {
@@ -11559,9 +11610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6744",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد جعفر السعيد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد جعفر السعيد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D8%B9%D9%81%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6744", "الشيخ محمد جعفر السعيد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6744"),
     "audioLectures": getArchivedAudio("sv-cat-6744", "الشيخ محمد جعفر السعيد", "المنبر الحسيني والسيرة")
   },
   {
@@ -11584,9 +11635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2129",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "4 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مصطفى الهرندي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%87%D8%B1%D9%86%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مصطفى الهرندي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%87%D8%B1%D9%86%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2129", "الشيخ مصطفى الهرندي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-2129"),
     "audioLectures": getArchivedAudio("sv-cat-2129", "الشيخ مصطفى الهرندي", "المنبر الحسيني والسيرة")
   },
   {
@@ -11609,9 +11660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-12259",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "38 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد جواد الدمستاني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%AF%D9%85%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد جواد الدمستاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%AF%D9%85%D8%B3%D8%AA%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-12259", "الشيخ محمد جواد الدمستاني", "التفسير والقرآن", "https://shiavoice.com/cat-12259"),
     "audioLectures": getArchivedAudio("sv-cat-12259", "الشيخ محمد جواد الدمستاني", "التفسير والقرآن")
   },
   {
@@ -11634,9 +11685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6123",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "173 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد جمعة","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%85%D8%B9%D8%A9"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد جمعة","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%85%D8%B9%D8%A9"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6123", "الشيخ محمد جمعة", "الفقه والأصول", "https://shiavoice.com/cat-6123"),
     "audioLectures": getArchivedAudio("sv-cat-6123", "الشيخ محمد جمعة", "الفقه والأصول")
   },
   {
@@ -11659,9 +11710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11691",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرة مرئية واحدة",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد جواد فاضل لنكراني","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%81%D8%A7%D8%B6%D9%84%20%D9%84%D9%86%D9%83%D8%B1%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد جواد فاضل لنكراني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D9%81%D8%A7%D8%B6%D9%84%20%D9%84%D9%86%D9%83%D8%B1%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11691", "الشيخ محمد جواد فاضل لنكراني", "التفسير والقرآن", "https://shiavoice.com/cat-11691"),
     "audioLectures": getArchivedAudio("sv-cat-11691", "الشيخ محمد جواد فاضل لنكراني", "التفسير والقرآن")
   },
   {
@@ -11684,9 +11735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2198",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "19 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد جواد المسعودي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D9%85%D8%B3%D8%B9%D9%88%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد جواد المسعودي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D9%85%D8%B3%D8%B9%D9%88%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2198", "الشيخ محمد جواد المسعودي", "الأخلاق والسلوك", "https://shiavoice.com/cat-2198"),
     "audioLectures": getArchivedAudio("sv-cat-2198", "الشيخ محمد جواد المسعودي", "الأخلاق والسلوك")
   },
   {
@@ -11709,9 +11760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6304",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "16 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد حبيب المقداد","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد حبيب المقداد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6304", "الشيخ محمد حبيب المقداد", "الفقه والأصول", "https://shiavoice.com/cat-6304"),
     "audioLectures": getArchivedAudio("sv-cat-6304", "الشيخ محمد حبيب المقداد", "الفقه والأصول")
   },
   {
@@ -11734,9 +11785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11667",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد حسين اليوسفي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد حسين اليوسفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11667", "الشيخ محمد حسين اليوسفي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-11667"),
     "audioLectures": getArchivedAudio("sv-cat-11667", "الشيخ محمد حسين اليوسفي", "المنبر الحسيني والسيرة")
   },
   {
@@ -11759,9 +11810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7981",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "13 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "17 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد رضا الباقري","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد رضا الباقري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B1%D8%B6%D8%A7%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7981", "الشيخ محمد رضا الباقري", "الفقه والأصول", "https://shiavoice.com/cat-7981"),
     "audioLectures": getArchivedAudio("sv-cat-7981", "الشيخ محمد رضا الباقري", "الفقه والأصول")
   },
   {
@@ -11784,9 +11835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9809",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "20 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مهدي المقداد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ مهدي المقداد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9809", "الشيخ مهدي المقداد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9809"),
     "audioLectures": getArchivedAudio("sv-cat-9809", "الشيخ مهدي المقداد", "المنبر الحسيني والسيرة")
   },
   {
@@ -11809,9 +11860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2667",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "6 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مهدي تاج الدين الكربلائي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%AA%D8%A7%D8%AC%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D9%84%D8%A7%D8%A6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مهدي تاج الدين الكربلائي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%AA%D8%A7%D8%AC%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D9%84%D8%A7%D8%A6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2667", "الشيخ مهدي تاج الدين الكربلائي", "الأخلاق والسلوك", "https://shiavoice.com/cat-2667"),
     "audioLectures": getArchivedAudio("sv-cat-2667", "الشيخ مهدي تاج الدين الكربلائي", "الأخلاق والسلوك")
   },
   {
@@ -11834,9 +11885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2158",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "محاضرتان مرئيتان",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد صادق أخوان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A3%D8%AE%D9%88%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد صادق أخوان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D8%AF%D9%82%20%D8%A3%D8%AE%D9%88%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2158", "الشيخ محمد صادق أخوان", "التفسير والقرآن", "https://shiavoice.com/cat-2158"),
     "audioLectures": getArchivedAudio("sv-cat-2158", "الشيخ محمد صادق أخوان", "التفسير والقرآن")
   },
   {
@@ -11859,9 +11910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8314",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "1 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ناجي العبادي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%AC%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ناجي العبادي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%AC%D9%8A%20%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8314", "الشيخ ناجي العبادي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8314"),
     "audioLectures": getArchivedAudio("sv-cat-8314", "الشيخ ناجي العبادي", "المنبر الحسيني والسيرة")
   },
   {
@@ -11884,9 +11935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-537",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "15 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ناصر الحائري","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%B5%D8%B1%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ناصر الحائري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%B5%D8%B1%20%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-537", "الشيخ ناصر الحائري", "العقائد والفكر", "https://shiavoice.com/cat-537"),
     "audioLectures": getArchivedAudio("sv-cat-537", "الشيخ ناصر الحائري", "العقائد والفكر")
   },
   {
@@ -11909,9 +11960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7030",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "8 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "23 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد علي البيابي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد علي البيابي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7030", "الشيخ محمد علي البيابي", "التفسير والقرآن", "https://shiavoice.com/cat-7030"),
     "audioLectures": getArchivedAudio("sv-cat-7030", "الشيخ محمد علي البيابي", "التفسير والقرآن")
   },
   {
@@ -11934,9 +11985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9276",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "11 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد علي الصادق","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B5%D8%A7%D8%AF%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد علي الصادق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%B5%D8%A7%D8%AF%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9276", "الشيخ محمد علي الصادق", "الفقه والأصول", "https://shiavoice.com/cat-9276"),
     "audioLectures": getArchivedAudio("sv-cat-9276", "الشيخ محمد علي الصادق", "الفقه والأصول")
   },
   {
@@ -11959,9 +12010,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7192",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "15 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد علي برو","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A8%D8%B1%D9%88"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد علي برو","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%84%D9%8A%20%D8%A8%D8%B1%D9%88"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7192", "الشيخ محمد علي برو", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7192"),
     "audioLectures": getArchivedAudio("sv-cat-7192", "الشيخ محمد علي برو", "المنبر الحسيني والسيرة")
   },
   {
@@ -11984,9 +12035,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3237",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "32 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد كاظم الخاقاني","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AE%D8%A7%D9%82%D8%A7%D9%86%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد كاظم الخاقاني","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D8%A7%D8%B8%D9%85%20%D8%A7%D9%84%D8%AE%D8%A7%D9%82%D8%A7%D9%86%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3237", "الشيخ محمد كاظم الخاقاني", "العقائد والفكر", "https://shiavoice.com/cat-3237"),
     "audioLectures": getArchivedAudio("sv-cat-3237", "الشيخ محمد كاظم الخاقاني", "العقائد والفكر")
   },
   {
@@ -12009,9 +12060,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2108",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "177 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد مهدي الاصفي (قده)","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B5%D9%81%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد مهدي الاصفي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B5%D9%81%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2108", "الشيخ محمد مهدي الاصفي (قده)", "التفسير والقرآن", "https://shiavoice.com/cat-2108"),
     "audioLectures": getArchivedAudio("sv-cat-2108", "الشيخ محمد مهدي الاصفي (قده)", "التفسير والقرآن")
   },
   {
@@ -12034,9 +12085,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5682",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "183 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد كنعان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D9%86%D8%B9%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد كنعان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%83%D9%86%D8%B9%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5682", "الشيخ محمد كنعان", "التفسير والقرآن", "https://shiavoice.com/cat-5682"),
     "audioLectures": getArchivedAudio("sv-cat-5682", "الشيخ محمد كنعان", "التفسير والقرآن")
   },
   {
@@ -12059,9 +12110,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-1149",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هادي الكربلائي (قده)","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D9%84%D8%A7%D8%A6%D9%8A%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ هادي الكربلائي (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%83%D8%B1%D8%A8%D9%84%D8%A7%D8%A6%D9%8A%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-1149", "الشيخ هادي الكربلائي (قده)", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-1149"),
     "audioLectures": getArchivedAudio("sv-cat-1149", "الشيخ هادي الكربلائي (قده)", "المنبر الحسيني والسيرة")
   },
   {
@@ -12084,9 +12135,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-316",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "16 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "22 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد هادي آل راضي","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A2%D9%84%20%D8%B1%D8%A7%D8%B6%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد هادي آل راضي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A2%D9%84%20%D8%B1%D8%A7%D8%B6%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-316", "الشيخ محمد هادي آل راضي", "الفقه والأصول", "https://shiavoice.com/cat-316"),
     "audioLectures": getArchivedAudio("sv-cat-316", "الشيخ محمد هادي آل راضي", "الفقه والأصول")
   },
   {
@@ -12109,9 +12160,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2156",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "29 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "15 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ محمد هادي اليوسفي","category":"العقائد والفكر","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ محمد هادي اليوسفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D9%8A%D9%88%D8%B3%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2156", "الشيخ محمد هادي اليوسفي", "العقائد والفكر", "https://shiavoice.com/cat-2156"),
     "audioLectures": getArchivedAudio("sv-cat-2156", "الشيخ محمد هادي اليوسفي", "العقائد والفكر")
   },
   {
@@ -12134,9 +12185,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4285",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "35 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مرتضى البالدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%A8%D8%A7%D9%84%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مرتضى البالدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%A8%D8%A7%D9%84%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4285", "الشيخ مرتضى البالدي", "التفسير والقرآن", "https://shiavoice.com/cat-4285"),
     "audioLectures": getArchivedAudio("sv-cat-4285", "الشيخ مرتضى البالدي", "التفسير والقرآن")
   },
   {
@@ -12159,9 +12210,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7800",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مرتضى البيابي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مرتضى البيابي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7800", "الشيخ مرتضى البيابي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7800"),
     "audioLectures": getArchivedAudio("sv-cat-7800", "الشيخ مرتضى البيابي", "المنبر الحسيني والسيرة")
   },
   {
@@ -12184,9 +12235,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-533",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "201 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مرتضى الشاهرودي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B4%D8%A7%D9%87%D8%B1%D9%88%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مرتضى الشاهرودي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D8%A7%D9%84%D8%B4%D8%A7%D9%87%D8%B1%D9%88%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-533", "الشيخ مرتضى الشاهرودي", "التفسير والقرآن", "https://shiavoice.com/cat-533"),
     "audioLectures": getArchivedAudio("sv-cat-533", "الشيخ مرتضى الشاهرودي", "التفسير والقرآن")
   },
   {
@@ -12209,9 +12260,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9229",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "40 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مصطفى أبو الطابوق","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A3%D8%A8%D9%88%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A8%D9%88%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ مصطفى أبو الطابوق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A3%D8%A8%D9%88%20%D8%A7%D9%84%D8%B7%D8%A7%D8%A8%D9%88%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9229", "الشيخ مصطفى أبو الطابوق", "الفقه والأصول", "https://shiavoice.com/cat-9229"),
     "audioLectures": getArchivedAudio("sv-cat-9229", "الشيخ مصطفى أبو الطابوق", "الفقه والأصول")
   },
   {
@@ -12234,9 +12285,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9509",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مرتضى فرج","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D9%81%D8%B1%D8%AC"},{"title":"كتب ودراسات منسوبة إلى الشيخ مرتضى فرج","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%20%D9%81%D8%B1%D8%AC"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9509", "الشيخ مرتضى فرج", "التفسير والقرآن", "https://shiavoice.com/cat-9509"),
     "audioLectures": getArchivedAudio("sv-cat-9509", "الشيخ مرتضى فرج", "التفسير والقرآن")
   },
   {
@@ -12259,9 +12310,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6682",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "193 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مصطفى الموسى","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%89"},{"title":"كتب ودراسات منسوبة إلى الشيخ مصطفى الموسى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6682", "الشيخ مصطفى الموسى", "التفسير والقرآن", "https://shiavoice.com/cat-6682"),
     "audioLectures": getArchivedAudio("sv-cat-6682", "الشيخ مصطفى الموسى", "التفسير والقرآن")
   },
   {
@@ -12284,9 +12335,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6640",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "16 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "5 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ معتصم السيد","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B9%D8%AA%D8%B5%D9%85%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ معتصم السيد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%B9%D8%AA%D8%B5%D9%85%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6640", "الشيخ معتصم السيد", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-6640"),
     "audioLectures": getArchivedAudio("sv-cat-6640", "الشيخ معتصم السيد", "المنبر الحسيني والسيرة")
   },
   {
@@ -12309,9 +12360,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7855",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ منتظر مال الله","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%86%D8%AA%D8%B8%D8%B1%20%D9%85%D8%A7%D9%84%20%D8%A7%D9%84%D9%84%D9%87"},{"title":"كتب ودراسات منسوبة إلى الشيخ منتظر مال الله","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%86%D8%AA%D8%B8%D8%B1%20%D9%85%D8%A7%D9%84%20%D8%A7%D9%84%D9%84%D9%87"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7855", "الشيخ منتظر مال الله", "التفسير والقرآن", "https://shiavoice.com/cat-7855"),
     "audioLectures": getArchivedAudio("sv-cat-7855", "الشيخ منتظر مال الله", "التفسير والقرآن")
   },
   {
@@ -12334,9 +12385,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10601",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ منجد الكعبي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%86%D8%AC%D8%AF%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ منجد الكعبي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%86%D8%AC%D8%AF%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10601", "الشيخ منجد الكعبي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10601"),
     "audioLectures": getArchivedAudio("sv-cat-10601", "الشيخ منجد الكعبي", "المنبر الحسيني والسيرة")
   },
   {
@@ -12359,9 +12410,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8323",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "95 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مهدي الطرفي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B7%D8%B1%D9%81%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مهدي الطرفي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B7%D8%B1%D9%81%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8323", "الشيخ مهدي الطرفي", "التفسير والقرآن", "https://shiavoice.com/cat-8323"),
     "audioLectures": getArchivedAudio("sv-cat-8323", "الشيخ مهدي الطرفي", "التفسير والقرآن")
   },
   {
@@ -12384,9 +12435,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-3625",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "513 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مهدي العوازم","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D8%B2%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ مهدي العوازم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B9%D9%88%D8%A7%D8%B2%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-3625", "الشيخ مهدي العوازم", "التفسير والقرآن", "https://shiavoice.com/cat-3625"),
     "audioLectures": getArchivedAudio("sv-cat-3625", "الشيخ مهدي العوازم", "التفسير والقرآن")
   },
   {
@@ -12409,9 +12460,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5784",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ مهدي المصلي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D8%B5%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ مهدي المصلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%87%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D8%B5%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5784", "الشيخ مهدي المصلي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5784"),
     "audioLectures": getArchivedAudio("sv-cat-5784", "الشيخ مهدي المصلي", "المنبر الحسيني والسيرة")
   },
   {
@@ -12434,9 +12485,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5190",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "21 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ميثم الخفاجي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ميثم الخفاجي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D9%8A%D8%AB%D9%85%20%D8%A7%D9%84%D8%AE%D9%81%D8%A7%D8%AC%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5190", "الشيخ ميثم الخفاجي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-5190"),
     "audioLectures": getArchivedAudio("sv-cat-5190", "الشيخ ميثم الخفاجي", "المنبر الحسيني والسيرة")
   },
   {
@@ -12459,9 +12510,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7129",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "11 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ نادر الصادق","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D8%AF%D9%82"},{"title":"كتب ودراسات منسوبة إلى الشيخ نادر الصادق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B5%D8%A7%D8%AF%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7129", "الشيخ نادر الصادق", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7129"),
     "audioLectures": getArchivedAudio("sv-cat-7129", "الشيخ نادر الصادق", "المنبر الحسيني والسيرة")
   },
   {
@@ -12484,9 +12535,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5969",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "72 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ نبيل امهز","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A8%D9%8A%D9%84%20%D8%A7%D9%85%D9%87%D8%B2"},{"title":"كتب ودراسات منسوبة إلى الشيخ نبيل امهز","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%A8%D9%8A%D9%84%20%D8%A7%D9%85%D9%87%D8%B2"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5969", "الشيخ نبيل امهز", "التفسير والقرآن", "https://shiavoice.com/cat-5969"),
     "audioLectures": getArchivedAudio("sv-cat-5969", "الشيخ نبيل امهز", "التفسير والقرآن")
   },
   {
@@ -12509,9 +12560,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4318",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "49 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ نجم الدين الطبسي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%AC%D9%85%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B7%D8%A8%D8%B3%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ نجم الدين الطبسي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%AC%D9%85%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B7%D8%A8%D8%B3%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4318", "الشيخ نجم الدين الطبسي", "التفسير والقرآن", "https://shiavoice.com/cat-4318"),
     "audioLectures": getArchivedAudio("sv-cat-4318", "الشيخ نجم الدين الطبسي", "التفسير والقرآن")
   },
   {
@@ -12534,9 +12585,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6027",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "34 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ نجيب الحرز","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%AC%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AD%D8%B1%D8%B2"},{"title":"كتب ودراسات منسوبة إلى الشيخ نجيب الحرز","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%AC%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AD%D8%B1%D8%B2"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6027", "الشيخ نجيب الحرز", "التفسير والقرآن", "https://shiavoice.com/cat-6027"),
     "audioLectures": getArchivedAudio("sv-cat-6027", "الشيخ نجيب الحرز", "التفسير والقرآن")
   },
   {
@@ -12559,9 +12610,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-6145",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ نعيم قاسم","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%B9%D9%8A%D9%85%20%D9%82%D8%A7%D8%B3%D9%85"},{"title":"كتب ودراسات منسوبة إلى الشيخ نعيم قاسم","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%86%D8%B9%D9%8A%D9%85%20%D9%82%D8%A7%D8%B3%D9%85"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-6145", "الشيخ نعيم قاسم", "الأخلاق والسلوك", "https://shiavoice.com/cat-6145"),
     "audioLectures": getArchivedAudio("sv-cat-6145", "الشيخ نعيم قاسم", "الأخلاق والسلوك")
   },
   {
@@ -12584,9 +12635,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-2210",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "30 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هادي الجادري","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%AC%D8%A7%D8%AF%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ هادي الجادري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%AC%D8%A7%D8%AF%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-2210", "الشيخ هادي الجادري", "الأخلاق والسلوك", "https://shiavoice.com/cat-2210"),
     "audioLectures": getArchivedAudio("sv-cat-2210", "الشيخ هادي الجادري", "الأخلاق والسلوك")
   },
   {
@@ -12609,9 +12660,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-4252",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "52 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "27 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هاني عبدالرضا شعبان (قده)","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%20%D8%B4%D8%B9%D8%A8%D8%A7%D9%86%20(%D9%82%D8%AF%D9%87)"},{"title":"كتب ودراسات منسوبة إلى الشيخ هاني عبدالرضا شعبان (قده)","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%20%D8%B4%D8%B9%D8%A8%D8%A7%D9%86%20(%D9%82%D8%AF%D9%87)"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-4252", "الشيخ هاني عبدالرضا شعبان (قده)", "الفقه والأصول", "https://shiavoice.com/cat-4252"),
     "audioLectures": getArchivedAudio("sv-cat-4252", "الشيخ هاني عبدالرضا شعبان (قده)", "الفقه والأصول")
   },
   {
@@ -12634,9 +12685,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7099",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "25 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هاني الصنابير","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%B5%D9%86%D8%A7%D8%A8%D9%8A%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الشيخ هاني الصنابير","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%B5%D9%86%D8%A7%D8%A8%D9%8A%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7099", "الشيخ هاني الصنابير", "التفسير والقرآن", "https://shiavoice.com/cat-7099"),
     "audioLectures": getArchivedAudio("sv-cat-7099", "الشيخ هاني الصنابير", "التفسير والقرآن")
   },
   {
@@ -12659,9 +12710,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11656",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "246 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ ياسين الجمري","category":"الفقه والأصول","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%8A%D8%A7%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AC%D9%85%D8%B1%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ ياسين الجمري","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%8A%D8%A7%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%AC%D9%85%D8%B1%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11656", "الشيخ ياسين الجمري", "الفقه والأصول", "https://shiavoice.com/cat-11656"),
     "audioLectures": getArchivedAudio("sv-cat-11656", "الشيخ ياسين الجمري", "الفقه والأصول")
   },
   {
@@ -12684,9 +12735,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-5925",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "9 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "19 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هاني المقداد","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"},{"title":"كتب ودراسات منسوبة إلى الشيخ هاني المقداد","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D9%85%D9%82%D8%AF%D8%A7%D8%AF"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-5925", "الشيخ هاني المقداد", "الأخلاق والسلوك", "https://shiavoice.com/cat-5925"),
     "audioLectures": getArchivedAudio("sv-cat-5925", "الشيخ هاني المقداد", "الأخلاق والسلوك")
   },
   {
@@ -12709,9 +12760,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-11717",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "78 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "7 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الشيخ هيثم باقر العلي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D9%8A%D8%AB%D9%85%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ هيثم باقر العلي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D9%8A%D8%AB%D9%85%20%D8%A8%D8%A7%D9%82%D8%B1%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-11717", "الشيخ هيثم باقر العلي", "التفسير والقرآن", "https://shiavoice.com/cat-11717"),
     "audioLectures": getArchivedAudio("sv-cat-11717", "الشيخ هيثم باقر العلي", "التفسير والقرآن")
   },
   {
@@ -12734,9 +12785,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7313",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "45 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الشيخ يوسف المهدي","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%A7%D9%84%D9%85%D9%87%D8%AF%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الشيخ يوسف المهدي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%A7%D9%84%D9%85%D9%87%D8%AF%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7313", "الشيخ يوسف المهدي", "التفسير والقرآن", "https://shiavoice.com/cat-7313"),
     "audioLectures": getArchivedAudio("sv-cat-7313", "الشيخ يوسف المهدي", "التفسير والقرآن")
   },
   {
@@ -12759,9 +12810,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-8067",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "4 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "8 محاضرات ومقاطع مرئية",
     "books": [{"title":"مؤلفات وأبحاث الملا إلياس الدرازي","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%A5%D9%84%D9%8A%D8%A7%D8%B3%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B2%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الملا إلياس الدرازي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%A5%D9%84%D9%8A%D8%A7%D8%B3%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B2%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-8067", "الملا إلياس الدرازي", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-8067"),
     "audioLectures": getArchivedAudio("sv-cat-8067", "الملا إلياس الدرازي", "المنبر الحسيني والسيرة")
   },
   {
@@ -12784,9 +12835,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9986",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا سعيد المعاتيق","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82"},{"title":"كتب ودراسات منسوبة إلى الملا سعيد المعاتيق","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B3%D8%B9%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%AA%D9%8A%D9%82"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9986", "الملا سعيد المعاتيق", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9986"),
     "audioLectures": getArchivedAudio("sv-cat-9986", "الملا سعيد المعاتيق", "المنبر الحسيني والسيرة")
   },
   {
@@ -12809,9 +12860,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7371",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "24 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "26 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا سجاد البيابي","category":"الأخلاق والسلوك","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B3%D8%AC%D8%A7%D8%AF%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"},{"title":"كتب ودراسات منسوبة إلى الملا سجاد البيابي","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B3%D8%AC%D8%A7%D8%AF%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D8%A8%D9%8A"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7371", "الملا سجاد البيابي", "الأخلاق والسلوك", "https://shiavoice.com/cat-7371"),
     "audioLectures": getArchivedAudio("sv-cat-7371", "الملا سجاد البيابي", "الأخلاق والسلوك")
   },
   {
@@ -12834,9 +12885,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7215",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "12 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "12 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا عبدالرسول البصارى","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%A8%D8%B5%D8%A7%D8%B1%D9%89"},{"title":"كتب ودراسات منسوبة إلى الملا عبدالرسول البصارى","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84%20%D8%A7%D9%84%D8%A8%D8%B5%D8%A7%D8%B1%D9%89"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7215", "الملا عبدالرسول البصارى", "التفسير والقرآن", "https://shiavoice.com/cat-7215"),
     "audioLectures": getArchivedAudio("sv-cat-7215", "الملا عبدالرسول البصارى", "التفسير والقرآن")
   },
   {
@@ -12859,9 +12910,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10561",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "20 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا عبدالستار الطويل","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D9%84"},{"title":"كتب ودراسات منسوبة إلى الملا عبدالستار الطويل","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B7%D9%88%D9%8A%D9%84"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10561", "الملا عبدالستار الطويل", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-10561"),
     "audioLectures": getArchivedAudio("sv-cat-10561", "الملا عبدالستار الطويل", "المنبر الحسيني والسيرة")
   },
   {
@@ -12884,9 +12935,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-9972",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "18 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "25 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا عبدالحي آل قمبر","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%8A%20%D8%A2%D9%84%20%D9%82%D9%85%D8%A8%D8%B1"},{"title":"كتب ودراسات منسوبة إلى الملا عبدالحي آل قمبر","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AD%D9%8A%20%D8%A2%D9%84%20%D9%82%D9%85%D8%A8%D8%B1"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-9972", "الملا عبدالحي آل قمبر", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-9972"),
     "audioLectures": getArchivedAudio("sv-cat-9972", "الملا عبدالحي آل قمبر", "المنبر الحسيني والسيرة")
   },
   {
@@ -12909,9 +12960,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-7740",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "3 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "28 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الملا علي البقال","category":"المنبر الحسيني والسيرة","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%82%D8%A7%D9%84"},{"title":"كتب ودراسات منسوبة إلى الملا علي البقال","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%84%D8%A7%20%D8%B9%D9%84%D9%8A%20%D8%A7%D9%84%D8%A8%D9%82%D8%A7%D9%84"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-7740", "الملا علي البقال", "المنبر الحسيني والسيرة", "https://shiavoice.com/cat-7740"),
     "audioLectures": getArchivedAudio("sv-cat-7740", "الملا علي البقال", "المنبر الحسيني والسيرة")
   },
   {
@@ -12934,9 +12985,9 @@ export const SCHOLARS: Scholar[] = [
     "officialArchiveUrl": "https://shiavoice.com/cat-10976",
     "officialArchiveName": "صفحة المحاضر في موقع صوت الشيعة",
     "audioCountLabel": "26 محاضرة صوتية",
-    "videoCountLabel": "يوتيوب · أرشيف البحث",
+    "videoCountLabel": "24 محاضرة ومقطعاً مرئياً",
     "books": [{"title":"مؤلفات وأبحاث الميرزا حسن الرمضان","category":"التفسير والقرآن","platformName":"مكتبة أهل البيت (lib.eshia.ir)","platformUrl":"https://lib.eshia.ir/search/%D8%A7%D9%84%D9%85%D9%8A%D8%B1%D8%B2%D8%A7%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B1%D9%85%D8%B6%D8%A7%D9%86"},{"title":"كتب ودراسات منسوبة إلى الميرزا حسن الرمضان","category":"فهرس قوقل والمكتبات","platformName":"قوقل الكتب","platformUrl":"https://www.google.com/search?q=%D9%83%D8%AA%D8%A8%20%D9%88%D9%85%D8%A4%D9%84%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D9%8A%D8%B1%D8%B2%D8%A7%20%D8%AD%D8%B3%D9%86%20%D8%A7%D9%84%D8%B1%D9%85%D8%B6%D8%A7%D9%86"}],
-    "videoLectures": [],
+    "videoLectures": getScholarVideos("sv-cat-10976", "الميرزا حسن الرمضان", "التفسير والقرآن", "https://shiavoice.com/cat-10976"),
     "audioLectures": getArchivedAudio("sv-cat-10976", "الميرزا حسن الرمضان", "التفسير والقرآن")
   }
 ];

@@ -48,6 +48,9 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   const [audioQuery, setAudioQuery] = useState('');
   const [selectedSeries, setSelectedSeries] = useState('الكل');
   const [visibleAudioCount, setVisibleAudioCount] = useState(40);
+  const [videoQuery, setVideoQuery] = useState('');
+  const [videoType, setVideoType] = useState<'all' | 'full' | 'clips'>('all');
+  const [visibleVideoCount, setVisibleVideoCount] = useState(12);
   const [expandedLectureId, setExpandedLectureId] = useState<string | null>(
     scholar.audioLectures[0]?.id ?? null
   );
@@ -75,6 +78,27 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   const visibleAudioLectures = useMemo(
     () => filteredAudioLectures.slice(0, visibleAudioCount),
     [filteredAudioLectures, visibleAudioCount]
+  );
+
+  const filteredVideoLectures = useMemo(() => {
+    const q = videoQuery.trim().toLowerCase();
+    return scholar.videoLectures.filter((l) => {
+      const okType =
+        videoType === 'all' ||
+        (videoType === 'full' && (l.durationSec >= 600 || l.durationSec === 0)) ||
+        (videoType === 'clips' && l.durationSec > 0 && l.durationSec < 600);
+      const okQ =
+        !q ||
+        l.title.toLowerCase().includes(q) ||
+        l.series.toLowerCase().includes(q) ||
+        l.topic.toLowerCase().includes(q);
+      return okType && okQ;
+    });
+  }, [scholar.videoLectures, videoQuery, videoType]);
+
+  const visibleVideoLectures = useMemo(
+    () => filteredVideoLectures.slice(0, visibleVideoCount),
+    [filteredVideoLectures, visibleVideoCount]
   );
 
   const isScholarSaved = savedScholarIds.includes(scholar.id);
@@ -566,6 +590,66 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             </a>
           </div>
 
+          {scholar.videoLectures.length > 4 && (
+            <div className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-3.5 dark:border-stone-800 dark:bg-stone-900 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={videoQuery}
+                  onChange={(e) => {
+                    setVideoQuery(e.target.value);
+                    setVisibleVideoCount(12);
+                  }}
+                  placeholder={`ابحث في مرئيات ${scholar.name} (${scholar.videoLectures.length})...`}
+                  aria-label="البحث في المرئيات"
+                  className="min-h-[42px] w-full rounded-lg border border-stone-200 bg-stone-50 py-2 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                />
+                {videoQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVideoQuery('');
+                      setVisibleVideoCount(12);
+                    }}
+                    aria-label="مسح البحث"
+                    className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-stone-400 hover:text-stone-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all' as const, label: 'الكل' },
+                  { id: 'full' as const, label: 'محاضرات كاملة' },
+                  { id: 'clips' as const, label: 'مقاطع قصيرة' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setVideoType(opt.id);
+                      setVisibleVideoCount(12);
+                    }}
+                    className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      videoType === opt.id
+                        ? 'bg-emerald-900 text-white dark:bg-emerald-700'
+                        : 'border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
+                عرض {visibleVideoLectures.length} من {filteredVideoLectures.length}
+              </p>
+            </div>
+          )}
+
           {scholar.videoLectures.length === 0 ? (
             <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
               <Video className="mx-auto h-9 w-9 text-stone-400" />
@@ -586,9 +670,27 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
+          ) : filteredVideoLectures.length === 0 ? (
+            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
+              <p className="font-display text-lg font-bold text-stone-900 dark:text-stone-100">
+                لا توجد مقاطع مرئية مطابقة لبحثك
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setVideoQuery('');
+                  setVideoType('all');
+                  setVisibleVideoCount(12);
+                }}
+                className="mt-3 min-h-[40px] rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white"
+              >
+                عرض كل المرئيات
+              </button>
+            </div>
           ) : (
+          <>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {scholar.videoLectures.map((lecture) => {
+            {visibleVideoLectures.map((lecture) => {
               const isSaved = savedLectureIds.includes(lecture.id);
               const thumbUrl = `https://i.ytimg.com/vi/${lecture.youtubeId}/hqdefault.jpg`;
               return (
@@ -672,6 +774,25 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               );
             })}
           </div>
+          {visibleVideoLectures.length < filteredVideoLectures.length && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleVideoCount((c) => c + 12)}
+                className="min-h-[44px] rounded-xl bg-emerald-900 px-5 py-2.5 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                عرض المزيد (+{Math.min(12, filteredVideoLectures.length - visibleVideoLectures.length)})
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleVideoCount(filteredVideoLectures.length)}
+                className="min-h-[44px] rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-xs font-medium text-stone-800 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              >
+                عرض الكل ({filteredVideoLectures.length})
+              </button>
+            </div>
+          )}
+          </>
           )}
         </div>
       )}
