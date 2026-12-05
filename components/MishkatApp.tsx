@@ -56,6 +56,21 @@ import { VideoLectureModal } from './VideoLectureModal';
 
 type AppView = 'home' | 'platforms' | 'scholars' | 'hawza' | 'saved';
 
+const TOTAL_SCHOLAR_LECTURES = SCHOLARS.reduce(
+  (sum, s) => sum + s.audioLectures.length + s.videoLectures.length,
+  0
+);
+
+const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(
+  (sum, c) =>
+    sum + c.teachers.reduce((tSum, t) => tSum + t.lessons.length, 0),
+  0
+);
+
+const TOTAL_HAWZA_TEACHERS = new Set(
+  HAWZA_COURSES.flatMap((c) => c.teachers.map((t) => t.name))
+).size;
+
 export const MishkatApp: React.FC = () => {
   const [view, setView] = useState<AppView>('home');
   const [selectedScholarId, setSelectedScholarId] = useState<string | null>(null);
@@ -558,16 +573,18 @@ export const MishkatApp: React.FC = () => {
                 <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
                   {SCHOLARS.length} عالماً
                 </p>
-                <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-                  قسم مستقل لكل عالم ومحاضر وخطيب
+                <p className="mt-1 text-xs tabular-nums text-stone-600 dark:text-stone-400">
+                  قسم مستقل لكل عالم ومحاضر وخطيب · {TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US')} محاضرة صوتية ومرئية
                 </p>
               </div>
               <div className="p-5">
                 <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
                   {HAWZA_COURSES.length} مقرراً
                 </p>
-                <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-                  دروس الحوزة من المقدمات إلى البحث الخارج مع PDF
+                <p className="mt-1 text-xs leading-relaxed tabular-nums text-stone-600 dark:text-stone-400">
+                  تضم {TOTAL_HAWZA_LESSONS.toLocaleString('en-US')} درساً لـ{' '}
+                  {TOTAL_HAWZA_TEACHERS.toLocaleString('en-US')} أستاذاً من المقدمات
+                  إلى البحث الخارج، مع إمكانية متابعة الدرس على PDF
                 </p>
               </div>
               <div className="p-5">

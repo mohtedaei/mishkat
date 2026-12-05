@@ -14220,6 +14220,9 @@
     "audioLectures": getArchivedAudio("sv-cat-10976", "الميرزا حسن الرمضان", "التفسير والقرآن")
   }
       ];
+      const TOTAL_SCHOLAR_LECTURES = SCHOLARS.reduce(function (sum, s) { return sum + (s.audioLectures ? s.audioLectures.length : 0) + (s.videoLectures ? s.videoLectures.length : 0); }, 0);
+      const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(function (sum, c) { return sum + (c.teachers || []).reduce(function (ts, t) { return ts + (t.lessons ? t.lessons.length : 0); }, 0); }, 0);
+      const TOTAL_HAWZA_TEACHERS = (function () { var s = Object.create(null); HAWZA_COURSES.forEach(function (c) { (c.teachers || []).forEach(function (t) { s[t.name] = true; }); }); return Object.keys(s).length; })();
 
       const HAWZA_STAGES = ["الكل","المقدمات","السطوح الوسطى","السطوح العليا","البحث الخارج"];
       function expandLessons(catSlug, items) {
@@ -21428,8 +21431,8 @@
           '</section>' +
           '<section class="kpi-strip">' +
             '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + BOOK_PLATFORMS.length + ' منصة</p><p class="kpi-label">مكتبات نصية وPDF ومخطوطات معتمدة</p></div>' +
-            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + SCHOLARS.length + ' عالماً</p><p class="kpi-label">قسم مستقل لكل عالم ومحاضر وخطيب</p></div>' +
-            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + HAWZA_COURSES.length + ' مقرراً</p><p class="kpi-label">دروس الحوزة من المقدمات إلى البحث الخارج مع PDF</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + SCHOLARS.length + ' عالماً</p><p class="kpi-label tabular-nums">قسم مستقل لكل عالم ومحاضر وخطيب · ' + TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US') + ' محاضرة صوتية ومرئية</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + HAWZA_COURSES.length + ' مقرراً</p><p class="kpi-label tabular-nums">تضم ' + TOTAL_HAWZA_LESSONS.toLocaleString('en-US') + ' درساً لـ ' + TOTAL_HAWZA_TEACHERS.toLocaleString('en-US') + ' أستاذاً من المقدمات إلى البحث الخارج، مع إمكانية متابعة الدرس على PDF</p></div>' +
             '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + savedTotal() + ' محفوظات</p><p class="kpi-label">قائمتك الشخصية للكتب والمحاضرات</p></div>' +
           '</section>' +
           '<div class="section-head">' +
