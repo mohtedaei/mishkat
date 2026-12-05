@@ -490,7 +490,7 @@ export const MishkatApp: React.FC = () => {
                     مكتبات التراث الشيعي ومنبر العلماء في مكان واحد
                   </h1>
                   <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600 dark:text-stone-300">
-                    بوابة معرفية تجمع أهم منصات الكتب الشيعية والمخطوطات المعتمدة، إلى جانب
+                    بوابة معرفية تجمع أهم منصات الكتب الشيعية، إلى جانب
                     قسم مستقل لكل عالم ومحاضر يضم محاضراته الصوتية، سلاسله المرئية، وأبرز
                     مؤلفاته.
                   </p>
@@ -551,7 +551,7 @@ export const MishkatApp: React.FC = () => {
                 <div className="relative flex-1 min-h-[260px]">
                   <ResilientImage
                     src="/images/hero-library.jpg"
-                    alt="قاعة مكتبة إسلامية تراثية تضم خزائن المخطوطات والكتب"
+                    alt="قاعة مكتبة إسلامية تراثية تضم خزائن الكتب"
                     fallbackTitle="مشكاة المعرفة"
                     className="h-full w-full object-cover"
                   />
@@ -566,7 +566,7 @@ export const MishkatApp: React.FC = () => {
                   {BOOK_PLATFORMS.length} منصة
                 </p>
                 <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-                  مكتبات نصية وPDF ومخطوطات معتمدة
+                  مكتبات نصية وكتب PDF معتمدة
                 </p>
               </div>
               <div className="p-5">
@@ -861,7 +861,7 @@ export const MishkatApp: React.FC = () => {
             <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900 lg:grid-cols-12">
               <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-8">
                 <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
-                  دليل المكتبات الرقمية والمخطوطات
+                  دليل المكتبات الرقمية والكتب الإلكترونية
                 </p>
                 <h1 className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-stone-50 sm:text-4xl">
                   منصات الكتب الشيعية الإلكترونية
@@ -873,8 +873,8 @@ export const MishkatApp: React.FC = () => {
               </div>
               <div className="relative min-h-[180px] lg:col-span-4">
                 <ResilientImage
-                  src="/images/manuscript-desk.jpg"
-                  alt="مخطوطة عربية مفتوحة على حامل خشبي"
+                  src="/images/grand_islamic_library_1796506544914.jpg"
+                  alt="مكتبة إسلامية كبرى بتصميم معماري تراثي وأقواس مزخرفة"
                   fallbackTitle="منصات الكتب الشيعية"
                   className="h-full w-full object-cover"
                 />
@@ -889,7 +889,7 @@ export const MishkatApp: React.FC = () => {
                   type="search"
                   value={platformQuery}
                   onChange={(e) => setPlatformQuery(e.target.value)}
-                  placeholder="ابحث باسم المنصة، المخطوطات، PDF، أو التخصص..."
+                  placeholder="ابحث باسم المنصة، الكتب، PDF، أو التخصص..."
                   aria-label="البحث في منصات الكتب"
                   className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-10 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-800 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
                 />

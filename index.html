@@ -21412,7 +21412,7 @@
               '<div>' +
                 '<p class="kicker">الموسوعة الشيعية الرقمية · الكتب والمحاضرات الصوتية والمرئية</p>' +
                 '<h1 class="hero-title">مكتبات التراث الشيعي ومنبر العلماء في مكان واحد</h1>' +
-                '<p class="hero-desc">بوابة معرفية تجمع أهم منصات الكتب الشيعية والمخطوطات المعتمدة، إلى جانب قسم مستقل لكل عالم ومحاضر يضم محاضراته الصوتية، سلاسله المرئية، وأبرز مؤلفاته.</p>' +
+                '<p class="hero-desc">بوابة معرفية تجمع أهم منصات الكتب الشيعية، إلى جانب قسم مستقل لكل عالم ومحاضر يضم محاضراته الصوتية، سلاسله المرئية، وأبرز مؤلفاته.</p>' +
               '</div>' +
               '<div class="hero-actions">' +
                 '<div class="row-wrap">' +
@@ -21430,7 +21430,7 @@
             '</div>' +
           '</section>' +
           '<section class="kpi-strip">' +
-            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + BOOK_PLATFORMS.length + ' منصة</p><p class="kpi-label">مكتبات نصية وPDF ومخطوطات معتمدة</p></div>' +
+            '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + BOOK_PLATFORMS.length + ' منصة</p><p class="kpi-label">مكتبات نصية وكتب PDF معتمدة</p></div>' +
             '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + SCHOLARS.length + ' عالماً</p><p class="kpi-label tabular-nums">قسم مستقل لكل عالم ومحاضر وخطيب · ' + TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US') + ' محاضرة صوتية ومرئية</p></div>' +
             '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + HAWZA_COURSES.length + ' مقرراً</p><p class="kpi-label tabular-nums">تضم ' + TOTAL_HAWZA_LESSONS.toLocaleString('en-US') + ' درساً لـ ' + TOTAL_HAWZA_TEACHERS.toLocaleString('en-US') + ' أستاذاً من المقدمات إلى البحث الخارج، مع إمكانية متابعة الدرس على PDF</p></div>' +
             '<div class="kpi-cell"><p class="kpi-value tabular-nums">' + savedTotal() + ' محفوظات</p><p class="kpi-label">قائمتك الشخصية للكتب والمحاضرات</p></div>' +
@@ -21535,15 +21535,15 @@
         return (
           '<div class="card hero-grid" style="grid-template-columns: 2fr 1fr;">' +
             '<div style="padding:28px;">' +
-              '<p class="kicker">دليل المكتبات الرقمية والمخطوطات</p>' +
+              '<p class="kicker">دليل المكتبات الرقمية والكتب الإلكترونية</p>' +
               '<h1 class="section-title" style="font-size:2.2rem;">منصات الكتب الشيعية الإلكترونية</h1>' +
               '<p class="item-desc">تجميع موثق لأكبر المكتبات النصية ومواقع الكتب المصورة PDF ومكتبات العتبات المقدسة ومراكز الأبحاث العقائدية والحوزوية.</p>' +
             '</div>' +
-            '<div style="min-height:170px; background:#1c1917;"><img src="./public/images/manuscript-desk.jpg" alt="مخطوطة عربية" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>' +
+            '<div style="min-height:170px; background:#1c1917;"><img src="./public/images/grand_islamic_library_1796506544914.jpg" alt="مكتبة إسلامية كبرى بتصميم معماري تراثي" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>' +
           '</div>' +
           '<div class="toolbar">' +
             '<div class="search-box">' +
-              '<input type="search" id="platformSearchInput" class="search-input" placeholder="ابحث باسم المنصة، المخطوطات، PDF، أو التخصص..." value="' + escapeHtml(state.platformQuery) + '" />' +
+              '<input type="search" id="platformSearchInput" class="search-input" placeholder="ابحث باسم المنصة، الكتب، PDF، أو التخصص..." value="' + escapeHtml(state.platformQuery) + '" />' +
               '<svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
             '</div>' +
             '<div class="seg-bar">' +
