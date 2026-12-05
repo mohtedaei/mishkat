@@ -478,7 +478,7 @@ export const MishkatApp: React.FC = () => {
             }
           />
         ) : view === 'home' ? (
-          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6 lg:py-12">
+          <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:py-12">
             {/* Hero 2-Column Split */}
             <section className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
               <div className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-10 lg:col-span-7">
@@ -856,10 +856,10 @@ export const MishkatApp: React.FC = () => {
             </section>
           </div>
         ) : view === 'platforms' ? (
-          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:py-12">
             {/* Platforms Header Banner */}
             <div className="grid grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900 lg:grid-cols-12">
-              <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-8">
+              <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-7">
                 <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                   دليل المكتبات الرقمية والكتب الإلكترونية
                 </p>
@@ -871,12 +871,12 @@ export const MishkatApp: React.FC = () => {
                   المقدسة ومراكز الأبحاث العقائدية والحوزوية.
                 </p>
               </div>
-              <div className="relative min-h-[180px] lg:col-span-4">
+              <div className="relative min-h-[260px] sm:min-h-[290px] lg:col-span-5">
                 <ResilientImage
                   src="/images/grand_islamic_library_1796506544914.jpg"
                   alt="مكتبة إسلامية كبرى بتصميم معماري تراثي وأقواس مزخرفة"
                   fallbackTitle="منصات الكتب الشيعية"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-center"
                 />
               </div>
             </div>
@@ -1018,7 +1018,7 @@ export const MishkatApp: React.FC = () => {
             )}
           </div>
         ) : view === 'scholars' ? (
-          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:py-12">
             <div className="border-b border-stone-200 pb-6 dark:border-stone-800">
               <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                 أقسام العلماء والخطباء والمحاضرين
@@ -1252,7 +1252,7 @@ export const MishkatApp: React.FC = () => {
             )}
           </div>
         ) : view === 'hawza' ? (
-          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:py-12">
             <div className="border-b border-stone-200 pb-6 dark:border-stone-800">
               <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                 المنهج الحوزوي المتدرج · المقدمات · السطوح الوسطى · السطوح العليا · البحث الخارج
@@ -1365,7 +1365,7 @@ export const MishkatApp: React.FC = () => {
           </div>
         ) : (
           /* Saved / Bookmarks View */
-          <div className="mx-auto max-w-6xl px-4 py-8 pb-28 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:py-12">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-6 dark:border-stone-800">
               <div>
                 <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
@@ -1614,7 +1614,7 @@ export const MishkatApp: React.FC = () => {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-stone-200 bg-white/60 px-4 py-8 pb-24 dark:border-stone-800 dark:bg-stone-950/60 md:pb-10">
+      <footer className="border-t border-stone-200 bg-white/60 px-4 py-10 pb-28 dark:border-stone-800 dark:bg-stone-950/60 md:py-12 md:pb-16">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 text-xs text-stone-500 dark:text-stone-400 sm:flex-row sm:items-center">
           <div>
             <p className="font-display text-base font-bold text-stone-800 dark:text-stone-200">

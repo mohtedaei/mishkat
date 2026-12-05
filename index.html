@@ -217,7 +217,8 @@
     }
 
     /* Main layout */
-    main { padding-top: 28px; padding-bottom: 180px; }
+    main, main.container { padding-top: 36px; padding-bottom: 100px; }
+    @media (min-width: 640px) { main, main.container { padding-top: 44px; padding-bottom: 112px; } }
 
     .card {
       background: var(--surface);
@@ -860,13 +861,13 @@
 
     footer {
       border-top: 1px solid var(--border);
-      padding: 28px 16px 92px;
+      padding: 36px 16px 112px;
       font-size: 0.78rem;
       color: var(--text-subtle);
     }
 
     @media (min-width: 768px) {
-      footer { padding-bottom: 40px; }
+      footer { padding-top: 44px; padding-bottom: 72px; }
     }
 
     .visitor-counter-box {
@@ -21533,13 +21534,13 @@
           return okCat && okQ;
         });
         return (
-          '<div class="card hero-grid" style="grid-template-columns: 2fr 1fr;">' +
-            '<div style="padding:28px;">' +
+          '<div class="card hero-grid" style="gap:0;">' +
+            '<div style="padding:32px 28px; display:flex; flex-direction:column; justify-content:center;">' +
               '<p class="kicker">دليل المكتبات الرقمية والكتب الإلكترونية</p>' +
               '<h1 class="section-title" style="font-size:2.2rem;">منصات الكتب الشيعية الإلكترونية</h1>' +
               '<p class="item-desc">تجميع موثق لأكبر المكتبات النصية ومواقع الكتب المصورة PDF ومكتبات العتبات المقدسة ومراكز الأبحاث العقائدية والحوزوية.</p>' +
             '</div>' +
-            '<div style="min-height:170px; background:#1c1917;"><img src="./public/images/grand_islamic_library_1796506544914.jpg" alt="مكتبة إسلامية كبرى بتصميم معماري تراثي" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" /></div>' +
+            '<div style="min-height:260px; background:#1c1917;"><img src="./public/images/grand_islamic_library_1796506544914.jpg" alt="مكتبة إسلامية كبرى بتصميم معماري تراثي" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;" /></div>' +
           '</div>' +
           '<div class="toolbar">' +
             '<div class="search-box">' +
