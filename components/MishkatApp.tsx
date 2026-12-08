@@ -56,17 +56,10 @@ import { VideoLectureModal } from './VideoLectureModal';
 
 type AppView = 'home' | 'platforms' | 'scholars' | 'hawza' | 'saved';
 
-const TOTAL_SCHOLAR_AUDIO = SCHOLARS.reduce(
-  (sum, s) => sum + s.audioLectures.length,
+const TOTAL_SCHOLAR_LECTURES = SCHOLARS.reduce(
+  (sum, s) => sum + s.audioLectures.length + s.videoLectures.length,
   0
 );
-
-const TOTAL_SCHOLAR_VIDEO = SCHOLARS.reduce(
-  (sum, s) => sum + s.videoLectures.length,
-  0
-);
-
-const TOTAL_SCHOLAR_LECTURES = TOTAL_SCHOLAR_AUDIO + TOTAL_SCHOLAR_VIDEO;
 
 const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(
   (sum, c) =>
@@ -581,7 +574,7 @@ export const MishkatApp: React.FC = () => {
                   {SCHOLARS.length} عالماً
                 </p>
                 <p className="mt-1 text-xs leading-relaxed tabular-nums text-stone-600 dark:text-stone-400">
-                  قسم مستقل لكل عالم ومحاضر وخطيب · {TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US')} محاضرة ({TOTAL_SCHOLAR_AUDIO.toLocaleString('en-US')} صوتية و{TOTAL_SCHOLAR_VIDEO.toLocaleString('en-US')} مرئية)
+                  قسم مستقل لكل عالم ومحاضر وخطيب · {TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US')} محاضرة صوتية ومرئية
                 </p>
               </div>
               <div className="p-5">
