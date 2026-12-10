@@ -44,6 +44,9 @@ export interface ScholarBook {
   category: string;
   platformName: string;
   platformUrl: string;
+  pdfUrl?: string;
+  readUrl?: string;
+  summary?: string;
 }
 
 export interface Scholar {
@@ -91,6 +94,7 @@ export const SCHOLAR_REGIONS: ScholarRegion[] = [
   'دول العالم',
 ];
 import { SCHOLARS_ARCHIVE_JSON } from './scholars-archive';
+import { SCHOLAR_BOOK_MAP } from './scholar-books';
 
 type CompactTrack = readonly [string, string];
 type CompactSeriesGroup = readonly [string, readonly CompactTrack[]];
@@ -189,7 +193,7 @@ function getScholarVideos(
   return merged;
 }
 
-export const SCHOLARS: Scholar[] = [
+const RAW_SCHOLARS: Scholar[] = [
   {
     "id": "ahmed-alwaeli",
     "name": "الشيخ الدكتور أحمد الوائلي",
@@ -12041,3 +12045,8 @@ export const SCHOLARS: Scholar[] = [
     "audioLectures": getArchivedAudio("sv-cat-10976", "الميرزا حسن الرمضان", "التفسير والقرآن")
   }
 ];
+
+export const SCHOLARS: Scholar[] = RAW_SCHOLARS.map((scholar) => {
+  const curated = SCHOLAR_BOOK_MAP[scholar.id];
+  return curated && curated.length > 0 ? { ...scholar, books: curated } : scholar;
+});
