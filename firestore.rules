@@ -11,6 +11,21 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidSafeUrl(url) {
+      return url is string && (url == '' || url.matches('^https?://.+'));
+    }
+
+    function isValidSafeAssetUrl(url) {
+      return url is string && (url == '' || url.matches('^(https?://|/images/).+'));
+    }
+
+    function isValidEmailAddress(email) {
+      return email is string
+        && email.size() >= 3
+        && email.size() <= 200
+        && email.matches('^[^\\s@<>?\\r\\n]+@[^\\s@<>?\\r\\n]+\\.[^\\s@<>?\\r\\n]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -47,7 +62,7 @@ service cloud.firestore {
     function isValidAdminUser(data) {
       return data.keys().hasAll(['email', 'displayName', 'role', 'addedByUid', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['email', 'displayName', 'role', 'addedByUid', 'createdAt', 'updatedAt'])
-        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidEmailAddress(data.email)
         && data.displayName is string && data.displayName.size() <= 150
         && data.role == 'admin'
         && data.addedByUid is string && data.addedByUid == request.auth.uid
@@ -72,16 +87,16 @@ service cloud.firestore {
         && data.heroBadge is string && data.heroBadge.size() <= 250
         && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 250
         && data.heroDescription is string && data.heroDescription.size() <= 800
-        && data.heroImageUrl is string && data.heroImageUrl.size() <= 500
-        && data.platformsBannerUrl is string && data.platformsBannerUrl.size() <= 500
-        && data.contactEmail is string && data.contactEmail.size() <= 200
+        && isValidSafeAssetUrl(data.heroImageUrl) && data.heroImageUrl.size() <= 500
+        && isValidSafeAssetUrl(data.platformsBannerUrl) && data.platformsBannerUrl.size() <= 500
+        && isValidEmailAddress(data.contactEmail)
         && data.footerSummary is string && data.footerSummary.size() <= 400
         && data.footerDedication is string && data.footerDedication.size() <= 500
         && data.navItems is list && data.navItems.size() <= 10
         && (data.navItems.size() == 0 || (
           data.navItems[0] is map
-          && data.navItems[0].id is string
-          && data.navItems[0].label is string
+          && data.navItems[0].id is string && data.navItems[0].id.size() <= 40
+          && data.navItems[0].label is string && data.navItems[0].label.size() <= 80
           && data.navItems[0].visible is bool
         ))
         && data.featuredScholarIds is list && data.featuredScholarIds.size() <= 12
@@ -110,7 +125,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
         && data.institution is string && data.institution.size() <= 240
         && data.category in ['موسوعات نصية', 'كتب PDF مصورة', 'عتبات ومخطوطات', 'مراكز أبحاث']
-        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && isValidSafeUrl(data.url) && data.url.size() >= 1 && data.url.size() <= 500
         && data.description is string && data.description.size() <= 1500
         && data.highlights is list && data.highlights.size() <= 12
         && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200))
@@ -149,25 +164,26 @@ service cloud.firestore {
         && data.region in ['البحرين', 'العراق', 'السعودية والخليج', 'إيران', 'لبنان', 'دول العالم']
         && data.specialty in ['الفقه والأصول', 'العقائد والفكر', 'التفسير والقرآن', 'الأخلاق والسلوك', 'المنبر الحسيني والسيرة']
         && data.eraLabel is string && data.eraLabel.size() <= 120
-        && data.photo is string && data.photo.size() <= 600
+        && isValidSafeAssetUrl(data.photo) && data.photo.size() <= 600
         && data.websiteLabel is string && data.websiteLabel.size() <= 200
-        && data.websiteUrl is string && data.websiteUrl.size() <= 500
+        && isValidSafeUrl(data.websiteUrl) && data.websiteUrl.size() <= 500
         && data.instagramLabel is string && data.instagramLabel.size() <= 200
-        && data.instagramUrl is string && data.instagramUrl.size() <= 500
+        && isValidSafeUrl(data.instagramUrl) && data.instagramUrl.size() <= 500
         && data.shortBio is string && data.shortBio.size() <= 1000
         && data.fullBio is string && data.fullBio.size() <= 3000
-        && data.youtubeChannelSearch is string && data.youtubeChannelSearch.size() <= 500
-        && data.shiavoiceUrl is string && data.shiavoiceUrl.size() <= 500
-        && data.officialArchiveUrl is string && data.officialArchiveUrl.size() <= 500
+        && isValidSafeUrl(data.youtubeChannelSearch) && data.youtubeChannelSearch.size() <= 500
+        && isValidSafeUrl(data.shiavoiceUrl) && data.shiavoiceUrl.size() <= 500
+        && isValidSafeUrl(data.officialArchiveUrl) && data.officialArchiveUrl.size() <= 500
         && data.officialArchiveName is string && data.officialArchiveName.size() <= 200
         && data.audioCountLabel is string && data.audioCountLabel.size() <= 120
         && data.videoCountLabel is string && data.videoCountLabel.size() <= 120
         && data.customLectures is list && data.customLectures.size() <= 30
         && (data.customLectures.size() == 0 || (
           data.customLectures[0] is map
-          && data.customLectures[0].id is string
-          && data.customLectures[0].title is string
+          && data.customLectures[0].id is string && data.customLectures[0].id.size() <= 128
+          && data.customLectures[0].title is string && data.customLectures[0].title.size() <= 250
           && data.customLectures[0].type in ['audio', 'video']
+          && isValidSafeUrl(data.customLectures[0].url) && data.customLectures[0].url.size() <= 700
         ))
         && data.deleted is bool
         && data.isCustom is bool
@@ -193,9 +209,9 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
         && data.category is string && data.category.size() <= 120
         && data.platformName is string && data.platformName.size() <= 200
-        && data.platformUrl is string && data.platformUrl.size() <= 700
-        && data.pdfUrl is string && data.pdfUrl.size() <= 700
-        && data.readUrl is string && data.readUrl.size() <= 700
+        && isValidSafeUrl(data.platformUrl) && data.platformUrl.size() <= 700
+        && isValidSafeUrl(data.pdfUrl) && data.pdfUrl.size() <= 700
+        && isValidSafeUrl(data.readUrl) && data.readUrl.size() <= 700
         && data.summary is string && data.summary.size() <= 1500
         && data.deleted is bool
         && data.isCustom is bool
@@ -220,14 +236,14 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 250
         && data.author is string && data.author.size() <= 240
         && data.shortDesc is string && data.shortDesc.size() <= 1200
-        && data.pdfUrl is string && data.pdfUrl.size() <= 700
-        && data.archiveEmbedUrl is string && data.archiveEmbedUrl.size() <= 700
-        && data.eshiaUrl is string && data.eshiaUrl.size() <= 700
+        && isValidSafeUrl(data.pdfUrl) && data.pdfUrl.size() <= 700
+        && isValidSafeUrl(data.archiveEmbedUrl) && data.archiveEmbedUrl.size() <= 700
+        && isValidSafeUrl(data.eshiaUrl) && data.eshiaUrl.size() <= 700
         && data.pdfVolumes is list && data.pdfVolumes.size() <= 15
         && (data.pdfVolumes.size() == 0 || (
           data.pdfVolumes[0] is map
-          && data.pdfVolumes[0].label is string
-          && data.pdfVolumes[0].url is string
+          && data.pdfVolumes[0].label is string && data.pdfVolumes[0].label.size() <= 120
+          && isValidSafeUrl(data.pdfVolumes[0].url) && data.pdfVolumes[0].url.size() <= 700
         ))
         && data.deleted is bool
         && data.isCustom is bool
@@ -240,7 +256,7 @@ service cloud.firestore {
       return data.keys().hasAll(['title', 'url', 'alt', 'slot', 'updatedByUid', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['title', 'url', 'alt', 'slot', 'updatedByUid', 'createdAt', 'updatedAt'])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
-        && data.url is string && data.url.size() >= 1 && data.url.size() <= 700
+        && isValidSafeAssetUrl(data.url) && data.url.size() >= 1 && data.url.size() <= 700
         && data.alt is string && data.alt.size() <= 300
         && data.slot in ['hero', 'platforms_banner', 'platform_modal', 'scholar_fallback', 'gallery']
         && data.updatedByUid is string && data.updatedByUid == request.auth.uid
@@ -258,7 +274,7 @@ service cloud.firestore {
           'status', 'adminNote', 'repliedByEmail', 'createdAt', 'updatedAt'
         ])
         && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 150
-        && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 200
+        && isValidEmailAddress(data.senderEmail)
         && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 220
         && data.category in ['استفسار عام', 'اقتراح كتاب أو عالم', 'تصحيح معلومة', 'دعم فني']
         && data.message is string && data.message.size() >= 5 && data.message.size() <= 3000
@@ -315,7 +331,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'addedByUid', 'updatedAt']);
-      allow delete: if isSignedIn() && isValidId(uid) && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(uid) && uid != request.auth.uid && isVerifiedAdmin();
     }
 
     // 3. Global Site Settings, Menus, Hero & Cache Version (/cms_settings/site)

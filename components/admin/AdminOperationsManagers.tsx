@@ -32,6 +32,7 @@ import {
   upsertCmsMedia,
   type AdminActor,
 } from '@/lib/cms-store';
+import { sanitizeAssetUrl, sanitizeEmailAddress } from '@/lib/url-safety';
 import { ResilientImage } from '@/components/ResilientImage';
 
 export function formatRelativeArabicTime(ms: number): string {
@@ -175,7 +176,7 @@ export const MediaManager: React.FC<MediaManagerProps> = ({
           >
             <div className="relative h-44 w-full bg-slate-100">
               <ResilientImage
-                src={item.url}
+                src={sanitizeAssetUrl(item.url)}
                 alt={item.alt || item.title}
                 fallbackTitle={item.title}
                 className="h-full w-full object-cover"
@@ -560,13 +561,17 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
               </div>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
-              <a
-                href={`mailto:${selected.senderEmail}?subject=${encodeURIComponent(`رد: ${selected.subject}`)}`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-[#0A3634] hover:bg-slate-50"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>الرد عبر البريد</span>
-              </a>
+              {sanitizeEmailAddress(selected.senderEmail) ? (
+                <a
+                  href={`mailto:${sanitizeEmailAddress(selected.senderEmail)}?subject=${encodeURIComponent(`رد: ${selected.subject}`)}`}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-[#0A3634] hover:bg-slate-50"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>الرد عبر البريد</span>
+                </a>
+              ) : (
+                <span className="text-[11px] text-slate-400">البريد غير صالح للرد</span>
+              )}
               <div className="flex items-center gap-2">
                 <button
                   type="button"

@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { HawzaCourse } from '@/data/hawza';
+import { sanitizeEmbedUrl, sanitizeExternalUrl } from '@/lib/url-safety';
 
 interface HawzaSectionProps {
   course: HawzaCourse;
@@ -124,6 +125,15 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
       : 'text-lg leading-loose';
 
   const activeChapter = course.chapters[activeChapterIdx] ?? course.chapters[0];
+  const safeCoursePdfUrl = sanitizeExternalUrl(course.pdfUrl);
+  const safeCourseEshiaUrl = sanitizeExternalUrl(course.eshiaUrl);
+  const safeArchiveOpenUrl = sanitizeExternalUrl(
+    course.archiveEmbedUrl.replace('/embed/', '/details/')
+  );
+  const safeArchiveEmbedUrl = sanitizeEmbedUrl(course.archiveEmbedUrl);
+  const safeEshiaEmbedUrl = sanitizeEmbedUrl(course.eshiaUrl);
+  const safeLessonStreamUrl = activeLesson ? sanitizeExternalUrl(activeLesson.streamUrl, '') : '';
+  const safeLessonPlayUrl = activeLesson ? sanitizeExternalUrl(activeLesson.playUrl) : '#';
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 pb-28 sm:px-6 lg:py-10">
@@ -177,7 +187,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
           {/* Dedicated Book PDF Download & Digital Library Actions */}
           <div className="flex flex-col gap-2.5 lg:w-80 lg:shrink-0">
             <a
-              href={course.pdfUrl}
+              href={safeCoursePdfUrl}
               target="_blank"
               rel="noopener noreferrer"
               download
@@ -189,7 +199,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
             </a>
 
             <a
-              href={course.eshiaUrl}
+              href={safeCourseEshiaUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
@@ -204,7 +214,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                 {course.pdfVolumes.map((vol) => (
                   <a
                     key={vol.url}
-                    href={vol.url}
+                    href={sanitizeExternalUrl(vol.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     download
@@ -243,7 +253,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
               )}
               {activeTeacher && (
                 <a
-                  href={activeTeacher.shiavoiceUrl}
+                  href={sanitizeExternalUrl(activeTeacher.shiavoiceUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400"
@@ -321,11 +331,11 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
               <div className="mt-4 space-y-3">
                 <audio
                   ref={audioRef}
-                  key={activeLesson.streamUrl}
+                  key={safeLessonStreamUrl}
                   controls
                   autoPlay={autoPlayTrigger}
                   preload="metadata"
-                  src={activeLesson.streamUrl}
+                  src={safeLessonStreamUrl || undefined}
                   onError={() => setAudioLoadError(true)}
                   className="h-11 w-full"
                 >
@@ -378,7 +388,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                   </div>
 
                   <a
-                    href={activeLesson.playUrl}
+                    href={safeLessonPlayUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[38px] items-center gap-1 text-xs font-medium text-emerald-900 hover:underline dark:text-emerald-400 whitespace-nowrap"
@@ -577,7 +587,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                         <span>فتح عارض الكتاب المصور</span>
                       </button>
                       <a
-                        href={course.pdfUrl}
+                        href={safeCoursePdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         download
@@ -600,7 +610,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                 <span>تصفح صفحات الكتاب المصورة بالتزامن مع الدرس الصوتي</span>
                 <div className="flex items-center gap-3">
                   <a
-                    href={course.pdfUrl}
+                    href={safeCoursePdfUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     download
@@ -610,7 +620,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                     <span>تحميل مباشر PDF</span>
                   </a>
                   <a
-                    href={course.archiveEmbedUrl.replace('/embed/', '/details/')}
+                    href={safeArchiveOpenUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-medium text-stone-700 hover:underline dark:text-stone-300"
@@ -621,12 +631,30 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                 </div>
               </div>
               <div className="h-[540px] w-full overflow-hidden rounded-b-2xl bg-stone-100 dark:bg-stone-950">
-                <iframe
-                  src={course.archiveEmbedUrl}
-                  title={`متصفح كتاب ${course.title}`}
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
+                {safeArchiveEmbedUrl ? (
+                  <iframe
+                    src={safeArchiveEmbedUrl}
+                    title={`متصفح كتاب ${course.title}`}
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
+                    <BookOpen className="h-9 w-9 text-emerald-900 dark:text-emerald-400" />
+                    <p className="max-w-md text-sm text-stone-700 dark:text-stone-300">
+                      رابط التضمين لهذا المقرر خارج النطاقات المعتمدة؛ يمكنك فتح الكتاب مباشرة أو تحميله بصيغة PDF.
+                    </p>
+                    <a
+                      href={safeArchiveOpenUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+                    >
+                      <span>فتح في نافذة مستقلة</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -637,7 +665,7 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-50 px-4 py-2.5 text-xs text-stone-600 dark:bg-stone-950/60 dark:text-stone-300">
                 <span>النص المحقق الكامل عبر مكتبة مدرسة الفقاهة</span>
                 <a
-                  href={course.eshiaUrl}
+                  href={safeCourseEshiaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-emerald-900 hover:underline dark:text-emerald-400"
@@ -647,11 +675,29 @@ export const HawzaSection: React.FC<HawzaSectionProps> = ({
                 </a>
               </div>
               <div className="h-[540px] w-full overflow-hidden rounded-b-2xl bg-white">
-                <iframe
-                  src={course.eshiaUrl}
-                  title={`النص الرقمي لكتاب ${course.title}`}
-                  className="h-full w-full border-0"
-                />
+                {safeEshiaEmbedUrl ? (
+                  <iframe
+                    src={safeEshiaEmbedUrl}
+                    title={`النص الرقمي لكتاب ${course.title}`}
+                    className="h-full w-full border-0"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
+                    <BookOpen className="h-9 w-9 text-emerald-900" />
+                    <p className="max-w-md text-sm text-stone-700">
+                      يمكنك مطالعة النص الرقمي الكامل للكتاب مباشرة في مكتبة مدرسة الفقاهة عبر الرابط أعلاه.
+                    </p>
+                    <a
+                      href={safeCourseEshiaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+                    >
+                      <span>فتح صفحة الكتاب في مكتبة الفقاهة</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           )}

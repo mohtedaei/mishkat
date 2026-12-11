@@ -46,6 +46,11 @@ import {
 import { useCmsData } from '@/hooks/useCmsData';
 import { useSavedItems } from '@/hooks/useSavedItems';
 import { subscribeAndCountVisitor } from '@/lib/firebase';
+import {
+  sanitizeAssetUrl,
+  sanitizeEmailAddress,
+  sanitizeExternalUrl,
+} from '@/lib/url-safety';
 import { AudioPlayerBar } from './AudioPlayerBar';
 import { HawzaSection } from './HawzaSection';
 import { OfflineIndicator } from './OfflineIndicator';
@@ -344,7 +349,7 @@ export const MishkatApp: React.FC = () => {
               <ArrowLeft className="h-4 w-4 shrink-0" />
             </button>
             <a
-              href={course.pdfUrl}
+              href={sanitizeExternalUrl(course.pdfUrl)}
               target="_blank"
               rel="noopener noreferrer"
               download
@@ -535,7 +540,7 @@ export const MishkatApp: React.FC = () => {
               <div className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900 lg:col-span-5">
                 <div className="relative flex-1 min-h-[260px]">
                   <ResilientImage
-                    src={settings.heroImageUrl}
+                    src={sanitizeAssetUrl(settings.heroImageUrl, '/images/hero-library.jpg')}
                     alt="قاعة مكتبة إسلامية تراثية تضم خزائن الكتب"
                     fallbackTitle={settings.siteName}
                     className="h-full w-full object-cover"
@@ -638,7 +643,7 @@ export const MishkatApp: React.FC = () => {
                     <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
                       <div className="flex items-center gap-2">
                         <a
-                          href={platform.url}
+                          href={sanitizeExternalUrl(platform.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
@@ -708,7 +713,7 @@ export const MishkatApp: React.FC = () => {
                           <div className="flex min-h-[76px] items-start gap-3.5">
                             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                               <ResilientImage
-                                src={scholar.photo}
+                                src={sanitizeAssetUrl(scholar.photo, '/images/courtyard-arch.jpg')}
                                 alt={scholar.name}
                                 fallbackTitle={scholar.name}
                                 fallbackSrc="/images/courtyard-arch.jpg"
@@ -734,11 +739,11 @@ export const MishkatApp: React.FC = () => {
 
                           <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                             <div className="flex min-w-0 items-center gap-2">
-                              {scholar.websiteUrl ? (
+                              {scholar.websiteUrl && sanitizeExternalUrl(scholar.websiteUrl, '') ? (
                                 <>
                                   <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                                   <a
-                                    href={scholar.websiteUrl}
+                                    href={sanitizeExternalUrl(scholar.websiteUrl)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     dir="ltr"
@@ -750,9 +755,9 @@ export const MishkatApp: React.FC = () => {
                                 </>
                               ) : null}
                               <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                              {scholar.instagramUrl ? (
+                              {scholar.instagramUrl && sanitizeExternalUrl(scholar.instagramUrl, '') ? (
                                 <a
-                                  href={scholar.instagramUrl}
+                                  href={sanitizeExternalUrl(scholar.instagramUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   dir="ltr"
@@ -846,7 +851,7 @@ export const MishkatApp: React.FC = () => {
               </div>
               <div className="relative min-h-[260px] sm:min-h-[290px] lg:col-span-5">
                 <ResilientImage
-                  src={settings.platformsBannerUrl}
+                  src={sanitizeAssetUrl(settings.platformsBannerUrl, '/images/platforms-arch.jpg')}
                   alt="مكتبة إسلامية كبرى بتصميم معماري تراثي وأقواس مزخرفة"
                   fallbackTitle="منصات الكتب الشيعية"
                   className="h-full w-full object-cover object-center"
@@ -954,7 +959,7 @@ export const MishkatApp: React.FC = () => {
                       <div className="mt-5 flex items-center justify-between gap-2 border-t border-stone-200 pt-4 dark:border-stone-800">
                         <div className="flex items-center gap-2">
                           <a
-                            href={platform.url}
+                            href={sanitizeExternalUrl(platform.url)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
@@ -1114,7 +1119,7 @@ export const MishkatApp: React.FC = () => {
                         <div className="flex min-h-[76px] items-start gap-3.5">
                           <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-700 dark:bg-stone-800">
                             <ResilientImage
-                              src={scholar.photo}
+                              src={sanitizeAssetUrl(scholar.photo, '/images/courtyard-arch.jpg')}
                               alt={scholar.name}
                               fallbackTitle={scholar.name}
                               fallbackSrc="/images/courtyard-arch.jpg"
@@ -1140,11 +1145,11 @@ export const MishkatApp: React.FC = () => {
 
                         <div className="mt-3 flex min-h-[44px] flex-col justify-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                           <div className="flex min-w-0 items-center gap-2">
-                            {scholar.websiteUrl ? (
+                            {scholar.websiteUrl && sanitizeExternalUrl(scholar.websiteUrl, '') ? (
                               <>
                                 <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
                                 <a
-                                  href={scholar.websiteUrl}
+                                  href={sanitizeExternalUrl(scholar.websiteUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   dir="ltr"
@@ -1156,9 +1161,9 @@ export const MishkatApp: React.FC = () => {
                               </>
                             ) : null}
                             <Instagram className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
-                            {scholar.instagramUrl ? (
+                            {scholar.instagramUrl && sanitizeExternalUrl(scholar.instagramUrl, '') ? (
                               <a
-                                href={scholar.instagramUrl}
+                                href={sanitizeExternalUrl(scholar.instagramUrl)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 dir="ltr"
@@ -1409,7 +1414,7 @@ export const MishkatApp: React.FC = () => {
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <a
-                              href={platform.url}
+                              href={sanitizeExternalUrl(platform.url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-900 px-3.5 py-2 text-xs font-medium text-white"
@@ -1446,7 +1451,7 @@ export const MishkatApp: React.FC = () => {
                           <div className="flex min-w-0 items-center gap-3">
                             <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700">
                               <ResilientImage
-                                src={scholar.photo}
+                                src={sanitizeAssetUrl(scholar.photo, '/images/courtyard-arch.jpg')}
                                 alt={scholar.name}
                                 fallbackTitle={scholar.name}
                                 fallbackSrc="/images/courtyard-arch.jpg"
@@ -1635,11 +1640,11 @@ export const MishkatApp: React.FC = () => {
               <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
               <span>للتواصل والاقتراحات:</span>
               <a
-                href={`mailto:${settings.contactEmail}`}
+                href={`mailto:${sanitizeEmailAddress(settings.contactEmail) || 'contact@mishkatalmarefa.com'}`}
                 dir="ltr"
                 className="font-medium text-emerald-900 hover:underline dark:text-emerald-400"
               >
-                {settings.contactEmail}
+                {sanitizeEmailAddress(settings.contactEmail) || settings.contactEmail}
               </a>
               <span aria-hidden="true">·</span>
               <button

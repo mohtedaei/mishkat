@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  ExternalLink,
   Feather,
   Loader2,
   LogIn,
@@ -107,24 +106,15 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                   {unauthorizedDomainHost && (
                     <div className="rounded-lg border border-rose-200/80 bg-white/80 p-2.5 text-[11px] text-slate-700">
                       <p className="font-bold text-slate-900">
-                        خطوة تفعيل الدومين في Firebase:
+                        خطوة تفعيل النطاق في إعدادات المصادقة:
                       </p>
                       <p className="mt-1">
-                        أضف الدومين{' '}
+                        أضف النطاق{' '}
                         <span dir="ltr" className="font-bold text-slate-900">
                           {unauthorizedDomainHost}
                         </span>{' '}
-                        إلى قائمة Authorized domains داخل إعدادات Authentication في مشروع Firebase.
+                        إلى قائمة Authorized domains داخل إعدادات Authentication في لوحة Firebase.
                       </p>
-                      <a
-                        href="https://console.firebase.google.com/project/ai-studio-applet-webapp-4603e/authentication/settings"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 font-bold text-[#0A3634] hover:underline"
-                      >
-                        <span>فتح إعدادات النطاقات في Firebase</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
                     </div>
                   )}
                 </div>

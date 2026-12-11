@@ -11,6 +11,11 @@ const cairo = Cairo({
 export const metadata: Metadata = {
   title: 'لوحة الإدارة الذكية | مشكاة المعرفة',
   description: 'لوحة التحكم الإدارية لإدارة محتوى مشكاة المعرفة والعلماء والكتب ودروس الحوزة.',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

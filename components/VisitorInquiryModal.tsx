@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Mail, Send, X } from 'lucide-react';
 import type { InquiryCategory } from '@/lib/cms-types';
 import { submitVisitorInquiry } from '@/lib/cms-store';
+import { sanitizeEmailAddress } from '@/lib/url-safety';
 
 interface VisitorInquiryModalProps {
   open: boolean;
@@ -26,6 +27,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
   const [category, setCategory] = useState<InquiryCategory>('اقتراح كتاب أو عالم');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [companyWebsite, setCompanyWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -35,11 +37,30 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+
+    // Silent honeypot rejection for automated spam bots
+    if (companyWebsite.trim().length > 0) {
+      setSubmitted(true);
+      setCompanyWebsite('');
+      return;
+    }
+
+    try {
+      const lastSent = Number(window.sessionStorage.getItem('mishkat_inq_last_ts') || '0');
+      if (lastSent && Date.now() - lastSent < 30_000) {
+        setErrorMsg('يرجى الانتظار ٣٠ ثانية قبل إرسال رسالة جديدة.');
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     if (senderName.trim().length < 2) {
       setErrorMsg('يرجى كتابة الاسم الكامل.');
       return;
     }
-    if (!senderEmail.includes('@')) {
+    const cleanEmail = sanitizeEmailAddress(senderEmail);
+    if (!cleanEmail) {
       setErrorMsg('يرجى إدخال بريد إلكتروني صحيح.');
       return;
     }
@@ -56,11 +77,16 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
     try {
       await submitVisitorInquiry({
         senderName,
-        senderEmail,
+        senderEmail: cleanEmail,
         category,
         subject,
         message,
       });
+      try {
+        window.sessionStorage.setItem('mishkat_inq_last_ts', String(Date.now()));
+      } catch {
+        // ignore storage errors
+      }
       setSubmitted(true);
       setSenderName('');
       setSenderEmail('');
@@ -137,6 +163,17 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="mishkat-inq-hp">Website</label>
+              <input
+                id="mishkat-inq-hp"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={companyWebsite}
+                onChange={(e) => setCompanyWebsite(e.target.value)}
+              />
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-stone-700 dark:text-stone-300">

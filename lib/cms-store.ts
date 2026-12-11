@@ -50,6 +50,12 @@ import {
   handleFirestoreError,
   OperationType,
 } from './firebase';
+import {
+  sanitizeAssetUrl,
+  sanitizeEmailAddress,
+  sanitizeExternalUrl,
+  sanitizeYoutubeId,
+} from './url-safety';
 
 export function toValidDocId(raw: string, prefix = 'item'): string {
   const cleaned = raw
@@ -113,14 +119,20 @@ export function subscribeSiteSettings(
           typeof d.heroDescription === 'string'
             ? d.heroDescription
             : DEFAULT_SITE_SETTINGS.heroDescription,
-        heroImageUrl:
+        heroImageUrl: sanitizeAssetUrl(
           typeof d.heroImageUrl === 'string' ? d.heroImageUrl : DEFAULT_SITE_SETTINGS.heroImageUrl,
-        platformsBannerUrl:
+          DEFAULT_SITE_SETTINGS.heroImageUrl
+        ),
+        platformsBannerUrl: sanitizeAssetUrl(
           typeof d.platformsBannerUrl === 'string'
             ? d.platformsBannerUrl
             : DEFAULT_SITE_SETTINGS.platformsBannerUrl,
+          DEFAULT_SITE_SETTINGS.platformsBannerUrl
+        ),
         contactEmail:
-          typeof d.contactEmail === 'string' ? d.contactEmail : DEFAULT_SITE_SETTINGS.contactEmail,
+          sanitizeEmailAddress(
+            typeof d.contactEmail === 'string' ? d.contactEmail : DEFAULT_SITE_SETTINGS.contactEmail
+          ) || DEFAULT_SITE_SETTINGS.contactEmail,
         footerSummary:
           typeof d.footerSummary === 'string'
             ? d.footerSummary
@@ -186,14 +198,20 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
           typeof d.heroDescription === 'string'
             ? d.heroDescription
             : DEFAULT_SITE_SETTINGS.heroDescription,
-        heroImageUrl:
+        heroImageUrl: sanitizeAssetUrl(
           typeof d.heroImageUrl === 'string' ? d.heroImageUrl : DEFAULT_SITE_SETTINGS.heroImageUrl,
-        platformsBannerUrl:
+          DEFAULT_SITE_SETTINGS.heroImageUrl
+        ),
+        platformsBannerUrl: sanitizeAssetUrl(
           typeof d.platformsBannerUrl === 'string'
             ? d.platformsBannerUrl
             : DEFAULT_SITE_SETTINGS.platformsBannerUrl,
+          DEFAULT_SITE_SETTINGS.platformsBannerUrl
+        ),
         contactEmail:
-          typeof d.contactEmail === 'string' ? d.contactEmail : DEFAULT_SITE_SETTINGS.contactEmail,
+          sanitizeEmailAddress(
+            typeof d.contactEmail === 'string' ? d.contactEmail : DEFAULT_SITE_SETTINGS.contactEmail
+          ) || DEFAULT_SITE_SETTINGS.contactEmail,
         footerSummary:
           typeof d.footerSummary === 'string'
             ? d.footerSummary
@@ -225,7 +243,7 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
         name: String(d.name ?? ''),
         institution: String(d.institution ?? ''),
         category: d.category,
-        url: String(d.url ?? ''),
+        url: sanitizeExternalUrl(String(d.url ?? '')),
         description: String(d.description ?? ''),
         highlights: Array.isArray(d.highlights) ? d.highlights : [],
         bookCount: String(d.bookCount ?? ''),
@@ -247,16 +265,20 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
         region: d.region,
         specialty: d.specialty,
         eraLabel: String(d.eraLabel ?? ''),
-        photo: String(d.photo ?? ''),
+        photo: d.photo ? sanitizeAssetUrl(String(d.photo), '/images/courtyard-arch.jpg') : '',
         websiteLabel: String(d.websiteLabel ?? ''),
-        websiteUrl: String(d.websiteUrl ?? ''),
+        websiteUrl: d.websiteUrl ? sanitizeExternalUrl(String(d.websiteUrl), '') : '',
         instagramLabel: String(d.instagramLabel ?? ''),
-        instagramUrl: String(d.instagramUrl ?? ''),
+        instagramUrl: d.instagramUrl ? sanitizeExternalUrl(String(d.instagramUrl), '') : '',
         shortBio: String(d.shortBio ?? ''),
         fullBio: String(d.fullBio ?? ''),
-        youtubeChannelSearch: String(d.youtubeChannelSearch ?? ''),
-        shiavoiceUrl: String(d.shiavoiceUrl ?? ''),
-        officialArchiveUrl: String(d.officialArchiveUrl ?? ''),
+        youtubeChannelSearch: d.youtubeChannelSearch
+          ? sanitizeExternalUrl(String(d.youtubeChannelSearch), '')
+          : '',
+        shiavoiceUrl: d.shiavoiceUrl ? sanitizeExternalUrl(String(d.shiavoiceUrl), '') : '',
+        officialArchiveUrl: d.officialArchiveUrl
+          ? sanitizeExternalUrl(String(d.officialArchiveUrl), '')
+          : '',
         officialArchiveName: String(d.officialArchiveName ?? ''),
         audioCountLabel: String(d.audioCountLabel ?? ''),
         videoCountLabel: String(d.videoCountLabel ?? ''),
@@ -276,9 +298,9 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
         title: String(d.title ?? ''),
         category: String(d.category ?? ''),
         platformName: String(d.platformName ?? ''),
-        platformUrl: String(d.platformUrl ?? ''),
-        pdfUrl: String(d.pdfUrl ?? ''),
-        readUrl: String(d.readUrl ?? ''),
+        platformUrl: sanitizeExternalUrl(String(d.platformUrl ?? '')),
+        pdfUrl: d.pdfUrl ? sanitizeExternalUrl(String(d.pdfUrl), '') : '',
+        readUrl: d.readUrl ? sanitizeExternalUrl(String(d.readUrl), '') : '',
         summary: String(d.summary ?? ''),
         deleted: Boolean(d.deleted),
         isCustom: Boolean(d.isCustom),
@@ -294,10 +316,17 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
         title: String(d.title ?? ''),
         author: String(d.author ?? ''),
         shortDesc: String(d.shortDesc ?? ''),
-        pdfUrl: String(d.pdfUrl ?? ''),
-        archiveEmbedUrl: String(d.archiveEmbedUrl ?? ''),
-        eshiaUrl: String(d.eshiaUrl ?? ''),
-        pdfVolumes: Array.isArray(d.pdfVolumes) ? d.pdfVolumes : [],
+        pdfUrl: d.pdfUrl ? sanitizeExternalUrl(String(d.pdfUrl), '') : '',
+        archiveEmbedUrl: d.archiveEmbedUrl
+          ? sanitizeExternalUrl(String(d.archiveEmbedUrl), '')
+          : '',
+        eshiaUrl: d.eshiaUrl ? sanitizeExternalUrl(String(d.eshiaUrl), '') : '',
+        pdfVolumes: Array.isArray(d.pdfVolumes)
+          ? d.pdfVolumes.map((vol: { label?: unknown; url?: unknown }) => ({
+              label: String(vol?.label ?? ''),
+              url: sanitizeExternalUrl(String(vol?.url ?? '')),
+            }))
+          : [],
         deleted: Boolean(d.deleted),
         isCustom: Boolean(d.isCustom),
       };
@@ -308,7 +337,7 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
       empty.media.push({
         id: docSnap.id,
         title: String(d.title ?? ''),
-        url: String(d.url ?? ''),
+        url: sanitizeAssetUrl(String(d.url ?? '')),
         alt: String(d.alt ?? ''),
         slot: d.slot ?? 'gallery',
       });
@@ -329,11 +358,13 @@ function expandCustomLecture(
   scholarName: string,
   topic: string
 ): ScholarLecture {
-  const youtubeId =
+  const safeRawUrl = sanitizeExternalUrl(raw.url, '');
+  const extractedId =
     raw.youtubeId ||
-    (raw.url.includes('v=')
-      ? new URLSearchParams(raw.url.split('?')[1] ?? '').get('v') ?? ''
+    (safeRawUrl.includes('v=')
+      ? new URLSearchParams(safeRawUrl.split('?')[1] ?? '').get('v') ?? ''
       : '');
+  const youtubeId = sanitizeYoutubeId(extractedId);
   return {
     id: raw.id,
     title: raw.title,
@@ -351,12 +382,12 @@ function expandCustomLecture(
     ],
     youtubeId,
     youtubeSearchUrl:
-      raw.type === 'video' && raw.url
-        ? raw.url
+      raw.type === 'video' && safeRawUrl
+        ? safeRawUrl
         : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${scholarName} ${raw.title}`)}`,
-    archiveUrl: raw.url || '',
-    audioStreamUrl: raw.type === 'audio' ? raw.url : undefined,
-    sourceUrl: raw.url || '',
+    archiveUrl: safeRawUrl,
+    audioStreamUrl: raw.type === 'audio' ? safeRawUrl : undefined,
+    sourceUrl: safeRawUrl,
     sourceName: raw.type === 'audio' ? 'رابط صوتي مضاف' : 'يوتيوب',
   };
 }
@@ -643,12 +674,16 @@ export async function submitVisitorInquiry(payload: {
   category: InquiryCategory;
   message: string;
 }): Promise<string> {
+  const cleanEmail = sanitizeEmailAddress(payload.senderEmail);
+  if (!cleanEmail) {
+    throw new Error('صيغة البريد الإلكتروني غير صالحة.');
+  }
   const id = createGeneratedId('inq');
   const path = `cms_inquiries/${id}`;
   try {
     await setDoc(doc(db, 'cms_inquiries', id), {
       senderName: payload.senderName.trim().slice(0, 150),
-      senderEmail: payload.senderEmail.trim().slice(0, 200),
+      senderEmail: cleanEmail,
       subject: payload.subject.trim().slice(0, 220),
       category: payload.category,
       message: payload.message.trim().slice(0, 3000),
@@ -755,9 +790,16 @@ export async function saveSiteSettings(
       heroBadge: next.heroBadge.trim().slice(0, 250),
       heroHeadline: next.heroHeadline.trim().slice(0, 250),
       heroDescription: next.heroDescription.trim().slice(0, 800),
-      heroImageUrl: next.heroImageUrl.trim().slice(0, 500),
-      platformsBannerUrl: next.platformsBannerUrl.trim().slice(0, 500),
-      contactEmail: next.contactEmail.trim().slice(0, 200),
+      heroImageUrl: sanitizeAssetUrl(next.heroImageUrl, DEFAULT_SITE_SETTINGS.heroImageUrl).slice(
+        0,
+        500
+      ),
+      platformsBannerUrl: sanitizeAssetUrl(
+        next.platformsBannerUrl,
+        DEFAULT_SITE_SETTINGS.platformsBannerUrl
+      ).slice(0, 500),
+      contactEmail:
+        sanitizeEmailAddress(next.contactEmail) || DEFAULT_SITE_SETTINGS.contactEmail,
       footerSummary: next.footerSummary.trim().slice(0, 400),
       footerDedication: next.footerDedication.trim().slice(0, 500),
       navItems: next.navItems.slice(0, 10),
@@ -826,7 +868,7 @@ export async function upsertCmsPlatform(
       name: platform.name.trim().slice(0, 200),
       institution: platform.institution.trim().slice(0, 240),
       category: platform.category,
-      url: platform.url.trim().slice(0, 500),
+      url: sanitizeExternalUrl(platform.url, 'https://ablibrary.net').slice(0, 500),
       description: platform.description.trim().slice(0, 1500),
       highlights: platform.highlights.slice(0, 12).map((h) => h.trim().slice(0, 200)).filter(Boolean),
       bookCount: platform.bookCount.trim().slice(0, 100),
@@ -907,20 +949,36 @@ export async function upsertCmsScholar(
       region: scholar.region,
       specialty: scholar.specialty,
       eraLabel: scholar.eraLabel.trim().slice(0, 120),
-      photo: scholar.photo.trim().slice(0, 600),
+      photo: scholar.photo.trim()
+        ? sanitizeAssetUrl(scholar.photo, '/images/courtyard-arch.jpg').slice(0, 600)
+        : '',
       websiteLabel: scholar.websiteLabel.trim().slice(0, 200),
-      websiteUrl: scholar.websiteUrl.trim().slice(0, 500),
+      websiteUrl: scholar.websiteUrl.trim()
+        ? sanitizeExternalUrl(scholar.websiteUrl, '').slice(0, 500)
+        : '',
       instagramLabel: scholar.instagramLabel.trim().slice(0, 200),
-      instagramUrl: scholar.instagramUrl.trim().slice(0, 500),
+      instagramUrl: scholar.instagramUrl.trim()
+        ? sanitizeExternalUrl(scholar.instagramUrl, '').slice(0, 500)
+        : '',
       shortBio: scholar.shortBio.trim().slice(0, 1000),
       fullBio: scholar.fullBio.trim().slice(0, 3000),
-      youtubeChannelSearch: scholar.youtubeChannelSearch.trim().slice(0, 500),
-      shiavoiceUrl: scholar.shiavoiceUrl.trim().slice(0, 500),
-      officialArchiveUrl: scholar.officialArchiveUrl.trim().slice(0, 500),
+      youtubeChannelSearch: scholar.youtubeChannelSearch.trim()
+        ? sanitizeExternalUrl(scholar.youtubeChannelSearch, '').slice(0, 500)
+        : '',
+      shiavoiceUrl: scholar.shiavoiceUrl.trim()
+        ? sanitizeExternalUrl(scholar.shiavoiceUrl, '').slice(0, 500)
+        : '',
+      officialArchiveUrl: scholar.officialArchiveUrl.trim()
+        ? sanitizeExternalUrl(scholar.officialArchiveUrl, '').slice(0, 500)
+        : '',
       officialArchiveName: scholar.officialArchiveName.trim().slice(0, 200),
       audioCountLabel: scholar.audioCountLabel.trim().slice(0, 120),
       videoCountLabel: scholar.videoCountLabel.trim().slice(0, 120),
-      customLectures: scholar.customLectures.slice(0, 30),
+      customLectures: scholar.customLectures.slice(0, 30).map((l) => ({
+        ...l,
+        url: l.url.trim() ? sanitizeExternalUrl(l.url, '').slice(0, 700) : '',
+        youtubeId: sanitizeYoutubeId(l.youtubeId),
+      })),
       deleted: Boolean(scholar.deleted),
       updatedByUid: actor.uid,
     };
@@ -1014,9 +1072,9 @@ export async function upsertCmsBook(
       title: book.title.trim().slice(0, 300),
       category: book.category.trim().slice(0, 120),
       platformName: book.platformName.trim().slice(0, 200),
-      platformUrl: book.platformUrl.trim().slice(0, 700),
-      pdfUrl: book.pdfUrl.trim().slice(0, 700),
-      readUrl: book.readUrl.trim().slice(0, 700),
+      platformUrl: sanitizeExternalUrl(book.platformUrl, 'https://ablibrary.net').slice(0, 700),
+      pdfUrl: book.pdfUrl.trim() ? sanitizeExternalUrl(book.pdfUrl, '').slice(0, 700) : '',
+      readUrl: book.readUrl.trim() ? sanitizeExternalUrl(book.readUrl, '').slice(0, 700) : '',
       summary: book.summary.trim().slice(0, 1500),
       deleted: Boolean(book.deleted),
       updatedByUid: actor.uid,
@@ -1101,10 +1159,15 @@ export async function upsertCmsHawza(
       title: course.title.trim().slice(0, 250),
       author: course.author.trim().slice(0, 240),
       shortDesc: course.shortDesc.trim().slice(0, 1200),
-      pdfUrl: course.pdfUrl.trim().slice(0, 700),
-      archiveEmbedUrl: course.archiveEmbedUrl.trim().slice(0, 700),
-      eshiaUrl: course.eshiaUrl.trim().slice(0, 700),
-      pdfVolumes: course.pdfVolumes.slice(0, 15),
+      pdfUrl: course.pdfUrl.trim() ? sanitizeExternalUrl(course.pdfUrl, '').slice(0, 700) : '',
+      archiveEmbedUrl: course.archiveEmbedUrl.trim()
+        ? sanitizeExternalUrl(course.archiveEmbedUrl, '').slice(0, 700)
+        : '',
+      eshiaUrl: course.eshiaUrl.trim() ? sanitizeExternalUrl(course.eshiaUrl, '').slice(0, 700) : '',
+      pdfVolumes: course.pdfVolumes.slice(0, 15).map((v) => ({
+        label: v.label.trim().slice(0, 120),
+        url: sanitizeExternalUrl(v.url, 'https://ablibrary.net').slice(0, 700),
+      })),
       deleted: Boolean(course.deleted),
       updatedByUid: actor.uid,
     };
@@ -1183,7 +1246,7 @@ export async function upsertCmsMedia(
     const snap = await getDoc(ref);
     const fields = {
       title: media.title.trim().slice(0, 200),
-      url: media.url.trim().slice(0, 700),
+      url: sanitizeAssetUrl(media.url).slice(0, 700),
       alt: media.alt.trim().slice(0, 300),
       slot: media.slot,
       updatedByUid: actor.uid,

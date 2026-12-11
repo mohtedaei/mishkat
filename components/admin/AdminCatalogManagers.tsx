@@ -51,6 +51,7 @@ import {
   upsertCmsScholar,
   type AdminActor,
 } from '@/lib/cms-store';
+import { sanitizeAssetUrl, sanitizeExternalUrl } from '@/lib/url-safety';
 import { ResilientImage } from '@/components/ResilientImage';
 
 // =========================================================================
@@ -245,7 +246,7 @@ export const PlatformsManager: React.FC<PlatformsManagerProps> = ({
 
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
               <a
-                href={p.url}
+                href={sanitizeExternalUrl(p.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0A3634] hover:underline"
@@ -668,7 +669,7 @@ export const ScholarsManager: React.FC<ScholarsManagerProps> = ({
             <div className="flex items-start gap-3">
               <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <ResilientImage
-                  src={s.photo}
+                  src={sanitizeAssetUrl(s.photo, '/images/courtyard-arch.jpg')}
                   alt={s.name}
                   fallbackTitle={s.name}
                   fallbackSrc="/images/courtyard-arch.jpg"

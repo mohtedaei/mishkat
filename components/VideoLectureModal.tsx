@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ScholarLecture } from '@/data/scholars';
+import { sanitizeExternalUrl, sanitizeYoutubeId } from '@/lib/url-safety';
 
 interface VideoLectureModalProps {
   lecture: ScholarLecture | null;
@@ -29,7 +30,12 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
 
   if (!lecture) return null;
 
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${lecture.youtubeId}?autoplay=1&rel=0`;
+  const safeYoutubeId = sanitizeYoutubeId(lecture.youtubeId);
+  const embedUrl = safeYoutubeId
+    ? `https://www.youtube-nocookie.com/embed/${safeYoutubeId}?autoplay=1&rel=0`
+    : '';
+  const safeYoutubeSearchUrl = sanitizeExternalUrl(lecture.youtubeSearchUrl);
+  const safeArchiveUrl = sanitizeExternalUrl(lecture.archiveUrl);
 
   return (
     <div
@@ -47,14 +53,23 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
 
         {/* Real Embedded Video Player */}
         <div className="relative aspect-video w-full bg-black">
-          <iframe
-            src={embedUrl}
-            title={lecture.title}
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
+          {embedUrl ? (
+            <iframe
+              src={embedUrl}
+              title={lecture.title}
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-white">
+              <Video className="h-9 w-9 text-amber-300" />
+              <p className="text-sm text-stone-200">
+                تعذر التحقق من معرف الفيديو للتشغيل المضمن؛ يمكنك فتح المحاضرة مباشرة عبر الرابط الموثق أدناه.
+              </p>
+            </div>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -102,7 +117,7 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
 
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href={lecture.youtubeSearchUrl}
+              href={safeYoutubeSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
@@ -112,7 +127,7 @@ export const VideoLectureModal: React.FC<VideoLectureModalProps> = ({
               <ExternalLink className="h-3.5 w-3.5 opacity-80" />
             </a>
             <a
-              href={lecture.archiveUrl}
+              href={safeArchiveUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800 whitespace-nowrap"

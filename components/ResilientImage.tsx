@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { BookOpen } from 'lucide-react';
+import { sanitizeAssetUrl } from '@/lib/url-safety';
 
 interface ResilientImageProps {
   src: string;
@@ -39,7 +40,11 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
     );
   }
 
-  const activeSrc = stage === 'fallback' && fallbackSrc ? fallbackSrc : src;
+  const safeSrc = sanitizeAssetUrl(src, '/images/courtyard-arch.jpg');
+  const safeFallback = fallbackSrc
+    ? sanitizeAssetUrl(fallbackSrc, '/images/courtyard-arch.jpg')
+    : undefined;
+  const activeSrc = stage === 'fallback' && safeFallback ? safeFallback : safeSrc;
 
   return (
     // eslint-disable-next-line @next/next/no-img-element

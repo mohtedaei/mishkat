@@ -19,6 +19,12 @@ import {
   X,
 } from 'lucide-react';
 import type { Scholar, ScholarBook, ScholarLecture } from '@/data/scholars';
+import {
+  sanitizeAssetUrl,
+  sanitizeEmbedUrl,
+  sanitizeExternalUrl,
+  sanitizeYoutubeId,
+} from '@/lib/url-safety';
 import { ResilientImage } from './ResilientImage';
 
 interface ScholarSectionProps {
@@ -114,9 +120,14 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
   );
 
   const isScholarSaved = savedScholarIds.includes(scholar.id);
-  const shiavoiceArchiveUrl =
+  const shiavoiceArchiveUrl = sanitizeExternalUrl(
     scholar.shiavoiceUrl ||
-    `https://shiavoice.com/search?q=${encodeURIComponent(scholar.name)}`;
+      `https://shiavoice.com/search?q=${encodeURIComponent(scholar.name)}`
+  );
+  const safeWebsiteUrl = scholar.websiteUrl ? sanitizeExternalUrl(scholar.websiteUrl, '') : '';
+  const safeInstagramUrl = scholar.instagramUrl ? sanitizeExternalUrl(scholar.instagramUrl, '') : '';
+  const safeYoutubeChannelSearch = sanitizeExternalUrl(scholar.youtubeChannelSearch);
+  const safeOfficialArchiveUrl = sanitizeExternalUrl(scholar.officialArchiveUrl);
   const googleBooksUrl = `https://www.google.com/search?q=${encodeURIComponent(
     `كتب ومؤلفات ${scholar.name}`
   )}`;
@@ -169,10 +180,10 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             {/* Official Personal Website & Instagram Info */}
             <dl
               className={`mt-6 grid grid-cols-1 gap-4 border-t border-stone-200 pt-5 text-sm dark:border-stone-800 ${
-                scholar.websiteUrl ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
+                safeWebsiteUrl ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
               }`}
             >
-              {scholar.websiteUrl ? (
+              {safeWebsiteUrl ? (
                 <div className="flex items-start gap-3">
                   <Globe className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900 dark:text-emerald-400" />
                   <div className="min-w-0">
@@ -181,7 +192,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                     </dt>
                     <dd className="mt-0.5 truncate font-medium text-stone-900 dark:text-stone-100">
                       <a
-                        href={scholar.websiteUrl}
+                        href={safeWebsiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
@@ -201,9 +212,9 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                     الحساب الرسمي في إنستغرام
                   </dt>
                   <dd className="mt-0.5 font-medium text-stone-900 dark:text-stone-100">
-                    {scholar.instagramUrl ? (
+                    {safeInstagramUrl ? (
                       <a
-                        href={scholar.instagramUrl}
+                        href={safeInstagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-emerald-900 hover:underline dark:text-emerald-300"
@@ -233,7 +244,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                 <ExternalLink className="h-3.5 w-3.5 opacity-80" />
               </a>
               <a
-                href={scholar.youtubeChannelSearch}
+                href={safeYoutubeChannelSearch}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
@@ -243,7 +254,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                 <ExternalLink className="h-3.5 w-3.5 opacity-70" />
               </a>
               <a
-                href={scholar.officialArchiveUrl}
+                href={safeOfficialArchiveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-stone-300 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700 whitespace-nowrap"
@@ -257,7 +268,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
 
           <div className="relative min-h-[260px] bg-stone-900 lg:col-span-4">
             <ResilientImage
-              src={scholar.photo}
+              src={sanitizeAssetUrl(scholar.photo, '/images/courtyard-arch.jpg')}
               alt={scholar.name}
               fallbackTitle={scholar.name}
               fallbackSrc="/images/courtyard-arch.jpg"
@@ -440,9 +451,10 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               const isPlayingThis = activeAudioId === lecture.id;
               const isExpanded = expandedLectureId === lecture.id;
               const isSaved = savedLectureIds.includes(lecture.id);
-              const lectureSourceUrl =
+              const lectureSourceUrl = sanitizeExternalUrl(
                 lecture.sourceUrl ||
-                (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
+                  (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl)
+              );
               const lectureSourceLabel =
                 lecture.audioStreamUrl || lecture.sourceName === 'موقع صوت الشيعة'
                   ? 'فتح المحاضرة في موقع صوت الشيعة'
@@ -592,7 +604,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               مصدر القسم المرئي: <strong>منصة يوتيوب (YouTube)</strong>
             </span>
             <a
-              href={scholar.youtubeChannelSearch}
+              href={safeYoutubeChannelSearch}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 font-medium text-emerald-900 hover:underline dark:text-emerald-400"
@@ -672,7 +684,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                 تم جلب كافة المحاضرات الصوتية لهذا المحاضر من موقع صوت الشيعة؛ وللانتقال إلى تسجيلاته المرئية على يوتيوب اضغط الزر أدناه.
               </p>
               <a
-                href={scholar.youtubeChannelSearch}
+                href={safeYoutubeChannelSearch}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
@@ -704,7 +716,10 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {visibleVideoLectures.map((lecture) => {
               const isSaved = savedLectureIds.includes(lecture.id);
-              const thumbUrl = `https://i.ytimg.com/vi/${lecture.youtubeId}/hqdefault.jpg`;
+              const safeVideoId = sanitizeYoutubeId(lecture.youtubeId);
+              const thumbUrl = safeVideoId
+                ? `https://i.ytimg.com/vi/${safeVideoId}/hqdefault.jpg`
+                : '/images/courtyard-arch.jpg';
               return (
                 <article
                   key={lecture.id}
@@ -758,7 +773,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                           <span>تشغيل المحاضرة المرئية</span>
                         </button>
                         <a
-                          href={lecture.youtubeSearchUrl}
+                          href={sanitizeExternalUrl(lecture.youtubeSearchUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800 whitespace-nowrap"
@@ -819,17 +834,24 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
             const bookGoogleUrl = `https://www.google.com/search?q=${encodeURIComponent(
               `"${activeBook.title}" ${scholar.name}`
             )}`;
-            const downloadHref = activeBook.pdfUrl || pdfSearchFallback;
-            const gviewUrl = activeBook.pdfUrl
-              ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(activeBook.pdfUrl)}`
+            const safePdfUrl = activeBook.pdfUrl ? sanitizeExternalUrl(activeBook.pdfUrl, '') : '';
+            const safeReadUrl = activeBook.readUrl
+              ? sanitizeExternalUrl(activeBook.readUrl, '')
+              : '';
+            const safePlatformUrl = sanitizeExternalUrl(activeBook.platformUrl);
+            const downloadHref = safePdfUrl || pdfSearchFallback;
+            const gviewUrl = safePdfUrl
+              ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(safePdfUrl)}`
               : null;
-            const primaryReadUrl = activeBook.readUrl || gviewUrl;
-            const currentIframeUrl =
-              bookViewerEngine === 'gview' && gviewUrl ? gviewUrl : primaryReadUrl;
+            const primaryReadUrl = safeReadUrl || gviewUrl;
+            const currentIframeUrl = sanitizeEmbedUrl(
+              bookViewerEngine === 'gview' && gviewUrl ? gviewUrl : primaryReadUrl
+            );
             const canSwitchGview =
               Boolean(gviewUrl) &&
-              Boolean(activeBook.readUrl) &&
-              !activeBook.readUrl?.includes('docs.google.com/gview');
+              Boolean(safeReadUrl) &&
+              !safeReadUrl.includes('docs.google.com/gview') &&
+              Boolean(sanitizeEmbedUrl(safeReadUrl));
 
             return (
               <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
@@ -852,14 +874,14 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                       href={downloadHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      download={Boolean(activeBook.pdfUrl)}
+                      download={Boolean(safePdfUrl)}
                       className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-900 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"
                     >
                       <Download className="h-4 w-4" />
-                      <span>{activeBook.pdfUrl ? 'تحميل الكتاب PDF' : 'بحث PDF في قوقل'}</span>
+                      <span>{safePdfUrl ? 'تحميل الكتاب PDF' : 'بحث PDF في قوقل'}</span>
                     </a>
                     <a
-                      href={activeBook.platformUrl}
+                      href={safePlatformUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:hover:bg-stone-800 whitespace-nowrap"
@@ -954,7 +976,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                       </p>
                       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                         <a
-                          href={activeBook.platformUrl}
+                          href={safePlatformUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-xs font-medium text-white hover:bg-emerald-800 whitespace-nowrap"
@@ -1019,7 +1041,8 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
               const bookGoogleUrl = `https://www.google.com/search?q=${encodeURIComponent(
                 `"${book.title}" ${scholar.name}`
               )}`;
-              const hasDirectPdf = Boolean(book.pdfUrl);
+              const safeBookPdfUrl = book.pdfUrl ? sanitizeExternalUrl(book.pdfUrl, '') : '';
+              const hasDirectPdf = Boolean(safeBookPdfUrl);
               return (
                 <div
                   key={book.title}
@@ -1059,7 +1082,7 @@ export const ScholarSection: React.FC<ScholarSectionProps> = ({
                       <span>قراءة الكتاب في الموقع</span>
                     </button>
                     <a
-                      href={book.pdfUrl || pdfSearchUrl}
+                      href={safeBookPdfUrl || pdfSearchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       download={hasDirectPdf}

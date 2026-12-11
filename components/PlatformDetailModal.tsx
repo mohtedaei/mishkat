@@ -3,6 +3,7 @@
 import React from 'react';
 import { Bookmark, BookOpen, ExternalLink, Globe, X } from 'lucide-react';
 import type { BookPlatform } from '@/data/platforms';
+import { sanitizeExternalUrl } from '@/lib/url-safety';
 import { ResilientImage } from './ResilientImage';
 
 interface PlatformDetailModalProps {
@@ -105,7 +106,7 @@ export const PlatformDetailModal: React.FC<PlatformDetailModalProps> = ({
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <a
-              href={platform.url}
+              href={sanitizeExternalUrl(platform.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 whitespace-nowrap"

@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ScholarLecture } from '@/data/scholars';
+import { sanitizeExternalUrl, sanitizeYoutubeId } from '@/lib/url-safety';
 
 interface AudioPlayerBarProps {
   lecture: ScholarLecture | null;
@@ -26,15 +27,22 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
 
   if (!lecture) return null;
 
-  const hasDirectStream = Boolean(lecture.audioStreamUrl) && !streamFailed;
-  const externalHref =
+  const safeAudioStreamUrl = lecture.audioStreamUrl
+    ? sanitizeExternalUrl(lecture.audioStreamUrl, '')
+    : '';
+  const hasDirectStream = Boolean(safeAudioStreamUrl) && !streamFailed;
+  const externalHref = sanitizeExternalUrl(
     lecture.sourceUrl ||
-    (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl);
+      (lecture.audioStreamUrl ? lecture.archiveUrl : lecture.youtubeSearchUrl)
+  );
   const externalLabel =
     hasDirectStream || lecture.sourceName === 'موقع صوت الشيعة'
       ? 'فتح في صوت الشيعة'
       : 'تشغيل على يوتيوب';
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${lecture.youtubeId}?autoplay=1&rel=0`;
+  const safeYoutubeId = sanitizeYoutubeId(lecture.youtubeId);
+  const embedUrl = safeYoutubeId
+    ? `https://www.youtube-nocookie.com/embed/${safeYoutubeId}?autoplay=1&rel=0`
+    : '';
 
   return (
     <div
@@ -109,17 +117,17 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <audio
-                key={lecture.audioStreamUrl}
+                key={safeAudioStreamUrl}
                 controls
                 autoPlay
                 preload="metadata"
-                src={lecture.audioStreamUrl}
+                src={safeAudioStreamUrl}
                 onError={() => setStreamFailed(true)}
                 className="h-10 w-full"
               >
                 متصفحك لا يدعم مشغل الصوت المباشر.
               </audio>
-              {lecture.youtubeId && (
+              {safeYoutubeId && (
                 <button
                   type="button"
                   onClick={() => setStreamFailed(true)}
@@ -130,7 +138,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               )}
             </div>
           </div>
-        ) : lecture.youtubeId ? (
+        ) : embedUrl ? (
           <div
             className={`mt-3 overflow-hidden rounded-xl border border-stone-200 bg-black dark:border-stone-800 ${
               minimized ? 'h-0 border-0 mt-0' : 'h-36 sm:h-44'
