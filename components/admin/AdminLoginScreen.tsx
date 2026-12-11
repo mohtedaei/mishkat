@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  ExternalLink,
   Feather,
   Loader2,
   LogIn,
@@ -11,23 +12,28 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { ADMIN_BOOTSTRAP_EMAIL } from '@/lib/firebase';
 
 interface AdminLoginScreenProps {
   loading: boolean;
   signingIn: boolean;
-  unauthorizedEmail: string | null;
+  isUnauthorized: boolean;
   errorMessage: string | null;
+  unauthorizedDomainHost: string | null;
+  showRedirectFallback: boolean;
   onGoogleLogin: () => void;
+  onGoogleRedirectLogin: () => void;
   onSignOut: () => void;
 }
 
 export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
   loading,
   signingIn,
-  unauthorizedEmail,
+  isUnauthorized,
   errorMessage,
+  unauthorizedDomainHost,
+  showRedirectFallback,
   onGoogleLogin,
+  onGoogleRedirectLogin,
   onSignOut,
 }) => {
   return (
@@ -62,18 +68,14 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 جارٍ التحقق من جلسة المشرف...
               </p>
             </div>
-          ) : unauthorizedEmail ? (
+          ) : isUnauthorized ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div className="text-xs leading-relaxed">
                   <p className="font-bold">هذا الحساب غير مصرح له بالدخول</p>
                   <p className="mt-1">
-                    تم تسجيل الدخول بالبريد الإلكتروني{' '}
-                    <span dir="ltr" className="font-semibold">
-                      {unauthorizedEmail}
-                    </span>{' '}
-                    وهو لا يملك صلاحية المشرف.
+                    الحساب المسجل حالياً لا يملك صلاحية المشرف. يرجى تسجيل الخروج والدخول بحساب الإدارة المعتمد.
                   </p>
                 </div>
               </div>
@@ -84,7 +86,7 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#0A3634] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D4643]"
               >
                 <LogOut className="h-4 w-4" />
-                <span>تسجيل الخروج والدخول بحساب المشرف</span>
+                <span>تسجيل الخروج والمحاولة بحساب آخر</span>
               </button>
             </div>
           ) : (
@@ -94,19 +96,38 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                 <div className="text-xs leading-relaxed">
                   <p className="font-bold text-slate-900">تسجيل الدخول الآمن</p>
                   <p className="mt-1">
-                    سجّل الدخول عبر حساب Google الإداري المعتمد (
-                    <span dir="ltr" className="font-semibold text-slate-900">
-                      {ADMIN_BOOTSTRAP_EMAIL}
-                    </span>
-                    ) للوصول إلى كافة أدوات التعديل والنشر الفوري.
+                    سجّل الدخول باستخدام حساب Google المصرح له بالإدارة للوصول إلى كافة أدوات التعديل والنشر الفوري.
                   </p>
                 </div>
               </div>
 
               {errorMessage && (
-                <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-                  {errorMessage}
-                </p>
+                <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-relaxed font-medium text-rose-800">
+                  <p>{errorMessage}</p>
+                  {unauthorizedDomainHost && (
+                    <div className="rounded-lg border border-rose-200/80 bg-white/80 p-2.5 text-[11px] text-slate-700">
+                      <p className="font-bold text-slate-900">
+                        خطوة تفعيل الدومين في Firebase:
+                      </p>
+                      <p className="mt-1">
+                        أضف الدومين{' '}
+                        <span dir="ltr" className="font-bold text-slate-900">
+                          {unauthorizedDomainHost}
+                        </span>{' '}
+                        إلى قائمة Authorized domains داخل إعدادات Authentication في مشروع Firebase.
+                      </p>
+                      <a
+                        href="https://console.firebase.google.com/project/ai-studio-applet-webapp-4603e/authentication/settings"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 font-bold text-[#0A3634] hover:underline"
+                      >
+                        <span>فتح إعدادات النطاقات في Firebase</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  )}
+                </div>
               )}
 
               <button
@@ -126,6 +147,17 @@ export const AdminLoginScreen: React.FC<AdminLoginScreenProps> = ({
                     : 'تسجيل الدخول بحساب المشرف (Google)'}
                 </span>
               </button>
+
+              {showRedirectFallback && (
+                <button
+                  type="button"
+                  onClick={onGoogleRedirectLogin}
+                  disabled={signingIn}
+                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#0A3634] transition-colors hover:bg-slate-50 disabled:opacity-60"
+                >
+                  <span>تسجيل الدخول عبر إعادة التوجيه (بديل عند حظر النوافذ)</span>
+                </button>
+              )}
             </div>
           )}
 

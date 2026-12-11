@@ -704,8 +704,8 @@ export const AuditLogViewer: React.FC<{ logs: CmsAuditLogItem[] }> = ({ logs }) 
                     <p className="mt-1 text-xs text-slate-600">{log.details}</p>
                   </div>
                   <div className="shrink-0 text-left sm:text-left">
-                    <p dir="ltr" className="text-[11px] font-semibold text-slate-700">
-                      {log.actorEmail}
+                    <p className="text-[11px] font-semibold text-slate-700">
+                      مشرف النظام
                     </p>
                     <p className="mt-0.5 text-[11px] text-slate-400 tabular-nums">
                       {formatRelativeArabicTime(log.createdAtMs)}

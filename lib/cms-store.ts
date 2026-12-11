@@ -46,7 +46,6 @@ import {
   type PublicCmsOverlay,
 } from './cms-types';
 import {
-  ADMIN_BOOTSTRAP_EMAIL,
   db,
   handleFirestoreError,
   OperationType,
@@ -81,11 +80,12 @@ function timestampToMs(val: unknown): number {
 }
 
 export async function verifyIsAdminUser(user: User | null): Promise<boolean> {
-  if (!user || !user.emailVerified) return false;
-  if (user.email?.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL) return true;
+  if (!user) return false;
   try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    return snap.exists();
+    // Firestore security rules enforce isVerifiedAdmin() on /admins/{uid};
+    // non-admin accounts receive permission-denied while verified admins succeed.
+    await getDoc(doc(db, 'admins', user.uid));
+    return true;
   } catch {
     return false;
   }

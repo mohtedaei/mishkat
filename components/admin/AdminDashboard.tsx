@@ -24,7 +24,13 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { auth, logOut, signInWithGoogle } from '@/lib/firebase';
+import {
+  auth,
+  consumeGoogleRedirectResult,
+  logOut,
+  signInWithGoogle,
+  signInWithGoogleRedirect,
+} from '@/lib/firebase';
 import {
   loadAdminPrivateData,
   loadPublicCmsOverlay,
@@ -96,8 +102,10 @@ export const AdminDashboard: React.FC = () => {
   const [signingIn, setSigningIn] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(null);
+  const [isUnauthorized, setIsUnauthorized] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [unauthorizedDomainHost, setUnauthorizedDomainHost] = useState<string | null>(null);
+  const [showRedirectFallback, setShowRedirectFallback] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -141,13 +149,69 @@ export const AdminDashboard: React.FC = () => {
     }
   }, []);
 
+  const mapAuthErrorToArabic = useCallback((err: unknown) => {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code?: unknown }).code ?? '')
+        : '';
+    const msg = err instanceof Error ? err.message : '';
+    const combined = `${code} ${msg}`.toLowerCase();
+
+    if (combined.includes('unauthorized-domain')) {
+      const host =
+        typeof window !== 'undefined' ? window.location.hostname : 'هذا النطاق';
+      setUnauthorizedDomainHost(host);
+      setShowRedirectFallback(false);
+      setAuthError(
+        `النطاق الحالي (${host}) غير مضاف بعد إلى قائمة النطاقات المصرح بها في Firebase Authentication.`
+      );
+      return;
+    }
+
+    setUnauthorizedDomainHost(null);
+
+    if (combined.includes('popup-blocked')) {
+      setShowRedirectFallback(true);
+      setAuthError(
+        'حظر المتصفح نافذة تسجيل الدخول المنبثقة. يمكنك السماح بالنوافذ المنبثقة أو استخدام زر إعادة التوجيه بالأسفل.'
+      );
+      return;
+    }
+
+    if (combined.includes('popup-closed-by-user') || combined.includes('cancelled-popup-request')) {
+      setAuthError('تم إغلاق نافذة تسجيل الدخول قبل إتمام المصادقة.');
+      return;
+    }
+
+    if (combined.includes('operation-not-allowed')) {
+      setAuthError('تسجيل الدخول بحساب Google غير مفعّل حالياً في إعدادات Firebase Authentication.');
+      return;
+    }
+
+    if (combined.includes('network-request-failed')) {
+      setAuthError('تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت ثم أعد المحاولة.');
+      return;
+    }
+
+    setShowRedirectFallback(true);
+    setAuthError(
+      code
+        ? `تعذر إتمام تسجيل الدخول (${code}). يرجى المحاولة مرة أخرى.`
+        : 'تعذر إتمام تسجيل الدخول. يرجى المحاولة مرة أخرى.'
+    );
+  }, []);
+
   useEffect(() => {
+    void consumeGoogleRedirectResult().catch((err) => {
+      mapAuthErrorToArabic(err);
+    });
+
     const unsub = onAuthStateChanged(auth, (user) => {
       void (async () => {
         if (!user) {
           setAuthUser(null);
           setIsAdmin(false);
-          setUnauthorizedEmail(null);
+          setIsUnauthorized(false);
           setAuthLoading(false);
           return;
         }
@@ -155,15 +219,17 @@ export const AdminDashboard: React.FC = () => {
         if (!ok) {
           setAuthUser(null);
           setIsAdmin(false);
-          setUnauthorizedEmail(user.email ?? 'حساب غير معروف');
+          setIsUnauthorized(true);
           setAuthLoading(false);
           return;
         }
 
         setAuthUser(user);
         setIsAdmin(true);
-        setUnauthorizedEmail(null);
+        setIsUnauthorized(false);
         setAuthError(null);
+        setUnauthorizedDomainHost(null);
+        setShowRedirectFallback(false);
         setAuthLoading(false);
 
         if (loginLoggedUidRef.current !== user.uid) {
@@ -175,7 +241,7 @@ export const AdminDashboard: React.FC = () => {
               'جلسة المشرف',
               user.uid,
               'دخول إداري موثق',
-              `تسجيل دخول إلى لوحة الإدارة عبر ${user.email ?? ''}`
+              'تسجيل دخول إداري موثق إلى لوحة التحكم'
             );
           } catch {
             // Best effort audit log on login
@@ -188,27 +254,35 @@ export const AdminDashboard: React.FC = () => {
       unsub();
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, [refreshAllData]);
+  }, [mapAuthErrorToArabic, refreshAllData]);
 
   const handleGoogleLogin = async () => {
     setSigningIn(true);
     setAuthError(null);
+    setUnauthorizedDomainHost(null);
     try {
       await signInWithGoogle();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('تم إغلاق نافذة تسجيل الدخول قبل إتمام المصادقة.');
-      } else {
-        setAuthError('تعذر إتمام تسجيل الدخول. يرجى المحاولة مرة أخرى.');
-      }
+      mapAuthErrorToArabic(err);
     } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleGoogleRedirectLogin = async () => {
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      await signInWithGoogleRedirect();
+    } catch (err) {
+      mapAuthErrorToArabic(err);
       setSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
     loginLoggedUidRef.current = null;
+    setIsUnauthorized(false);
     await logOut();
   };
 
@@ -263,9 +337,12 @@ export const AdminDashboard: React.FC = () => {
       <AdminLoginScreen
         loading={authLoading}
         signingIn={signingIn}
-        unauthorizedEmail={unauthorizedEmail}
+        isUnauthorized={isUnauthorized}
         errorMessage={authError}
+        unauthorizedDomainHost={unauthorizedDomainHost}
+        showRedirectFallback={showRedirectFallback}
         onGoogleLogin={() => void handleGoogleLogin()}
+        onGoogleRedirectLogin={() => void handleGoogleRedirectLogin()}
         onSignOut={() => void handleSignOut()}
       />
     );
@@ -480,10 +557,10 @@ export const AdminDashboard: React.FC = () => {
         <div className="border-t border-white/10 p-3.5">
           <div className="rounded-xl bg-white/5 px-3 py-2.5">
             <p className="text-[10px] font-semibold text-emerald-200/70">
-              المشرف النشط ({admins.length > 0 ? `${admins.length} مشرف` : 'حساب معتمد'})
+              الجلسة الإدارية ({admins.length > 0 ? `${admins.length} مشرف` : 'حساب معتمد'})
             </p>
-            <p dir="ltr" className="mt-0.5 truncate text-xs font-semibold text-white">
-              {actor.email}
+            <p className="mt-0.5 truncate text-xs font-semibold text-white">
+              المشرف العام (البريد مخفي)
             </p>
           </div>
           <button

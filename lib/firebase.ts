@@ -3,8 +3,10 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type UserCredential,
 } from 'firebase/auth';
@@ -25,10 +27,16 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const ADMIN_BOOTSTRAP_EMAIL = 'mohtedaei@gmail.com';
-
 export async function signInWithGoogle(): Promise<UserCredential> {
   return signInWithPopup(auth, googleProvider);
+}
+
+export async function signInWithGoogleRedirect(): Promise<void> {
+  return signInWithRedirect(auth, googleProvider);
+}
+
+export async function consumeGoogleRedirectResult(): Promise<UserCredential | null> {
+  return getRedirectResult(auth);
 }
 
 export async function logOut(): Promise<void> {
