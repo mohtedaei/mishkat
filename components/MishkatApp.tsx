@@ -55,7 +55,6 @@ import { AudioPlayerBar } from './AudioPlayerBar';
 import { HawzaSection } from './HawzaSection';
 import { OfflineIndicator } from './OfflineIndicator';
 import { PlatformDetailModal } from './PlatformDetailModal';
-import { PWAInstallButton } from './PWAInstallButton';
 import { ResilientImage } from './ResilientImage';
 import { ScholarSection } from './ScholarSection';
 import { VideoLectureModal } from './VideoLectureModal';
@@ -532,7 +531,6 @@ export const MishkatApp: React.FC = () => {
                         </>
                       )}
                     </button>
-                    <PWAInstallButton />
                   </div>
                 </div>
               </div>
