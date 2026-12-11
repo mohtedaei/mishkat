@@ -43,6 +43,7 @@ import {
   type ScholarRegion,
   type ScholarSpecialty,
 } from '@/data/scholars';
+import { useCmsData } from '@/hooks/useCmsData';
 import { useSavedItems } from '@/hooks/useSavedItems';
 import { subscribeAndCountVisitor } from '@/lib/firebase';
 import { AudioPlayerBar } from './AudioPlayerBar';
@@ -53,23 +54,9 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { ResilientImage } from './ResilientImage';
 import { ScholarSection } from './ScholarSection';
 import { VideoLectureModal } from './VideoLectureModal';
+import { VisitorInquiryModal } from './VisitorInquiryModal';
 
 type AppView = 'home' | 'platforms' | 'scholars' | 'hawza' | 'saved';
-
-const TOTAL_SCHOLAR_LECTURES = SCHOLARS.reduce(
-  (sum, s) => sum + s.audioLectures.length + s.videoLectures.length,
-  0
-);
-
-const TOTAL_HAWZA_LESSONS = HAWZA_COURSES.reduce(
-  (sum, c) =>
-    sum + c.teachers.reduce((tSum, t) => tSum + t.lessons.length, 0),
-  0
-);
-
-const TOTAL_HAWZA_TEACHERS = new Set(
-  HAWZA_COURSES.flatMap((c) => c.teachers.map((t) => t.name))
-).size;
 
 export const MishkatApp: React.FC = () => {
   const [view, setView] = useState<AppView>('home');
@@ -86,7 +73,35 @@ export const MishkatApp: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
 
+  const { settings, platforms, scholars, hawzaCourses } = useCmsData();
+
+  const totalScholarLectures = useMemo(
+    () =>
+      scholars.reduce(
+        (sum, s) => sum + s.audioLectures.length + s.videoLectures.length,
+        0
+      ),
+    [scholars]
+  );
+
+  const totalHawzaLessons = useMemo(
+    () =>
+      hawzaCourses.reduce(
+        (sum, c) =>
+          sum + c.teachers.reduce((tSum, t) => tSum + t.lessons.length, 0),
+        0
+      ),
+    [hawzaCourses]
+  );
+
+  const totalHawzaTeachers = useMemo(
+    () =>
+      new Set(hawzaCourses.flatMap((c) => c.teachers.map((t) => t.name))).size,
+    [hawzaCourses]
+  );
+
   const [detailPlatform, setDetailPlatform] = useState<BookPlatform | null>(null);
+  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [activeAudio, setActiveAudio] = useState<{
     lecture: ScholarLecture;
     scholarName: string;
@@ -112,6 +127,9 @@ export const MishkatApp: React.FC = () => {
         if (savedTheme === 'dark') {
           document.documentElement.classList.add('dark');
           setIsDark(true);
+        } else if (!savedTheme && settings.defaultDarkMode) {
+          document.documentElement.classList.add('dark');
+          setIsDark(true);
         }
         const params = new URLSearchParams(window.location.search);
         const scholarParam = params.get('scholar');
@@ -134,7 +152,7 @@ export const MishkatApp: React.FC = () => {
       }
     });
     return () => window.cancelAnimationFrame(rafId);
-  }, []);
+  }, [settings.defaultDarkMode]);
 
   useEffect(() => {
     const unsubscribe = subscribeAndCountVisitor((count) => {
@@ -183,18 +201,18 @@ export const MishkatApp: React.FC = () => {
   };
 
   const selectedScholar = useMemo(
-    () => SCHOLARS.find((s) => s.id === selectedScholarId) ?? null,
-    [selectedScholarId]
+    () => scholars.find((s) => s.id === selectedScholarId) ?? null,
+    [scholars, selectedScholarId]
   );
 
   const selectedHawza = useMemo(
-    () => HAWZA_COURSES.find((c) => c.id === selectedHawzaId) ?? null,
-    [selectedHawzaId]
+    () => hawzaCourses.find((c) => c.id === selectedHawzaId) ?? null,
+    [hawzaCourses, selectedHawzaId]
   );
 
   const filteredPlatforms = useMemo(() => {
     const q = platformQuery.trim().toLowerCase();
-    return BOOK_PLATFORMS.filter((p) => {
+    return platforms.filter((p) => {
       const matchesCat =
         platformCategory === 'الكل' || p.category === platformCategory;
       const matchesQuery =
@@ -205,11 +223,11 @@ export const MishkatApp: React.FC = () => {
         p.highlights.some((h) => h.toLowerCase().includes(q));
       return matchesCat && matchesQuery;
     });
-  }, [platformCategory, platformQuery]);
+  }, [platforms, platformCategory, platformQuery]);
 
   const filteredScholars = useMemo(() => {
     const q = scholarQuery.trim().toLowerCase();
-    return SCHOLARS.filter((s) => {
+    return scholars.filter((s) => {
       const matchesReg =
         scholarRegion === 'الكل' || s.region === scholarRegion;
       const matchesSpec =
@@ -225,11 +243,11 @@ export const MishkatApp: React.FC = () => {
         s.videoLectures.some((l) => l.title.toLowerCase().includes(q));
       return matchesReg && matchesSpec && matchesQuery;
     });
-  }, [scholarRegion, scholarSpecialty, scholarQuery]);
+  }, [scholars, scholarRegion, scholarSpecialty, scholarQuery]);
 
   const filteredHawzaCourses = useMemo(() => {
     const q = hawzaQuery.trim().toLowerCase();
-    return HAWZA_COURSES.filter((c) => {
+    return hawzaCourses.filter((c) => {
       const matchesStage = hawzaStage === 'الكل' || c.stage === hawzaStage;
       const matchesQuery =
         !q ||
@@ -245,28 +263,28 @@ export const MishkatApp: React.FC = () => {
         );
       return matchesStage && matchesQuery;
     });
-  }, [hawzaStage, hawzaQuery]);
+  }, [hawzaCourses, hawzaStage, hawzaQuery]);
 
   const savedPlatformsList = useMemo(
-    () => BOOK_PLATFORMS.filter((p) => saved.platforms.includes(p.id)),
-    [saved.platforms]
+    () => platforms.filter((p) => saved.platforms.includes(p.id)),
+    [platforms, saved.platforms]
   );
 
   const savedScholarsList = useMemo(
-    () => SCHOLARS.filter((s) => saved.scholars.includes(s.id)),
-    [saved.scholars]
+    () => scholars.filter((s) => saved.scholars.includes(s.id)),
+    [scholars, saved.scholars]
   );
 
   const savedHawzaList = useMemo(
-    () => HAWZA_COURSES.filter((c) => saved.hawza.includes(c.id)),
-    [saved.hawza]
+    () => hawzaCourses.filter((c) => saved.hawza.includes(c.id)),
+    [hawzaCourses, saved.hawza]
   );
 
   const savedLecturesList = useMemo(() => {
     if (saved.lectures.length === 0) return [];
     const savedSet = new Set(saved.lectures);
     const list: { lecture: ScholarLecture; scholar: Scholar }[] = [];
-    for (const s of SCHOLARS) {
+    for (const s of scholars) {
       for (const l of s.audioLectures) {
         if (savedSet.has(l.id)) list.push({ lecture: l, scholar: s });
       }
@@ -275,7 +293,7 @@ export const MishkatApp: React.FC = () => {
       }
     }
     return list;
-  }, [saved.lectures]);
+  }, [scholars, saved.lectures]);
 
   const renderHawzaCard = (course: HawzaCourse) => {
     const isSaved = saved.hawza.includes(course.id);
@@ -364,7 +382,7 @@ export const MishkatApp: React.FC = () => {
             onClick={() => navigateTo('home')}
             className="font-display text-xl font-bold tracking-tight text-emerald-950 dark:text-stone-50 whitespace-nowrap shrink-0"
           >
-            مشكاة المعرفة
+            {settings.siteName}
           </button>
 
           {/* Zone 2: Clean Single-Line Nav Links */}
@@ -372,61 +390,30 @@ export const MishkatApp: React.FC = () => {
             className="hidden items-center gap-6 text-sm font-medium md:flex"
             aria-label="التنقل الرئيسي"
           >
-            <button
-              type="button"
-              onClick={() => navigateTo('home')}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'home' && !selectedScholar && !selectedHawza
-                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
-                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              الرئيسية
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('platforms')}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'platforms'
-                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
-                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              منصات الكتب
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('scholars')}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'scholars' || selectedScholar
-                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
-                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              العلماء والمحاضرون
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('hawza')}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'hawza' || selectedHawza
-                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
-                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              دروس الحوزة
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('saved')}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
-                view === 'saved'
-                  ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
-                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
-              }`}
-            >
-              المحفوظات ({savedTotal})
-            </button>
+            {settings.navItems
+              .filter((item) => item.visible)
+              .map((item) => {
+                const isActive =
+                  (item.id === 'home' && view === 'home' && !selectedScholar && !selectedHawza) ||
+                  (item.id === 'platforms' && view === 'platforms') ||
+                  (item.id === 'scholars' && (view === 'scholars' || Boolean(selectedScholar))) ||
+                  (item.id === 'hawza' && (view === 'hawza' || Boolean(selectedHawza))) ||
+                  (item.id === 'saved' && view === 'saved');
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigateTo(item.id)}
+                    className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'border-b-2 border-emerald-900 text-emerald-950 dark:border-emerald-400 dark:text-stone-50'
+                        : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100'
+                    }`}
+                  >
+                    {item.id === 'saved' ? `${item.label} (${savedTotal})` : item.label}
+                  </button>
+                );
+              })}
           </nav>
 
           {/* Zone 3: Site Visitor Counter */}
@@ -484,15 +471,13 @@ export const MishkatApp: React.FC = () => {
               <div className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-10 lg:col-span-7">
                 <div>
                   <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
-                    الموسوعة الشيعية الرقمية · الكتب والمحاضرات الصوتية والمرئية
+                    {settings.heroBadge}
                   </p>
                   <h1 className="mt-3 font-display text-3xl font-bold leading-snug text-stone-900 [text-wrap:balance] dark:text-stone-50 sm:text-5xl">
-                    مكتبات التراث الشيعي ومنبر العلماء في مكان واحد
+                    {settings.heroHeadline}
                   </h1>
                   <p className="mt-4 max-w-prose text-base leading-relaxed text-stone-600 dark:text-stone-300">
-                    بوابة معرفية تجمع أهم منصات الكتب الشيعية، إلى جانب
-                    قسم مستقل لكل عالم ومحاضر يضم محاضراته الصوتية، سلاسله المرئية، وأبرز
-                    مؤلفاته.
+                    {settings.heroDescription}
                   </p>
                 </div>
 
@@ -550,9 +535,9 @@ export const MishkatApp: React.FC = () => {
               <div className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900 lg:col-span-5">
                 <div className="relative flex-1 min-h-[260px]">
                   <ResilientImage
-                    src="/images/hero-library.jpg"
+                    src={settings.heroImageUrl}
                     alt="قاعة مكتبة إسلامية تراثية تضم خزائن الكتب"
-                    fallbackTitle="مشكاة المعرفة"
+                    fallbackTitle={settings.siteName}
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -563,7 +548,7 @@ export const MishkatApp: React.FC = () => {
             <section className="mt-6 grid grid-cols-2 divide-x divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900 lg:grid-cols-4 lg:divide-y-0">
               <div className="p-5">
                 <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
-                  {BOOK_PLATFORMS.length} منصة
+                  {platforms.length} منصة
                 </p>
                 <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
                   مكتبات نصية وكتب PDF معتمدة
@@ -571,19 +556,19 @@ export const MishkatApp: React.FC = () => {
               </div>
               <div className="p-5">
                 <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
-                  {SCHOLARS.length} عالماً
+                  {scholars.length} عالماً
                 </p>
                 <p className="mt-1 text-xs leading-relaxed tabular-nums text-stone-600 dark:text-stone-400">
-                  قسم مستقل لكل عالم ومحاضر وخطيب · {TOTAL_SCHOLAR_LECTURES.toLocaleString('en-US')} محاضرة صوتية ومرئية
+                  قسم مستقل لكل عالم ومحاضر وخطيب · {totalScholarLectures.toLocaleString('en-US')} محاضرة صوتية ومرئية
                 </p>
               </div>
               <div className="p-5">
                 <p className="font-display text-2xl font-bold tabular-nums text-emerald-950 dark:text-emerald-300">
-                  {HAWZA_COURSES.length} مقرراً
+                  {hawzaCourses.length} مقرراً
                 </p>
                 <p className="mt-1 text-xs leading-relaxed tabular-nums text-stone-600 dark:text-stone-400">
-                  تضم {TOTAL_HAWZA_LESSONS.toLocaleString('en-US')} درساً لـ{' '}
-                  {TOTAL_HAWZA_TEACHERS.toLocaleString('en-US')} أستاذاً من المقدمات
+                  تضم {totalHawzaLessons.toLocaleString('en-US')} درساً لـ{' '}
+                  {totalHawzaTeachers.toLocaleString('en-US')} أستاذاً من المقدمات
                   إلى البحث الخارج، مع إمكانية متابعة الدرس على PDF
                 </p>
               </div>
@@ -619,7 +604,7 @@ export const MishkatApp: React.FC = () => {
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                {BOOK_PLATFORMS.filter((p) => p.featured).map((platform) => (
+                {platforms.filter((p) => p.featured).map((platform) => (
                   <article
                     key={platform.id}
                     className="flex h-full min-h-[292px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900"
@@ -703,21 +688,14 @@ export const MishkatApp: React.FC = () => {
                   onClick={() => navigateTo('scholars')}
                   className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-emerald-900 hover:underline dark:text-emerald-400 whitespace-nowrap"
                 >
-                  <span>عرض جميع العلماء ({SCHOLARS.length})</span>
+                  <span>عرض جميع العلماء ({scholars.length})</span>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                {[
-                  'ahmed-alwaeli',
-                  'isa-qassim',
-                  'abdulazim-almuhtadi',
-                  'ali-alsistani',
-                  'muneer-alkhabbaz',
-                  'abdullah-alghuraifi',
-                ]
-                  .map((id) => SCHOLARS.find((s) => s.id === id))
+                {settings.featuredScholarIds
+                  .map((id) => scholars.find((s) => s.id === id))
                   .filter((s): s is Scholar => Boolean(s))
                   .map((scholar) => {
                     const isSaved = saved.scholars.includes(scholar.id);
@@ -837,19 +815,14 @@ export const MishkatApp: React.FC = () => {
                   onClick={() => navigateTo('hawza')}
                   className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-emerald-900 hover:underline dark:text-emerald-400 whitespace-nowrap"
                 >
-                  <span>عرض المنهج الحوزوي كاملاً ({HAWZA_COURSES.length})</span>
+                  <span>عرض المنهج الحوزوي كاملاً ({hawzaCourses.length})</span>
                   <ArrowLeft className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                {[
-                  'mantiq-almuzaffar',
-                  'lumah-aldimashqiyyah',
-                  'makasib-alansari',
-                  'kharij-alusul',
-                ]
-                  .map((id) => HAWZA_COURSES.find((c) => c.id === id))
+                {settings.featuredHawzaIds
+                  .map((id) => hawzaCourses.find((c) => c.id === id))
                   .filter((c): c is HawzaCourse => Boolean(c))
                   .map(renderHawzaCard)}
               </div>
@@ -873,7 +846,7 @@ export const MishkatApp: React.FC = () => {
               </div>
               <div className="relative min-h-[260px] sm:min-h-[290px] lg:col-span-5">
                 <ResilientImage
-                  src="/images/grand_islamic_library_1796506544914.jpg"
+                  src={settings.platformsBannerUrl}
                   alt="مكتبة إسلامية كبرى بتصميم معماري تراثي وأقواس مزخرفة"
                   fallbackTitle="منصات الكتب الشيعية"
                   className="h-full w-full object-cover object-center"
@@ -1618,13 +1591,13 @@ export const MishkatApp: React.FC = () => {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 text-xs text-stone-500 dark:text-stone-400 sm:flex-row sm:items-center">
           <div>
             <p className="font-display text-base font-bold text-stone-800 dark:text-stone-200">
-              مشكاة المعرفة
+              {settings.siteName}
             </p>
             <p className="mt-1">
-              فهرس معرفي مفتوح لمنصات الكتب الشيعية ومحاضرات العلماء والخطباء.
+              {settings.footerSummary}
             </p>
             <p className="mt-1.5 font-medium text-emerald-900 dark:text-emerald-400">
-              يُهْدَى ثَوَابُ هَذَا الْعَمَلِ إِلَى أَرْوَاحِ جَمِيعِ مَنْ مَاتُوا عَلَى وِلَايَةِ أَمِيرِ الْمُؤْمِنِينَ عَلِيِّ بْنِ أَبِي طَالِبٍ (عَلَيْهِ السَّلَامُ).
+              {settings.footerDedication}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2.5 sm:items-end">
@@ -1658,17 +1631,25 @@ export const MishkatApp: React.FC = () => {
                 المحفوظات
               </button>
             </div>
-            <p className="flex flex-wrap items-center gap-1.5 text-stone-600 dark:text-stone-300">
+            <div className="flex flex-wrap items-center gap-2.5 text-stone-600 dark:text-stone-300">
               <Mail className="h-3.5 w-3.5 shrink-0 text-emerald-900 dark:text-emerald-400" />
               <span>للتواصل والاقتراحات:</span>
               <a
-                href="mailto:mishkatalmarefa@gmail.com"
+                href={`mailto:${settings.contactEmail}`}
                 dir="ltr"
                 className="font-medium text-emerald-900 hover:underline dark:text-emerald-400"
               >
-                mishkatalmarefa@gmail.com
+                {settings.contactEmail}
               </a>
-            </p>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => setInquiryModalOpen(true)}
+                className="font-medium text-emerald-900 underline underline-offset-4 hover:text-emerald-700 dark:text-emerald-400"
+              >
+                إرسال رسالة أو استفسار
+              </button>
+            </div>
           </div>
         </div>
       </footer>
@@ -1772,6 +1753,11 @@ export const MishkatApp: React.FC = () => {
         }
         onToggleSave={togglePlatform}
         onClose={() => setDetailPlatform(null)}
+      />
+
+      <VisitorInquiryModal
+        open={inquiryModalOpen}
+        onClose={() => setInquiryModalOpen(false)}
       />
 
       <OfflineIndicator />

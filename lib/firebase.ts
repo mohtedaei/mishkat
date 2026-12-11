@@ -1,7 +1,13 @@
 'use client';
 
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  type UserCredential,
+} from 'firebase/auth';
 import {
   doc,
   getDocFromServer,
@@ -16,6 +22,18 @@ import firebaseConfig from '../firebase-applet-config.json';
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export const ADMIN_BOOTSTRAP_EMAIL = 'mohtedaei@gmail.com';
+
+export async function signInWithGoogle(): Promise<UserCredential> {
+  return signInWithPopup(auth, googleProvider);
+}
+
+export async function logOut(): Promise<void> {
+  return signOut(auth);
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -72,7 +90,7 @@ export function handleFirestoreError(
 let connectionTested = false;
 
 export async function testConnection(): Promise<void> {
-  if (connectionTested) return;
+  if (connectionTested || typeof window === 'undefined') return;
   connectionTested = true;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
@@ -81,6 +99,10 @@ export async function testConnection(): Promise<void> {
       console.error('Please check your Firebase configuration.');
     }
   }
+}
+
+if (typeof window !== 'undefined') {
+  void testConnection();
 }
 
 const VISITOR_DOC_PATH = 'site_stats/visitors';

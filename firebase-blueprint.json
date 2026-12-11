@@ -16,14 +16,377 @@
         }
       },
       "required": ["count", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin account entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "CmsSiteSettings": {
+      "title": "CmsSiteSettings",
+      "description": "Global site configuration, navigation labels/toggles, hero copy, theme preferences, and cache version.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "maxLength": 120 },
+        "heroBadge": { "type": "string", "maxLength": 250 },
+        "heroHeadline": { "type": "string", "maxLength": 250 },
+        "heroDescription": { "type": "string", "maxLength": 800 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "platformsBannerUrl": { "type": "string", "maxLength": 500 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "footerSummary": { "type": "string", "maxLength": 400 },
+        "footerDedication": { "type": "string", "maxLength": 500 },
+        "navItems": { "type": "array" },
+        "featuredScholarIds": { "type": "array" },
+        "featuredHawzaIds": { "type": "array" },
+        "defaultDarkMode": { "type": "boolean" },
+        "cacheVersion": { "type": "integer" },
+        "dataVersion": { "type": "integer" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteName",
+        "heroBadge",
+        "heroHeadline",
+        "heroDescription",
+        "heroImageUrl",
+        "platformsBannerUrl",
+        "contactEmail",
+        "footerSummary",
+        "footerDedication",
+        "navItems",
+        "featuredScholarIds",
+        "featuredHawzaIds",
+        "defaultDarkMode",
+        "cacheVersion",
+        "dataVersion",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsPlatform": {
+      "title": "CmsPlatform",
+      "description": "Shia digital book platform entry or override.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "institution": { "type": "string", "maxLength": 240 },
+        "category": {
+          "type": "string",
+          "enum": ["موسوعات نصية", "كتب PDF مصورة", "عتبات ومخطوطات", "مراكز أبحاث"]
+        },
+        "url": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "highlights": { "type": "array" },
+        "bookCount": { "type": "string", "maxLength": 100 },
+        "format": { "type": "string", "maxLength": 150 },
+        "languages": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "institution",
+        "category",
+        "url",
+        "description",
+        "highlights",
+        "bookCount",
+        "format",
+        "languages",
+        "featured",
+        "deleted",
+        "isCustom",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsScholar": {
+      "title": "CmsScholar",
+      "description": "Scholar / lecturer profile override or custom entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "honorific": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 150 },
+        "region": {
+          "type": "string",
+          "enum": ["البحرين", "العراق", "السعودية والخليج", "إيران", "لبنان", "دول العالم"]
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "الفقه والأصول",
+            "العقائد والفكر",
+            "التفسير والقرآن",
+            "الأخلاق والسلوك",
+            "المنبر الحسيني والسيرة"
+          ]
+        },
+        "eraLabel": { "type": "string", "maxLength": 120 },
+        "photo": { "type": "string", "maxLength": 600 },
+        "websiteLabel": { "type": "string", "maxLength": 200 },
+        "websiteUrl": { "type": "string", "maxLength": 500 },
+        "instagramLabel": { "type": "string", "maxLength": 200 },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "shortBio": { "type": "string", "maxLength": 1000 },
+        "fullBio": { "type": "string", "maxLength": 3000 },
+        "youtubeChannelSearch": { "type": "string", "maxLength": 500 },
+        "shiavoiceUrl": { "type": "string", "maxLength": 500 },
+        "officialArchiveUrl": { "type": "string", "maxLength": 500 },
+        "officialArchiveName": { "type": "string", "maxLength": 200 },
+        "audioCountLabel": { "type": "string", "maxLength": 120 },
+        "videoCountLabel": { "type": "string", "maxLength": 120 },
+        "customLectures": { "type": "array" },
+        "deleted": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "honorific",
+        "city",
+        "region",
+        "specialty",
+        "eraLabel",
+        "photo",
+        "websiteLabel",
+        "websiteUrl",
+        "instagramLabel",
+        "instagramUrl",
+        "shortBio",
+        "fullBio",
+        "youtubeChannelSearch",
+        "shiavoiceUrl",
+        "officialArchiveUrl",
+        "officialArchiveName",
+        "audioCountLabel",
+        "videoCountLabel",
+        "customLectures",
+        "deleted",
+        "isCustom",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsBook": {
+      "title": "CmsBook",
+      "description": "Scholar book entry or override with PDF download & in-site reading URL.",
+      "type": "object",
+      "properties": {
+        "scholarId": { "type": "string", "maxLength": 128 },
+        "scholarName": { "type": "string", "maxLength": 200 },
+        "staticIndex": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 120 },
+        "platformName": { "type": "string", "maxLength": 200 },
+        "platformUrl": { "type": "string", "maxLength": 700 },
+        "pdfUrl": { "type": "string", "maxLength": 700 },
+        "readUrl": { "type": "string", "maxLength": 700 },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "deleted": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "scholarId",
+        "scholarName",
+        "staticIndex",
+        "title",
+        "category",
+        "platformName",
+        "platformUrl",
+        "pdfUrl",
+        "readUrl",
+        "summary",
+        "deleted",
+        "isCustom",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsHawzaCourse": {
+      "title": "CmsHawzaCourse",
+      "description": "Hawza curriculum textbook course entry or override.",
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": ["المقدمات", "السطوح الوسطى", "السطوح العليا", "البحث الخارج"]
+        },
+        "subject": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "maxLength": 250 },
+        "author": { "type": "string", "maxLength": 240 },
+        "shortDesc": { "type": "string", "maxLength": 1200 },
+        "pdfUrl": { "type": "string", "maxLength": 700 },
+        "archiveEmbedUrl": { "type": "string", "maxLength": 700 },
+        "eshiaUrl": { "type": "string", "maxLength": 700 },
+        "pdfVolumes": { "type": "array" },
+        "deleted": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "stage",
+        "subject",
+        "title",
+        "author",
+        "shortDesc",
+        "pdfUrl",
+        "archiveEmbedUrl",
+        "eshiaUrl",
+        "pdfVolumes",
+        "deleted",
+        "isCustom",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsMedia": {
+      "title": "CmsMedia",
+      "description": "Managed visual media asset or site slot image override.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "url": { "type": "string", "maxLength": 700 },
+        "alt": { "type": "string", "maxLength": 300 },
+        "slot": {
+          "type": "string",
+          "enum": ["hero", "platforms_banner", "platform_modal", "scholar_fallback", "gallery"]
+        },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "url", "alt", "slot", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "CmsInquiry": {
+      "title": "CmsInquiry",
+      "description": "Visitor inquiry or suggestion submitted via the public contact modal.",
+      "type": "object",
+      "properties": {
+        "senderName": { "type": "string", "maxLength": 150 },
+        "senderEmail": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 220 },
+        "category": {
+          "type": "string",
+          "enum": ["استفسار عام", "اقتراح كتاب أو عالم", "تصحيح معلومة", "دعم فني"]
+        },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "replied"] },
+        "adminNote": { "type": "string", "maxLength": 1500 },
+        "repliedByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "subject",
+        "category",
+        "message",
+        "status",
+        "adminNote",
+        "repliedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsAuditLog": {
+      "title": "CmsAuditLog",
+      "description": "Immutable admin activity and cache refresh audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": {
+          "type": "string",
+          "enum": ["create", "update", "delete", "cache_purge", "login"]
+        },
+        "section": { "type": "string", "maxLength": 120 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 250 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "action",
+        "section",
+        "targetId",
+        "targetTitle",
+        "details",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
     "/site_stats/{statId}": {
-      "schema": {
-        "$ref": "#/entities/VisitorStats"
-      },
-      "description": "Public aggregate site statistics documents, including /site_stats/visitors."
+      "schema": { "$ref": "#/entities/VisitorStats" },
+      "description": "Public aggregate site visitor statistics."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    },
+    "/cms_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CmsSiteSettings" },
+      "description": "Public CMS site configuration & cache revision document (/cms_settings/site)."
+    },
+    "/cms_platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/CmsPlatform" },
+      "description": "CMS book platform additions, edits, and deletions."
+    },
+    "/cms_scholars/{scholarId}": {
+      "schema": { "$ref": "#/entities/CmsScholar" },
+      "description": "CMS scholar additions, profile edits, custom lectures, and deletions."
+    },
+    "/cms_books/{bookId}": {
+      "schema": { "$ref": "#/entities/CmsBook" },
+      "description": "CMS scholar book additions, PDF/reader overrides, and deletions."
+    },
+    "/cms_hawza/{courseId}": {
+      "schema": { "$ref": "#/entities/CmsHawzaCourse" },
+      "description": "CMS Hawza curriculum course additions, edits, and deletions."
+    },
+    "/cms_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/CmsMedia" },
+      "description": "CMS visual assets & site banner overrides."
+    },
+    "/cms_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CmsInquiry" },
+      "description": "Private visitor inquiries & suggestions (PII isolated to Admins)."
+    },
+    "/cms_audit_log/{logId}": {
+      "schema": { "$ref": "#/entities/CmsAuditLog" },
+      "description": "Append-only Admin operations audit log."
     }
   }
 }

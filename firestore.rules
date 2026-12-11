@@ -6,9 +6,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Primitives & Helpers
+    // Core Primitives & Helpers
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function incoming() {
@@ -17,6 +17,19 @@ service cloud.firestore {
 
     function existing() {
       return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'mohtedaei@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
     }
 
     function isValidVisitorStatId(statId) {
@@ -31,7 +44,251 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Aggregate public site visitor counter document (/site_stats/visitors)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'addedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'addedByUid', 'createdAt', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 150
+        && data.role == 'admin'
+        && data.addedByUid is string && data.addedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'siteName', 'heroBadge', 'heroHeadline', 'heroDescription', 'heroImageUrl',
+          'platformsBannerUrl', 'contactEmail', 'footerSummary', 'footerDedication',
+          'navItems', 'featuredScholarIds', 'featuredHawzaIds', 'defaultDarkMode',
+          'cacheVersion', 'dataVersion', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'siteName', 'heroBadge', 'heroHeadline', 'heroDescription', 'heroImageUrl',
+          'platformsBannerUrl', 'contactEmail', 'footerSummary', 'footerDedication',
+          'navItems', 'featuredScholarIds', 'featuredHawzaIds', 'defaultDarkMode',
+          'cacheVersion', 'dataVersion', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.siteName is string && data.siteName.size() >= 1 && data.siteName.size() <= 120
+        && data.heroBadge is string && data.heroBadge.size() <= 250
+        && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 250
+        && data.heroDescription is string && data.heroDescription.size() <= 800
+        && data.heroImageUrl is string && data.heroImageUrl.size() <= 500
+        && data.platformsBannerUrl is string && data.platformsBannerUrl.size() <= 500
+        && data.contactEmail is string && data.contactEmail.size() <= 200
+        && data.footerSummary is string && data.footerSummary.size() <= 400
+        && data.footerDedication is string && data.footerDedication.size() <= 500
+        && data.navItems is list && data.navItems.size() <= 10
+        && (data.navItems.size() == 0 || (
+          data.navItems[0] is map
+          && data.navItems[0].id is string
+          && data.navItems[0].label is string
+          && data.navItems[0].visible is bool
+        ))
+        && data.featuredScholarIds is list && data.featuredScholarIds.size() <= 12
+        && (data.featuredScholarIds.size() == 0 || (data.featuredScholarIds[0] is string && data.featuredScholarIds[0].size() <= 128))
+        && data.featuredHawzaIds is list && data.featuredHawzaIds.size() <= 12
+        && (data.featuredHawzaIds.size() == 0 || (data.featuredHawzaIds[0] is string && data.featuredHawzaIds[0].size() <= 128))
+        && data.defaultDarkMode is bool
+        && data.cacheVersion is int && data.cacheVersion >= 1
+        && data.dataVersion is int && data.dataVersion >= 1
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsPlatform(data) {
+      return data.keys().hasAll([
+          'name', 'institution', 'category', 'url', 'description',
+          'highlights', 'bookCount', 'format', 'languages',
+          'featured', 'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'institution', 'category', 'url', 'description',
+          'highlights', 'bookCount', 'format', 'languages',
+          'featured', 'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.institution is string && data.institution.size() <= 240
+        && data.category in ['موسوعات نصية', 'كتب PDF مصورة', 'عتبات ومخطوطات', 'مراكز أبحاث']
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && data.description is string && data.description.size() <= 1500
+        && data.highlights is list && data.highlights.size() <= 12
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200))
+        && data.bookCount is string && data.bookCount.size() <= 100
+        && data.format is string && data.format.size() <= 150
+        && data.languages is list && data.languages.size() <= 10
+        && (data.languages.size() == 0 || (data.languages[0] is string && data.languages[0].size() <= 60))
+        && data.featured is bool
+        && data.deleted is bool
+        && data.isCustom is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsScholar(data) {
+      return data.keys().hasAll([
+          'name', 'honorific', 'city', 'region', 'specialty', 'eraLabel',
+          'photo', 'websiteLabel', 'websiteUrl', 'instagramLabel', 'instagramUrl',
+          'shortBio', 'fullBio', 'youtubeChannelSearch', 'shiavoiceUrl',
+          'officialArchiveUrl', 'officialArchiveName', 'audioCountLabel',
+          'videoCountLabel', 'customLectures', 'deleted', 'isCustom',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'honorific', 'city', 'region', 'specialty', 'eraLabel',
+          'photo', 'websiteLabel', 'websiteUrl', 'instagramLabel', 'instagramUrl',
+          'shortBio', 'fullBio', 'youtubeChannelSearch', 'shiavoiceUrl',
+          'officialArchiveUrl', 'officialArchiveName', 'audioCountLabel',
+          'videoCountLabel', 'customLectures', 'deleted', 'isCustom',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.honorific is string && data.honorific.size() <= 200
+        && data.city is string && data.city.size() <= 150
+        && data.region in ['البحرين', 'العراق', 'السعودية والخليج', 'إيران', 'لبنان', 'دول العالم']
+        && data.specialty in ['الفقه والأصول', 'العقائد والفكر', 'التفسير والقرآن', 'الأخلاق والسلوك', 'المنبر الحسيني والسيرة']
+        && data.eraLabel is string && data.eraLabel.size() <= 120
+        && data.photo is string && data.photo.size() <= 600
+        && data.websiteLabel is string && data.websiteLabel.size() <= 200
+        && data.websiteUrl is string && data.websiteUrl.size() <= 500
+        && data.instagramLabel is string && data.instagramLabel.size() <= 200
+        && data.instagramUrl is string && data.instagramUrl.size() <= 500
+        && data.shortBio is string && data.shortBio.size() <= 1000
+        && data.fullBio is string && data.fullBio.size() <= 3000
+        && data.youtubeChannelSearch is string && data.youtubeChannelSearch.size() <= 500
+        && data.shiavoiceUrl is string && data.shiavoiceUrl.size() <= 500
+        && data.officialArchiveUrl is string && data.officialArchiveUrl.size() <= 500
+        && data.officialArchiveName is string && data.officialArchiveName.size() <= 200
+        && data.audioCountLabel is string && data.audioCountLabel.size() <= 120
+        && data.videoCountLabel is string && data.videoCountLabel.size() <= 120
+        && data.customLectures is list && data.customLectures.size() <= 30
+        && (data.customLectures.size() == 0 || (
+          data.customLectures[0] is map
+          && data.customLectures[0].id is string
+          && data.customLectures[0].title is string
+          && data.customLectures[0].type in ['audio', 'video']
+        ))
+        && data.deleted is bool
+        && data.isCustom is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsBook(data) {
+      return data.keys().hasAll([
+          'scholarId', 'scholarName', 'staticIndex', 'title', 'category',
+          'platformName', 'platformUrl', 'pdfUrl', 'readUrl', 'summary',
+          'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'scholarId', 'scholarName', 'staticIndex', 'title', 'category',
+          'platformName', 'platformUrl', 'pdfUrl', 'readUrl', 'summary',
+          'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.scholarId)
+        && data.scholarName is string && data.scholarName.size() >= 1 && data.scholarName.size() <= 200
+        && data.staticIndex is int && data.staticIndex >= -1
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && data.category is string && data.category.size() <= 120
+        && data.platformName is string && data.platformName.size() <= 200
+        && data.platformUrl is string && data.platformUrl.size() <= 700
+        && data.pdfUrl is string && data.pdfUrl.size() <= 700
+        && data.readUrl is string && data.readUrl.size() <= 700
+        && data.summary is string && data.summary.size() <= 1500
+        && data.deleted is bool
+        && data.isCustom is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsHawza(data) {
+      return data.keys().hasAll([
+          'stage', 'subject', 'title', 'author', 'shortDesc',
+          'pdfUrl', 'archiveEmbedUrl', 'eshiaUrl', 'pdfVolumes',
+          'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'stage', 'subject', 'title', 'author', 'shortDesc',
+          'pdfUrl', 'archiveEmbedUrl', 'eshiaUrl', 'pdfVolumes',
+          'deleted', 'isCustom', 'updatedByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.stage in ['المقدمات', 'السطوح الوسطى', 'السطوح العليا', 'البحث الخارج']
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 160
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 250
+        && data.author is string && data.author.size() <= 240
+        && data.shortDesc is string && data.shortDesc.size() <= 1200
+        && data.pdfUrl is string && data.pdfUrl.size() <= 700
+        && data.archiveEmbedUrl is string && data.archiveEmbedUrl.size() <= 700
+        && data.eshiaUrl is string && data.eshiaUrl.size() <= 700
+        && data.pdfVolumes is list && data.pdfVolumes.size() <= 15
+        && (data.pdfVolumes.size() == 0 || (
+          data.pdfVolumes[0] is map
+          && data.pdfVolumes[0].label is string
+          && data.pdfVolumes[0].url is string
+        ))
+        && data.deleted is bool
+        && data.isCustom is bool
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsMedia(data) {
+      return data.keys().hasAll(['title', 'url', 'alt', 'slot', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'url', 'alt', 'slot', 'updatedByUid', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 700
+        && data.alt is string && data.alt.size() <= 300
+        && data.slot in ['hero', 'platforms_banner', 'platform_modal', 'scholar_fallback', 'gallery']
+        && data.updatedByUid is string && data.updatedByUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsInquiry(data) {
+      return data.keys().hasAll([
+          'senderName', 'senderEmail', 'subject', 'category', 'message',
+          'status', 'adminNote', 'repliedByEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'senderName', 'senderEmail', 'subject', 'category', 'message',
+          'status', 'adminNote', 'repliedByEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 150
+        && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 200
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 220
+        && data.category in ['استفسار عام', 'اقتراح كتاب أو عالم', 'تصحيح معلومة', 'دعم فني']
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 3000
+        && data.status in ['new', 'reviewed', 'replied']
+        && data.adminNote is string && data.adminNote.size() <= 1500
+        && data.repliedByEmail is string && data.repliedByEmail.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsAuditLog(data) {
+      return data.keys().hasAll([
+          'actorUid', 'actorEmail', 'action', 'section',
+          'targetId', 'targetTitle', 'details', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'action', 'section',
+          'targetId', 'targetTitle', 'details', 'createdAt'
+        ])
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && data.actorEmail is string && data.actorEmail.size() <= 200
+        && data.action in ['create', 'update', 'delete', 'cache_purge', 'login']
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 120
+        && data.targetId is string && data.targetId.size() <= 128
+        && data.targetTitle is string && data.targetTitle.size() <= 250
+        && data.details is string && data.details.size() <= 600
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public Aggregate Visitor Counter (/site_stats/visitors)
     match /site_stats/{statId} {
       allow get: if isValidVisitorStatId(statId);
       allow list: if false;
@@ -44,6 +301,206 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
         && incoming().count == existing().count + 1
         && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 2. Authorized Admin Registry (/admins/{uid})
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && isVerifiedAdmin();
+      allow list: if isVerifiedAdmin();
+      allow create: if isSignedIn() && isValidId(uid) && isValidAdminUser(incoming()) && isVerifiedAdmin()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(uid) && isValidAdminUser(incoming()) && isVerifiedAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'addedByUid', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(uid) && isVerifiedAdmin();
+    }
+
+    // 3. Global Site Settings, Menus, Hero & Cache Version (/cms_settings/site)
+    match /cms_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'site';
+      allow list: if resource.data.siteName is string;
+      allow create: if isSignedIn()
+        && isValidId(settingId) && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(settingId) && settingId == 'site'
+        && isValidSiteSettings(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteName', 'heroBadge', 'heroHeadline', 'heroDescription', 'heroImageUrl',
+          'platformsBannerUrl', 'contactEmail', 'footerSummary', 'footerDedication',
+          'navItems', 'featuredScholarIds', 'featuredHawzaIds', 'defaultDarkMode',
+          'cacheVersion', 'dataVersion', 'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if false;
+    }
+
+    // 4. Platforms CMS (/cms_platforms/{platformId})
+    match /cms_platforms/{platformId} {
+      allow get: if isValidId(platformId);
+      allow list: if resource.data.name is string;
+      allow create: if isSignedIn()
+        && isValidId(platformId)
+        && isValidCmsPlatform(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(platformId)
+        && isValidCmsPlatform(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'institution', 'category', 'url', 'description',
+          'highlights', 'bookCount', 'format', 'languages',
+          'featured', 'deleted', 'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(platformId) && isVerifiedAdmin();
+    }
+
+    // 5. Scholars CMS (/cms_scholars/{scholarId})
+    match /cms_scholars/{scholarId} {
+      allow get: if isValidId(scholarId);
+      allow list: if resource.data.name is string;
+      allow create: if isSignedIn()
+        && isValidId(scholarId)
+        && isValidCmsScholar(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(scholarId)
+        && isValidCmsScholar(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'honorific', 'city', 'region', 'specialty', 'eraLabel',
+          'photo', 'websiteLabel', 'websiteUrl', 'instagramLabel', 'instagramUrl',
+          'shortBio', 'fullBio', 'youtubeChannelSearch', 'shiavoiceUrl',
+          'officialArchiveUrl', 'officialArchiveName', 'audioCountLabel',
+          'videoCountLabel', 'customLectures', 'deleted', 'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(scholarId) && isVerifiedAdmin();
+    }
+
+    // 6. Scholar Books CMS (/cms_books/{bookId})
+    match /cms_books/{bookId} {
+      allow get: if isValidId(bookId);
+      allow list: if resource.data.title is string;
+      allow create: if isSignedIn()
+        && isValidId(bookId)
+        && isValidCmsBook(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(bookId)
+        && isValidCmsBook(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'scholarId', 'scholarName', 'title', 'category', 'platformName',
+          'platformUrl', 'pdfUrl', 'readUrl', 'summary', 'deleted',
+          'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(bookId) && isVerifiedAdmin();
+    }
+
+    // 7. Hawza Courses CMS (/cms_hawza/{courseId})
+    match /cms_hawza/{courseId} {
+      allow get: if isValidId(courseId);
+      allow list: if resource.data.title is string;
+      allow create: if isSignedIn()
+        && isValidId(courseId)
+        && isValidCmsHawza(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(courseId)
+        && isValidCmsHawza(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'stage', 'subject', 'title', 'author', 'shortDesc',
+          'pdfUrl', 'archiveEmbedUrl', 'eshiaUrl', 'pdfVolumes',
+          'deleted', 'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(courseId) && isVerifiedAdmin();
+    }
+
+    // 8. Media & Banners CMS (/cms_media/{mediaId})
+    match /cms_media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if resource.data.url is string;
+      allow create: if isSignedIn()
+        && isValidId(mediaId)
+        && isValidCmsMedia(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isVerifiedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(mediaId)
+        && isValidCmsMedia(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'url', 'alt', 'slot', 'updatedByUid', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(mediaId) && isVerifiedAdmin();
+    }
+
+    // 9. Visitor Inquiries & Messages (/cms_inquiries/{inquiryId}) - PII isolated to Admins
+    match /cms_inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && isVerifiedAdmin();
+      allow list: if isVerifiedAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidCmsInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNote == ''
+        && incoming().repliedByEmail == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(inquiryId)
+        && isValidCmsInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().subject == existing().subject
+        && incoming().category == existing().category
+        && incoming().message == existing().message
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'repliedByEmail', 'updatedAt'
+        ])
+        && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(inquiryId) && isVerifiedAdmin();
+    }
+
+    // 10. Append-Only Audit Log (/cms_audit_log/{logId}) - Admins Only
+    match /cms_audit_log/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && isVerifiedAdmin();
+      allow list: if isVerifiedAdmin();
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidCmsAuditLog(incoming())
+        && incoming().createdAt == request.time
+        && isVerifiedAdmin();
+      allow update: if false;
       allow delete: if false;
     }
   }
