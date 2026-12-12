@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Mail, Send, X } from 'lucide-react';
 import type { InquiryCategory } from '@/lib/cms-types';
 import { submitVisitorInquiry } from '@/lib/cms-store';
@@ -32,6 +32,21 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  const handleClose = useCallback(() => {
+    setSubmitted(false);
+    setErrorMsg('');
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, handleClose]);
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,8 +62,8 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
 
     try {
       const lastSent = Number(window.sessionStorage.getItem('mishkat_inq_last_ts') || '0');
-      if (lastSent && Date.now() - lastSent < 30_000) {
-        setErrorMsg('يرجى الانتظار ٣٠ ثانية قبل إرسال رسالة جديدة.');
+      if (lastSent && Date.now() - lastSent < 10_000) {
+        setErrorMsg('يرجى الانتظار ١٠ ثوانٍ قبل إرسال رسالة جديدة.');
         return;
       }
     } catch {
@@ -56,7 +71,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
     }
 
     if (senderName.trim().length < 2) {
-      setErrorMsg('يرجى كتابة الاسم الكامل.');
+      setErrorMsg('يرجى كتابة الاسم الكامل (حرفان على الأقل).');
       return;
     }
     const cleanEmail = sanitizeEmailAddress(senderEmail);
@@ -65,7 +80,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
       return;
     }
     if (subject.trim().length < 2) {
-      setErrorMsg('يرجى إدخال عنوان الموضوع.');
+      setErrorMsg('يرجى إدخال عنوان الموضوع (حرفان على الأقل).');
       return;
     }
     if (message.trim().length < 5) {
@@ -93,7 +108,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
       setSubject('');
       setMessage('');
     } catch {
-      setErrorMsg('تعذر إرسال الرسالة حالياً؛ يرجى المحاولة مرة أخرى.');
+      setErrorMsg('تعذر إرسال الرسالة حالياً؛ يرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى.');
     } finally {
       setSubmitting(false);
     }
@@ -105,7 +120,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="visitor-inquiry-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-stone-200 bg-[#F8F6F1] p-6 shadow-2xl dark:border-stone-800 dark:bg-stone-950 md:rounded-2xl"
@@ -124,16 +139,13 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
                 التواصل والاقتراحات
               </h3>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                ترسل رسالتك مباشرة إلى إدارة مشكاة المعرفة
+                ترسل رسالتك مباشرة إلى قائمة الرسائل والاستفسارات في لوحة التحكم
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => {
-              setSubmitted(false);
-              onClose();
-            }}
+            onClick={handleClose}
             aria-label="إغلاق نافذة التواصل"
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
           >
@@ -145,17 +157,14 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
           <div className="py-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700 dark:text-emerald-400" />
             <h4 className="mt-3 font-display text-xl font-bold text-stone-900 dark:text-stone-50">
-              تم استلام رسالتك بنجاح
+              تم إرسال رسالتك إلى لوحة التحكم بنجاح
             </h4>
             <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
-              شكراً لتواصلك مع فريق مشكاة المعرفة؛ سيتم مراجعة رسالتك والرد عليها من خلال لوحة الإدارة.
+              شكراً لتواصلك مع فريق مشكاة المعرفة؛ أُدرجت رسالتك الآن في قسم الرسائل والاستفسارات في لوحة الإدارة للمراجعة والرد.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSubmitted(false);
-                onClose();
-              }}
+              onClick={handleClose}
               className="mt-6 min-h-[44px] rounded-xl bg-emerald-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
             >
               العودة للموقع
@@ -182,6 +191,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
                 <input
                   type="text"
                   required
+                  maxLength={150}
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder="مثال: علي حسين"
@@ -195,6 +205,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
                 <input
                   type="email"
                   required
+                  maxLength={200}
                   dir="ltr"
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
@@ -228,6 +239,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
                 <input
                   type="text"
                   required
+                  maxLength={220}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="عنوان مختصر للرسالة"
@@ -243,6 +255,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
               <textarea
                 rows={4}
                 required
+                maxLength={3000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="اكتب رسالتك أو اسم الكتاب / العالم المقترح..."
@@ -259,7 +272,7 @@ export const VisitorInquiryModal: React.FC<VisitorInquiryModalProps> = ({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="min-h-[42px] rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
               >
                 إلغاء

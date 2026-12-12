@@ -9,7 +9,6 @@ import {
   getDocs,
   limit,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -1300,77 +1299,150 @@ export async function deleteCmsMedia(
 
 // ---------- Admin Private Operations: Inquiries, Audit Log, Admins ----------
 
+function mapInquiryDoc(d: { id: string; data: () => Record<string, unknown> }): CmsInquiryItem {
+  const data = d.data();
+  const rawStatus = data.status;
+  const status: InquiryStatus =
+    rawStatus === 'reviewed' || rawStatus === 'replied' ? rawStatus : 'new';
+  const rawCategory = data.category;
+  const category: InquiryCategory =
+    rawCategory === 'استفسار عام' ||
+    rawCategory === 'اقتراح كتاب أو عالم' ||
+    rawCategory === 'تصحيح معلومة' ||
+    rawCategory === 'دعم فني'
+      ? rawCategory
+      : 'استفسار عام';
+  return {
+    id: d.id,
+    senderName: String(data.senderName ?? ''),
+    senderEmail: String(data.senderEmail ?? ''),
+    subject: String(data.subject ?? ''),
+    category,
+    message: String(data.message ?? ''),
+    status,
+    adminNote: String(data.adminNote ?? ''),
+    repliedByEmail: String(data.repliedByEmail ?? ''),
+    createdAtMs: timestampToMs(data.createdAt),
+    updatedAtMs: timestampToMs(data.updatedAt),
+  };
+}
+
+function mapAuditDoc(d: { id: string; data: () => Record<string, unknown> }): CmsAuditLogItem {
+  const data = d.data();
+  const rawAction = data.action;
+  const action: AuditAction =
+    rawAction === 'create' ||
+    rawAction === 'update' ||
+    rawAction === 'delete' ||
+    rawAction === 'cache_purge' ||
+    rawAction === 'login'
+      ? rawAction
+      : 'update';
+  return {
+    id: d.id,
+    actorUid: String(data.actorUid ?? ''),
+    actorEmail: String(data.actorEmail ?? ''),
+    action,
+    section: String(data.section ?? ''),
+    targetId: String(data.targetId ?? ''),
+    targetTitle: String(data.targetTitle ?? ''),
+    details: String(data.details ?? ''),
+    createdAtMs: timestampToMs(data.createdAt),
+  };
+}
+
+export function subscribeAdminInquiries(
+  onUpdate: (inquiries: CmsInquiryItem[]) => void,
+  onError?: (error: unknown) => void
+): Unsubscribe {
+  const q = query(collection(db, 'cms_inquiries'), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs
+        .map((d) => mapInquiryDoc({ id: d.id, data: () => d.data() }))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onUpdate(items);
+    },
+    (error) => {
+      if (onError) onError(error);
+    }
+  );
+}
+
+export function subscribeAdminAuditLogs(
+  onUpdate: (logs: CmsAuditLogItem[]) => void,
+  onError?: (error: unknown) => void
+): Unsubscribe {
+  const q = query(collection(db, 'cms_audit_log'), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs
+        .map((d) => mapAuditDoc({ id: d.id, data: () => d.data() }))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onUpdate(items);
+    },
+    (error) => {
+      if (onError) onError(error);
+    }
+  );
+}
+
 export async function loadAdminPrivateData(): Promise<{
   inquiries: CmsInquiryItem[];
   auditLogs: CmsAuditLogItem[];
   admins: AdminUserItem[];
   visitorCount: number;
 }> {
-  try {
-    const [inqSnap, auditSnap, adminsSnap, statsSnap] = await Promise.all([
-      getDocs(
-        query(collection(db, 'cms_inquiries'), orderBy('createdAt', 'desc'), limit(100))
-      ),
-      getDocs(
-        query(collection(db, 'cms_audit_log'), orderBy('createdAt', 'desc'), limit(100))
-      ),
-      getDocs(query(collection(db, 'admins'), limit(50))),
-      getDoc(doc(db, 'site_stats', 'visitors')),
-    ]);
+  const [inqResult, auditResult, adminsResult, statsResult] = await Promise.allSettled([
+    getDocs(query(collection(db, 'cms_inquiries'), limit(200))),
+    getDocs(query(collection(db, 'cms_audit_log'), limit(200))),
+    getDocs(query(collection(db, 'admins'), limit(50))),
+    getDoc(doc(db, 'site_stats', 'visitors')),
+  ]);
 
-    const inquiries: CmsInquiryItem[] = inqSnap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id,
-        senderName: String(data.senderName ?? ''),
-        senderEmail: String(data.senderEmail ?? ''),
-        subject: String(data.subject ?? ''),
-        category: data.category ?? 'استفسار عام',
-        message: String(data.message ?? ''),
-        status: data.status ?? 'new',
-        adminNote: String(data.adminNote ?? ''),
-        repliedByEmail: String(data.repliedByEmail ?? ''),
-        createdAtMs: timestampToMs(data.createdAt),
-        updatedAtMs: timestampToMs(data.updatedAt),
-      };
-    });
-
-    const auditLogs: CmsAuditLogItem[] = auditSnap.docs.map((d) => {
-      const data = d.data();
-      return {
-        id: d.id,
-        actorUid: String(data.actorUid ?? ''),
-        actorEmail: String(data.actorEmail ?? ''),
-        action: data.action ?? 'update',
-        section: String(data.section ?? ''),
-        targetId: String(data.targetId ?? ''),
-        targetTitle: String(data.targetTitle ?? ''),
-        details: String(data.details ?? ''),
-        createdAtMs: timestampToMs(data.createdAt),
-      };
-    });
-
-    const admins: AdminUserItem[] = adminsSnap.docs.map((d) => {
-      const data = d.data();
-      return {
-        uid: d.id,
-        email: String(data.email ?? ''),
-        displayName: String(data.displayName ?? ''),
-        role: 'admin',
-        addedByUid: String(data.addedByUid ?? ''),
-        createdAtMs: timestampToMs(data.createdAt),
-      };
-    });
-
-    const visitorCount =
-      statsSnap.exists() && typeof statsSnap.data().count === 'number'
-        ? statsSnap.data().count
-        : 0;
-
-    return { inquiries, auditLogs, admins, visitorCount };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, 'cms_inquiries/cms_audit_log');
+  if (inqResult.status === 'rejected' && auditResult.status === 'rejected') {
+    handleFirestoreError(inqResult.reason, OperationType.LIST, 'cms_inquiries/cms_audit_log');
   }
+
+  const inquiries: CmsInquiryItem[] =
+    inqResult.status === 'fulfilled'
+      ? inqResult.value.docs
+          .map((d) => mapInquiryDoc({ id: d.id, data: () => d.data() }))
+          .sort((a, b) => b.createdAtMs - a.createdAtMs)
+      : [];
+
+  const auditLogs: CmsAuditLogItem[] =
+    auditResult.status === 'fulfilled'
+      ? auditResult.value.docs
+          .map((d) => mapAuditDoc({ id: d.id, data: () => d.data() }))
+          .sort((a, b) => b.createdAtMs - a.createdAtMs)
+      : [];
+
+  const admins: AdminUserItem[] =
+    adminsResult.status === 'fulfilled'
+      ? adminsResult.value.docs.map((d) => {
+          const data = d.data();
+          return {
+            uid: d.id,
+            email: String(data.email ?? ''),
+            displayName: String(data.displayName ?? ''),
+            role: 'admin',
+            addedByUid: String(data.addedByUid ?? ''),
+            createdAtMs: timestampToMs(data.createdAt),
+          };
+        })
+      : [];
+
+  const visitorCount =
+    statsResult.status === 'fulfilled' &&
+    statsResult.value.exists() &&
+    typeof statsResult.value.data().count === 'number'
+      ? statsResult.value.data().count
+      : 0;
+
+  return { inquiries, auditLogs, admins, visitorCount };
 }
 
 export async function updateInquiryStatus(

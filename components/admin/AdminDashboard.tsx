@@ -38,6 +38,8 @@ import {
   purgeSiteCache,
   recordAdminAudit,
   saveSiteSettings,
+  subscribeAdminAuditLogs,
+  subscribeAdminInquiries,
   verifyIsAdminUser,
   type AdminActor,
 } from '@/lib/cms-store';
@@ -135,19 +137,25 @@ export const AdminDashboard: React.FC = () => {
   const refreshAllData = useCallback(async () => {
     setDataLoading(true);
     try {
-      const [pubOverlay, priv] = await Promise.all([
+      const [pubResult, privResult] = await Promise.allSettled([
         loadPublicCmsOverlay(),
         loadAdminPrivateData(),
       ]);
-      setOverlay(pubOverlay);
-      setInquiries(priv.inquiries);
-      setAuditLogs(priv.auditLogs);
-      setAdmins(priv.admins);
-      setVisitorCount(priv.visitorCount);
+      if (pubResult.status === 'fulfilled') {
+        setOverlay(pubResult.value);
+      }
+      if (privResult.status === 'fulfilled') {
+        setInquiries(privResult.value.inquiries);
+        setAuditLogs(privResult.value.auditLogs);
+        setAdmins(privResult.value.admins);
+        setVisitorCount(privResult.value.visitorCount);
+      } else {
+        showToast('تعذر تحميل بعض بيانات الرسائل أو السجل الرقابي؛ يرجى التحديث.');
+      }
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [showToast]);
 
   const mapAuthErrorToArabic = useCallback((err: unknown) => {
     const code =
@@ -255,6 +263,25 @@ export const AdminDashboard: React.FC = () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, [mapAuthErrorToArabic, refreshAllData]);
+
+  useEffect(() => {
+    if (!authUser || !isAdmin) return;
+    const unsubInquiries = subscribeAdminInquiries(
+      (liveInquiries) => {
+        setInquiries(liveInquiries);
+      },
+      () => {
+        showToast('تعذر المزامنة الفورية لقائمة الرسائل والاستفسارات.');
+      }
+    );
+    const unsubAudit = subscribeAdminAuditLogs((liveLogs) => {
+      setAuditLogs(liveLogs);
+    });
+    return () => {
+      unsubInquiries();
+      unsubAudit();
+    };
+  }, [authUser, isAdmin, showToast]);
 
   const handleGoogleLogin = async () => {
     setSigningIn(true);
@@ -817,7 +844,7 @@ export const AdminDashboard: React.FC = () => {
                   ) : (
                     <div className="mt-3 space-y-2.5">
                       {auditLogs.slice(0, 6).map((log) => {
-                        const meta = AUDIT_BADGE[log.action];
+                        const meta = AUDIT_BADGE[log.action] ?? AUDIT_BADGE.update;
                         return (
                           <div
                             key={log.id}

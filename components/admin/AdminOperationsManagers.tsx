@@ -362,6 +362,7 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
   const [noteInput, setNoteInput] = useState('');
   const [nextStatus, setNextStatus] = useState<InquiryStatus>('reviewed');
   const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (statusFilter === 'all') return inquiries;
@@ -369,6 +370,7 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
   }, [inquiries, statusFilter]);
 
   const openItem = (item: CmsInquiryItem) => {
+    setActionError(null);
     setSelected(item);
     setNoteInput(item.adminNote);
     setNextStatus(item.status === 'new' ? 'reviewed' : item.status);
@@ -378,10 +380,13 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
     e.preventDefault();
     if (!selected) return;
     setSaving(true);
+    setActionError(null);
     try {
       await updateInquiryStatus(selected, nextStatus, noteInput, actor);
       setSelected(null);
       await onRefresh('تم تحديث حالة الاستفسار وتسجيل الملاحظة الإدارية.');
+    } catch {
+      setActionError('تعذر حفظ التحديث حالياً؛ يرجى المحاولة مرة أخرى.');
     } finally {
       setSaving(false);
     }
@@ -389,10 +394,13 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
 
   const handleDelete = async (item: CmsInquiryItem) => {
     setSaving(true);
+    setActionError(null);
     try {
       await deleteCmsInquiry(item, actor);
       if (selected?.id === item.id) setSelected(null);
       await onRefresh('تم حذف الرسالة بنجاح.');
+    } catch {
+      setActionError('تعذر حذف الرسالة حالياً؛ يرجى المحاولة مرة أخرى.');
     } finally {
       setSaving(false);
     }
@@ -437,6 +445,12 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
         </div>
       </div>
 
+      {actionError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-800">
+          {actionError}
+        </div>
+      )}
+
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-slate-200/80 bg-white p-12 text-center shadow-xs">
           <Mail className="mx-auto h-10 w-10 text-slate-300" />
@@ -450,7 +464,7 @@ export const InquiriesManager: React.FC<InquiriesManagerProps> = ({
       ) : (
         <div className="space-y-3">
           {filtered.map((item) => {
-            const meta = STATUS_META[item.status];
+            const meta = STATUS_META[item.status] ?? STATUS_META.new;
             return (
               <div
                 key={item.id}
@@ -686,7 +700,7 @@ export const AuditLogViewer: React.FC<{ logs: CmsAuditLogItem[] }> = ({ logs }) 
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
           <div className="divide-y divide-slate-100">
             {filtered.map((log) => {
-              const meta = ACTION_LABELS[log.action];
+              const meta = ACTION_LABELS[log.action] ?? ACTION_LABELS.update;
               return (
                 <div
                   key={log.id}
