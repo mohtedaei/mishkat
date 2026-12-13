@@ -728,39 +728,6 @@ const RAW_SCHOLARS: Scholar[] = [
     "audioLectures": getArchivedAudio("idris-alakrawi", "الشيخ إدريس العكراوي", "المنبر الحسيني والسيرة")
   },
   {
-    "id": "hussein-alakraf",
-    "name": "الشيخ حسين الأكرف",
-    "honorific": "عالم الدين والباحث والخطيب البحراني",
-    "city": "الدراز · البحرين",
-    "region": "البحرين",
-    "specialty": "الأخلاق والسلوك",
-    "eraLabel": "معاصر",
-    "photo": "/images/scholars/hussein-alakraf.jpg",
-    "websiteLabel": "shiavoice.com/cat-4628",
-    "websiteUrl": "https://shiavoice.com/cat-4628",
-    "instagramLabel": "أرشيف محاضرات الشيخ حسين الأكرف",
-    "instagramUrl": null,
-    "shortBio": "عالم دين وخطيب وباحث بحريني قدّم سلسلة واسعة من الدروس والمحاضرات التربوية والأسرية والسياسية في مآتم البحرين ومراكزها الثقافية.",
-    "fullBio": "تلقى سماحة الشيخ حسين الأكرف الدراسات الحوزوية والشرعية واشتهر بمحاضراته الفكرية والاجتماعية التي تعالج قضايا الشباب، العلاقات الأسرية، تهذيب النفس، وبناء الأولويات بأسلوب علمي مؤثر.",
-    "youtubeChannelSearch": "https://www.youtube.com/results?search_query=%D9%85%D8%AD%D8%A7%D8%B6%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A3%D9%83%D8%B1%D9%81",
-    "officialArchiveUrl": "https://shiavoice.com/cat-4628",
-    "officialArchiveName": "أرشيف محاضرات الشيخ حسين الأكرف — صوت الشيعة",
-    "audioCountLabel": "14 محاضرة صوتية",
-    "videoCountLabel": "34 محاضرة ومقطعاً مرئياً",
-    "books": [
-      {
-        "title": "مؤلفات ودروس الشيخ حسين الأكرف",
-        "category": "الأخلاق والسلوك",
-        "platformName": "مكتبة أهل البيت (lib.eshia.ir)",
-        "platformUrl": "https://lib.eshia.ir/search/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%AD%D8%B3%D9%8A%D9%86%20%D8%A7%D9%84%D8%A3%D9%83%D8%B1%D9%81"
-      }
-    ],
-    "shiavoiceUrl": "https://shiavoice.com/cat-4628"
-  ,
-    "videoLectures": getScholarVideos("hussein-alakraf", "الشيخ حسين الأكرف", "الأخلاق والسلوك", "https://shiavoice.com/cat-4628"),
-    "audioLectures": getArchivedAudio("hussein-alakraf", "الشيخ حسين الأكرف", "الأخلاق والسلوك")
-  },
-  {
     "id": "mahmood-alaali",
     "name": "الشيخ محمود العالي",
     "honorific": "العالم والخطيب البحراني",
