@@ -12,11 +12,16 @@ service cloud.firestore {
     }
 
     function isValidSafeUrl(url) {
-      return url is string && (url == '' || url.matches('^https?://.+'));
+      return url is string && (url == '' || url.matches('^https?://[^\\s<>"\\r\\n]+$'));
     }
 
     function isValidSafeAssetUrl(url) {
-      return url is string && (url == '' || url.matches('^(https?://|/images/).+'));
+      return url is string
+        && (
+          url == ''
+          || url.matches('^https?://[^\\s<>"\\r\\n]+$')
+          || (url.matches('^/images/[a-zA-Z0-9_./\\-]+$') && !url.matches('.*\\.\\..*'))
+        );
     }
 
     function isValidEmailAddress(email) {
@@ -24,6 +29,12 @@ service cloud.firestore {
         && email.size() >= 3
         && email.size() <= 200
         && email.matches('^[^\\s@<>?\\r\\n]+@[^\\s@<>?\\r\\n]+\\.[^\\s@<>?\\r\\n]+$');
+    }
+
+    function authEmailString() {
+      return isSignedIn() && 'email' in request.auth.token && request.auth.token.email is string
+        ? request.auth.token.email
+        : '';
     }
 
     function incoming() {
@@ -40,9 +51,10 @@ service cloud.firestore {
 
     function isVerifiedAdmin() {
       return isSignedIn()
+        && 'email_verified' in request.auth.token
         && request.auth.token.email_verified == true
         && (
-          request.auth.token.email.lower() == 'mohtedaei@gmail.com'
+          authEmailString().lower() == 'mohtedaei@gmail.com'
           || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         );
     }
@@ -56,6 +68,7 @@ service cloud.firestore {
         && data.keys().hasOnly(['count', 'updatedAt'])
         && data.count is int
         && data.count >= 1
+        && data.count <= 1000000000
         && data.updatedAt is timestamp;
     }
 
@@ -92,20 +105,22 @@ service cloud.firestore {
         && isValidEmailAddress(data.contactEmail)
         && data.footerSummary is string && data.footerSummary.size() <= 400
         && data.footerDedication is string && data.footerDedication.size() <= 500
-        && data.navItems is list && data.navItems.size() <= 10
+        && data.navItems is list && data.navItems.size() <= 5
         && (data.navItems.size() == 0 || (
           data.navItems[0] is map
-          && data.navItems[0].id is string && data.navItems[0].id.size() <= 40
-          && data.navItems[0].label is string && data.navItems[0].label.size() <= 80
+          && data.navItems[0].keys().hasAll(['id', 'label', 'visible'])
+          && data.navItems[0].keys().hasOnly(['id', 'label', 'visible'])
+          && data.navItems[0].id in ['home', 'platforms', 'scholars', 'hawza', 'saved']
+          && data.navItems[0].label is string && data.navItems[0].label.size() >= 1 && data.navItems[0].label.size() <= 80
           && data.navItems[0].visible is bool
         ))
         && data.featuredScholarIds is list && data.featuredScholarIds.size() <= 12
-        && (data.featuredScholarIds.size() == 0 || (data.featuredScholarIds[0] is string && data.featuredScholarIds[0].size() <= 128))
+        && (data.featuredScholarIds.size() == 0 || isValidId(data.featuredScholarIds[0]))
         && data.featuredHawzaIds is list && data.featuredHawzaIds.size() <= 12
-        && (data.featuredHawzaIds.size() == 0 || (data.featuredHawzaIds[0] is string && data.featuredHawzaIds[0].size() <= 128))
+        && (data.featuredHawzaIds.size() == 0 || isValidId(data.featuredHawzaIds[0]))
         && data.defaultDarkMode is bool
-        && data.cacheVersion is int && data.cacheVersion >= 1
-        && data.dataVersion is int && data.dataVersion >= 1
+        && data.cacheVersion is int && data.cacheVersion >= 1 && data.cacheVersion <= 1000000
+        && data.dataVersion is int && data.dataVersion >= 1 && data.dataVersion <= 1000000
         && data.updatedByUid is string && data.updatedByUid == request.auth.uid
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -180,10 +195,18 @@ service cloud.firestore {
         && data.customLectures is list && data.customLectures.size() <= 30
         && (data.customLectures.size() == 0 || (
           data.customLectures[0] is map
-          && data.customLectures[0].id is string && data.customLectures[0].id.size() <= 128
-          && data.customLectures[0].title is string && data.customLectures[0].title.size() <= 250
+          && data.customLectures[0].keys().hasAll(['id', 'title', 'series', 'type', 'duration', 'topic', 'url', 'youtubeId', 'summary'])
+          && data.customLectures[0].keys().hasOnly(['id', 'title', 'series', 'type', 'duration', 'topic', 'url', 'youtubeId', 'summary'])
+          && isValidId(data.customLectures[0].id)
+          && data.customLectures[0].title is string && data.customLectures[0].title.size() >= 1 && data.customLectures[0].title.size() <= 250
+          && data.customLectures[0].series is string && data.customLectures[0].series.size() <= 150
           && data.customLectures[0].type in ['audio', 'video']
+          && data.customLectures[0].duration is string && data.customLectures[0].duration.size() <= 80
+          && data.customLectures[0].topic is string && data.customLectures[0].topic.size() <= 150
           && isValidSafeUrl(data.customLectures[0].url) && data.customLectures[0].url.size() <= 700
+          && data.customLectures[0].youtubeId is string
+          && (data.customLectures[0].youtubeId == '' || data.customLectures[0].youtubeId.matches('^[a-zA-Z0-9_\\-]{6,20}$'))
+          && data.customLectures[0].summary is string && data.customLectures[0].summary.size() <= 1000
         ))
         && data.deleted is bool
         && data.isCustom is bool
@@ -205,7 +228,7 @@ service cloud.firestore {
         ])
         && isValidId(data.scholarId)
         && data.scholarName is string && data.scholarName.size() >= 1 && data.scholarName.size() <= 200
-        && data.staticIndex is int && data.staticIndex >= -1
+        && data.staticIndex is int && data.staticIndex >= -1 && data.staticIndex <= 500
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
         && data.category is string && data.category.size() <= 120
         && data.platformName is string && data.platformName.size() <= 200
@@ -242,8 +265,10 @@ service cloud.firestore {
         && data.pdfVolumes is list && data.pdfVolumes.size() <= 15
         && (data.pdfVolumes.size() == 0 || (
           data.pdfVolumes[0] is map
-          && data.pdfVolumes[0].label is string && data.pdfVolumes[0].label.size() <= 120
-          && isValidSafeUrl(data.pdfVolumes[0].url) && data.pdfVolumes[0].url.size() <= 700
+          && data.pdfVolumes[0].keys().hasAll(['label', 'url'])
+          && data.pdfVolumes[0].keys().hasOnly(['label', 'url'])
+          && data.pdfVolumes[0].label is string && data.pdfVolumes[0].label.size() >= 1 && data.pdfVolumes[0].label.size() <= 120
+          && isValidSafeUrl(data.pdfVolumes[0].url) && data.pdfVolumes[0].url.size() >= 1 && data.pdfVolumes[0].url.size() <= 700
         ))
         && data.deleted is bool
         && data.isCustom is bool
@@ -295,10 +320,10 @@ service cloud.firestore {
           'targetId', 'targetTitle', 'details', 'createdAt'
         ])
         && data.actorUid is string && data.actorUid == request.auth.uid
-        && data.actorEmail is string && data.actorEmail.size() <= 200
+        && data.actorEmail is string && data.actorEmail == authEmailString() && data.actorEmail.size() <= 200
         && data.action in ['create', 'update', 'delete', 'cache_purge', 'login']
         && data.section is string && data.section.size() >= 1 && data.section.size() <= 120
-        && data.targetId is string && data.targetId.size() <= 128
+        && isValidId(data.targetId)
         && data.targetTitle is string && data.targetTitle.size() <= 250
         && data.details is string && data.details.size() <= 600
         && data.createdAt is timestamp;
@@ -323,21 +348,26 @@ service cloud.firestore {
     // 2. Authorized Admin Registry (/admins/{uid})
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && isVerifiedAdmin();
-      allow list: if isVerifiedAdmin();
+      allow list: if isVerifiedAdmin() && request.query.limit <= 50;
       allow create: if isSignedIn() && isValidId(uid) && isValidAdminUser(incoming()) && isVerifiedAdmin()
         && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (incoming().email.lower() != 'mohtedaei@gmail.com' || uid == request.auth.uid);
       allow update: if isSignedIn() && isValidId(uid) && isValidAdminUser(incoming()) && isVerifiedAdmin()
+        && existing().email.lower() != 'mohtedaei@gmail.com'
+        && incoming().email == existing().email
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'addedByUid', 'updatedAt']);
-      allow delete: if isSignedIn() && isValidId(uid) && uid != request.auth.uid && isVerifiedAdmin();
+      allow delete: if isSignedIn() && isValidId(uid) && uid != request.auth.uid
+        && existing().email.lower() != 'mohtedaei@gmail.com'
+        && isVerifiedAdmin();
     }
 
     // 3. Global Site Settings, Menus, Hero & Cache Version (/cms_settings/site)
     match /cms_settings/{settingId} {
       allow get: if isValidId(settingId) && settingId == 'site';
-      allow list: if resource.data.siteName is string;
+      allow list: if false;
       allow create: if isSignedIn()
         && isValidId(settingId) && settingId == 'site'
         && isValidSiteSettings(incoming())
@@ -349,6 +379,10 @@ service cloud.firestore {
         && isValidSiteSettings(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
+        && incoming().cacheVersion >= existing().cacheVersion
+        && incoming().cacheVersion <= existing().cacheVersion + 1
+        && incoming().dataVersion >= existing().dataVersion
+        && incoming().dataVersion <= existing().dataVersion + 1
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'siteName', 'heroBadge', 'heroHeadline', 'heroDescription', 'heroImageUrl',
           'platformsBannerUrl', 'contactEmail', 'footerSummary', 'footerDedication',
@@ -362,7 +396,7 @@ service cloud.firestore {
     // 4. Platforms CMS (/cms_platforms/{platformId})
     match /cms_platforms/{platformId} {
       allow get: if isValidId(platformId);
-      allow list: if resource.data.name is string;
+      allow list: if request.query.limit <= 200 && resource.data.deleted in [false, true];
       allow create: if isSignedIn()
         && isValidId(platformId)
         && isValidCmsPlatform(incoming())
@@ -372,6 +406,7 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && isValidId(platformId)
         && isValidCmsPlatform(incoming())
+        && incoming().isCustom == existing().isCustom
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -386,7 +421,7 @@ service cloud.firestore {
     // 5. Scholars CMS (/cms_scholars/{scholarId})
     match /cms_scholars/{scholarId} {
       allow get: if isValidId(scholarId);
-      allow list: if resource.data.name is string;
+      allow list: if request.query.limit <= 500 && resource.data.deleted in [false, true];
       allow create: if isSignedIn()
         && isValidId(scholarId)
         && isValidCmsScholar(incoming())
@@ -396,6 +431,7 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && isValidId(scholarId)
         && isValidCmsScholar(incoming())
+        && incoming().isCustom == existing().isCustom
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -412,7 +448,7 @@ service cloud.firestore {
     // 6. Scholar Books CMS (/cms_books/{bookId})
     match /cms_books/{bookId} {
       allow get: if isValidId(bookId);
-      allow list: if resource.data.title is string;
+      allow list: if request.query.limit <= 600 && resource.data.deleted in [false, true];
       allow create: if isSignedIn()
         && isValidId(bookId)
         && isValidCmsBook(incoming())
@@ -422,6 +458,8 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && isValidId(bookId)
         && isValidCmsBook(incoming())
+        && incoming().isCustom == existing().isCustom
+        && incoming().staticIndex == existing().staticIndex
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -436,7 +474,7 @@ service cloud.firestore {
     // 7. Hawza Courses CMS (/cms_hawza/{courseId})
     match /cms_hawza/{courseId} {
       allow get: if isValidId(courseId);
-      allow list: if resource.data.title is string;
+      allow list: if request.query.limit <= 200 && resource.data.deleted in [false, true];
       allow create: if isSignedIn()
         && isValidId(courseId)
         && isValidCmsHawza(incoming())
@@ -446,6 +484,7 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && isValidId(courseId)
         && isValidCmsHawza(incoming())
+        && incoming().isCustom == existing().isCustom
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -460,7 +499,8 @@ service cloud.firestore {
     // 8. Media & Banners CMS (/cms_media/{mediaId})
     match /cms_media/{mediaId} {
       allow get: if isValidId(mediaId);
-      allow list: if resource.data.url is string;
+      allow list: if request.query.limit <= 150
+        && resource.data.slot in ['hero', 'platforms_banner', 'platform_modal', 'scholar_fallback', 'gallery'];
       allow create: if isSignedIn()
         && isValidId(mediaId)
         && isValidCmsMedia(incoming())
@@ -482,8 +522,10 @@ service cloud.firestore {
     // 9. Visitor Inquiries & Messages (/cms_inquiries/{inquiryId}) - PII isolated to Admins
     match /cms_inquiries/{inquiryId} {
       allow get: if isSignedIn() && isValidId(inquiryId) && isVerifiedAdmin();
-      allow list: if isVerifiedAdmin();
+      allow list: if isVerifiedAdmin() && request.query.limit <= 200;
       allow create: if isValidId(inquiryId)
+        && inquiryId.size() <= 64
+        && inquiryId.matches('^inq-[a-zA-Z0-9_\\-]+$')
         && isValidCmsInquiry(incoming())
         && incoming().status == 'new'
         && incoming().adminNote == ''
@@ -493,6 +535,8 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && isValidId(inquiryId)
         && isValidCmsInquiry(incoming())
+        && (existing().status != 'replied' || incoming().status in ['reviewed', 'replied'])
+        && incoming().repliedByEmail == authEmailString()
         && incoming().createdAt == existing().createdAt
         && incoming().senderName == existing().senderName
         && incoming().senderEmail == existing().senderEmail
@@ -510,9 +554,11 @@ service cloud.firestore {
     // 10. Append-Only Audit Log (/cms_audit_log/{logId}) - Admins Only
     match /cms_audit_log/{logId} {
       allow get: if isSignedIn() && isValidId(logId) && isVerifiedAdmin();
-      allow list: if isVerifiedAdmin();
+      allow list: if isVerifiedAdmin() && request.query.limit <= 200;
       allow create: if isSignedIn()
         && isValidId(logId)
+        && logId.size() <= 64
+        && logId.matches('^log-[a-zA-Z0-9_\\-]+$')
         && isValidCmsAuditLog(incoming())
         && incoming().createdAt == request.time
         && isVerifiedAdmin();

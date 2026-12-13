@@ -356,7 +356,7 @@ export const AdminDashboard: React.FC = () => {
   }, [overlay.scholars]);
 
   const actor: AdminActor | null = authUser
-    ? { uid: authUser.uid, email: authUser.email ?? 'admin@mishkat.site' }
+    ? { uid: authUser.uid, email: authUser.email ?? '' }
     : null;
 
   if (authLoading || !isAdmin || !actor) {

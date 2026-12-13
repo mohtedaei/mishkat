@@ -14,6 +14,7 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { BOOK_PLATFORMS, type BookPlatform } from '@/data/platforms';
@@ -178,11 +179,17 @@ export async function loadPublicCmsOverlay(): Promise<PublicCmsOverlay> {
     const [settingsSnap, platformsSnap, scholarsSnap, booksSnap, hawzaSnap, mediaSnap] =
       await Promise.all([
         getDoc(doc(db, 'cms_settings', 'site')),
-        getDocs(query(collection(db, 'cms_platforms'), limit(200))),
-        getDocs(query(collection(db, 'cms_scholars'), limit(500))),
-        getDocs(query(collection(db, 'cms_books'), limit(600))),
-        getDocs(query(collection(db, 'cms_hawza'), limit(200))),
-        getDocs(query(collection(db, 'cms_media'), limit(150))),
+        getDocs(query(collection(db, 'cms_platforms'), where('deleted', 'in', [false, true]), limit(200))),
+        getDocs(query(collection(db, 'cms_scholars'), where('deleted', 'in', [false, true]), limit(500))),
+        getDocs(query(collection(db, 'cms_books'), where('deleted', 'in', [false, true]), limit(600))),
+        getDocs(query(collection(db, 'cms_hawza'), where('deleted', 'in', [false, true]), limit(200))),
+        getDocs(
+          query(
+            collection(db, 'cms_media'),
+            where('slot', 'in', ['hero', 'platforms_banner', 'platform_modal', 'scholar_fallback', 'gallery']),
+            limit(150)
+          )
+        ),
       ]);
 
     if (settingsSnap.exists()) {
@@ -801,9 +808,13 @@ export async function saveSiteSettings(
         sanitizeEmailAddress(next.contactEmail) || DEFAULT_SITE_SETTINGS.contactEmail,
       footerSummary: next.footerSummary.trim().slice(0, 400),
       footerDedication: next.footerDedication.trim().slice(0, 500),
-      navItems: next.navItems.slice(0, 10),
-      featuredScholarIds: next.featuredScholarIds.slice(0, 12),
-      featuredHawzaIds: next.featuredHawzaIds.slice(0, 12),
+      navItems: next.navItems.slice(0, 5),
+      featuredScholarIds: next.featuredScholarIds
+        .slice(0, 12)
+        .map((id) => toValidDocId(id, 'scholar')),
+      featuredHawzaIds: next.featuredHawzaIds
+        .slice(0, 12)
+        .map((id) => toValidDocId(id, 'hawza')),
       defaultDarkMode: Boolean(next.defaultDarkMode),
       cacheVersion,
       dataVersion,
@@ -974,9 +985,15 @@ export async function upsertCmsScholar(
       audioCountLabel: scholar.audioCountLabel.trim().slice(0, 120),
       videoCountLabel: scholar.videoCountLabel.trim().slice(0, 120),
       customLectures: scholar.customLectures.slice(0, 30).map((l) => ({
-        ...l,
+        id: toValidDocId(l.id, 'lec'),
+        title: String(l.title ?? '').trim().slice(0, 250) || 'محاضرة مضافة',
+        series: String(l.series ?? 'إضافة الإدارة').trim().slice(0, 150),
+        type: l.type === 'audio' ? 'audio' : 'video',
+        duration: String(l.duration ?? '').trim().slice(0, 80),
+        topic: String(l.topic ?? '').trim().slice(0, 150),
         url: l.url.trim() ? sanitizeExternalUrl(l.url, '').slice(0, 700) : '',
         youtubeId: sanitizeYoutubeId(l.youtubeId),
+        summary: String(l.summary ?? '').trim().slice(0, 1000),
       })),
       deleted: Boolean(scholar.deleted),
       updatedByUid: actor.uid,
@@ -1163,10 +1180,13 @@ export async function upsertCmsHawza(
         ? sanitizeExternalUrl(course.archiveEmbedUrl, '').slice(0, 700)
         : '',
       eshiaUrl: course.eshiaUrl.trim() ? sanitizeExternalUrl(course.eshiaUrl, '').slice(0, 700) : '',
-      pdfVolumes: course.pdfVolumes.slice(0, 15).map((v) => ({
-        label: v.label.trim().slice(0, 120),
-        url: sanitizeExternalUrl(v.url, 'https://ablibrary.net').slice(0, 700),
-      })),
+      pdfVolumes: course.pdfVolumes
+        .slice(0, 15)
+        .map((v) => ({
+          label: v.label.trim().slice(0, 120),
+          url: sanitizeExternalUrl(v.url, 'https://ablibrary.net').slice(0, 700),
+        }))
+        .filter((v) => v.label.length > 0 && v.url.length > 0),
       deleted: Boolean(course.deleted),
       updatedByUid: actor.uid,
     };
