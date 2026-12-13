@@ -1,12 +1,5 @@
 import type { Metadata } from 'next';
-import { Cairo } from 'next/font/google';
 import { FirebaseErrorBoundary } from '@/components/FirebaseErrorBoundary';
-
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'لوحة الإدارة الذكية | مشكاة المعرفة',
@@ -22,8 +15,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div
       dir="rtl"
-      className={`${cairo.className} min-h-screen bg-[#F4F6F8] text-slate-900`}
+      className="min-h-screen bg-[#F4F6F8] font-['Cairo',var(--font-sans-arabic),sans-serif] text-slate-900"
     >
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+      />
       <FirebaseErrorBoundary>{children}</FirebaseErrorBoundary>
     </div>
   );
